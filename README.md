@@ -1,9 +1,12 @@
-# SkySpotter
+# Spotjagd 📸🃏
 
-Live-Karte für Militär- und Sonderflugzeuge aus öffentlichen ADS-B-Daten (adsb.lol, airplanes.live, adsb.fi).
+Fahrzeuge jagen, Karten sammeln, Quartett battlen.
 
-- **Militär (weltweit)**: alle Militärflugzeuge, die ihre Position offen senden
-- **Alles um einen Ort**: virtuelle Position frei wählbar (Karte antippen, blauen Punkt ziehen, Ort oder Koordinaten suchen, oder 📍 für den echten Standort)
-- **Flugzeugtyp (weltweit)**: z. B. A380, An-124, Beluga
+- **Jagd:** Fahrzeug mit der Handykamera fotografieren. Die Erkennung läuft direkt auf dem Gerät (TensorFlow.js / COCO-SSD) und erkennt Auto, Motorrad, LKW oder Bus. Danach Marke und Modell auswählen.
+- **Karten & XP:** Jedes Modell ist eine Karte. Je seltener das Fahrzeug, desto mehr XP. Neue Karten geben doppelte XP. Jedes weitere Foto hebt die Karte ein Level höher (max. 10); höhere Level haben bessere Werte.
+- **Duell:** Deck aus bis zu 10 Karten. Jede Runde wird eine zufällige Kategorie gezogen (PS, km/h, 0–100, Drehmoment, Hubraum, Gewicht, Seltenheit); beide wählen eine Karte, der bessere Wert gewinnt.
+- **Freunde:** Konten, Freundesliste und Online-Duelle über Firebase – siehe [FIREBASE-EINRICHTEN.md](FIREBASE-EINRICHTEN.md).
 
-Öffnen: `index.html` über GitHub Pages (Settings → Pages → Branch `main`, Ordner `/`).
+Spielen: https://alnilam24.github.io/SkyspotGPS/ — in Safari über „Teilen → Zum Home-Bildschirm“ als App speichern.
+
+Fahrzeugwerte sind ungefähre Angaben einer typischen Version.

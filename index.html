@@ -2,279 +2,252 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="SkySpotter">
-<meta name="theme-color" content="#0b1220">
-<title>SkySpotter</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<meta name="apple-mobile-web-app-title" content="Spotjagd">
+<meta name="theme-color" content="#0a0f1e">
+<title>Spotjagd</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Russo+One&family=Inter:wght@400;600;800&display=swap">
 <style>
-  :root { --bg:#0b1220; --panel:#121a2b; --line:#24304a; --text:#e6ecf5; --mute:#8b97ad; --acc:#4da3ff; --mil:#ff6b4a; }
-  * { box-sizing:border-box; }
-  html,body { margin:0; height:100%; background:var(--bg); color:var(--text);
-    font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
-  #map { position:absolute; inset:0; }
-  .bar { position:absolute; z-index:1000; left:10px; right:10px; top:calc(10px + env(safe-area-inset-top));
-    background:rgba(18,26,43,.94); border:1px solid var(--line); border-radius:12px; padding:8px;
-    display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
-  .bar select,.bar input,.bar button { background:#0e1525; color:var(--text); border:1px solid var(--line);
-    border-radius:8px; padding:7px 9px; font:inherit; }
-  .bar button { cursor:pointer; }
-  .bar button.primary { background:var(--acc); border-color:var(--acc); color:#04121f; font-weight:600; }
-  #status { color:var(--mute); font-size:12px; margin-left:auto; max-height:4.2em; overflow:auto; }
-  #list { position:absolute; z-index:1000; left:10px; bottom:calc(10px + env(safe-area-inset-bottom));
-    width:min(360px,calc(100% - 20px)); max-height:38vh; overflow:auto;
-    background:rgba(18,26,43,.94); border:1px solid var(--line); border-radius:12px; }
-  #list .row { padding:7px 10px; border-bottom:1px solid var(--line); cursor:pointer; display:flex; gap:8px; }
-  #list .row:hover { background:#18233a; }
-  #list .t { font-weight:600; min-width:52px; }
-  #list .m { color:var(--mute); font-size:12px; }
-  .tag { font-size:10px; padding:1px 5px; border-radius:4px; background:var(--mil); color:#fff; margin-left:4px; }
-  .plane svg { filter:drop-shadow(0 0 2px #000); }
-  .leaflet-popup-content-wrapper,.leaflet-popup-tip { background:var(--panel); color:var(--text); }
-  .leaflet-popup-content a { color:var(--acc); }
-  .pt { font-size:12px; color:var(--mute); }
+:root {
+  --bg:#0a0f1e; --bg2:#121a30; --bg3:#1a2442; --line:#26325a; --text:#eef2fb; --mute:#8d99b8;
+  --acc:#ff3d6e; --acc2:#ffb627; --ok:#3ddc84; --bad:#ff5468;
+  --top: env(safe-area-inset-top); --bot: env(safe-area-inset-bottom);
+  --head: 'Russo One', 'Arial Black', system-ui, sans-serif;
+}
+* { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html,body { margin:0; height:100%; background:var(--bg); color:var(--text);
+  font:15px/1.4 Inter, -apple-system, system-ui, sans-serif; overscroll-behavior:none; }
+body { background: radial-gradient(1200px 600px at 50% -200px, #1c2a5a 0%, transparent 60%), var(--bg); }
+button { font:inherit; color:inherit; border:0; background:none; cursor:pointer; }
+input { font:inherit; color:var(--text); }
+h1,h2,h3 { font-family:var(--head); font-weight:400; margin:0; letter-spacing:.5px; }
+.hidden { display:none !important; }
+
+/* Layout */
+#app { position:fixed; inset:0; display:flex; flex-direction:column; }
+#top { padding:calc(10px + var(--top)) 16px 10px; display:flex; align-items:center; gap:12px;
+  background:linear-gradient(#0a0f1ef0,#0a0f1ec0); border-bottom:1px solid var(--line); z-index:5; }
+#top .lvl { width:44px; height:44px; border-radius:12px; display:grid; place-items:center;
+  font-family:var(--head); font-size:20px; background:linear-gradient(135deg,var(--acc),#ff7a3d);
+  box-shadow:0 4px 14px #ff3d6e55; flex:none; }
+#top .who { flex:1; min-width:0; }
+#top .name { font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.xpbar { height:8px; background:var(--bg3); border-radius:8px; overflow:hidden; margin-top:4px; }
+.xpbar i { display:block; height:100%; background:linear-gradient(90deg,var(--acc2),var(--acc)); border-radius:8px; transition:width .8s cubic-bezier(.2,.8,.2,1); }
+#top .xptxt { font-size:11px; color:var(--mute); margin-top:2px; }
+#top .icon { font-size:20px; padding:6px; opacity:.8; }
+#view { flex:1; overflow-y:auto; overflow-x:hidden; padding:16px 16px calc(96px + var(--bot)); -webkit-overflow-scrolling:touch; }
+#tabs { position:fixed; left:12px; right:12px; bottom:calc(10px + var(--bot)); display:flex; z-index:6;
+  background:#121a30ee; backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+  border:1px solid var(--line); border-radius:22px; padding:6px; }
+#tabs button { flex:1; padding:8px 0 6px; border-radius:16px; display:flex; flex-direction:column; align-items:center;
+  font-size:11px; color:var(--mute); gap:2px; position:relative; }
+#tabs button b { font-size:22px; line-height:1; filter:grayscale(1); opacity:.7; transition:.2s; }
+#tabs button.on { background:var(--bg3); color:var(--text); }
+#tabs button.on b { filter:none; opacity:1; transform:scale(1.12); }
+#tabs .badge { position:absolute; top:4px; right:calc(50% - 22px); background:var(--acc); color:#fff; font-size:10px;
+  min-width:16px; height:16px; border-radius:8px; display:grid; place-items:center; padding:0 4px; }
+
+/* Allgemein */
+.btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:14px 20px; border-radius:16px;
+  font-weight:800; background:var(--bg3); border:1px solid var(--line); transition:transform .1s; }
+.btn:active { transform:scale(.96); }
+.btn.primary { background:linear-gradient(135deg,var(--acc),#ff7a3d); border:0; box-shadow:0 6px 20px #ff3d6e55; color:#fff; }
+.btn.gold { background:linear-gradient(135deg,#ffd45e,#ff9f1c); border:0; color:#2a1700; box-shadow:0 6px 20px #ffb62755; }
+.btn.block { width:100%; }
+.btn:disabled { opacity:.4; }
+.panel { background:var(--bg2); border:1px solid var(--line); border-radius:20px; padding:16px; margin-bottom:14px; }
+.muted { color:var(--mute); }
+.small { font-size:12px; }
+.row { display:flex; align-items:center; gap:10px; }
+.field { width:100%; padding:14px 16px; border-radius:14px; background:var(--bg); border:1px solid var(--line); outline:none; }
+.field:focus { border-color:var(--acc); }
+.chips { display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; scrollbar-width:none; }
+.chips::-webkit-scrollbar { display:none; }
+.chip { flex:none; padding:8px 14px; border-radius:20px; background:var(--bg2); border:1px solid var(--line); font-size:13px; font-weight:600; }
+.chip.on { background:var(--text); color:var(--bg); }
+.section-title { display:flex; justify-content:space-between; align-items:baseline; margin:18px 2px 10px; }
+.section-title h2 { font-size:18px; }
+
+/* Karten */
+.grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(104px,1fr)); gap:10px; }
+.card { --rc:#9aa7b8; position:relative; aspect-ratio:5/7; border-radius:14px; padding:3px;
+  background:linear-gradient(150deg,var(--rc),#0000 45%,var(--rc)); box-shadow:0 6px 18px #0008; text-align:left; }
+.card .in { position:absolute; inset:3px; border-radius:11px; overflow:hidden; background:linear-gradient(170deg,#1d2850,#0d1328);
+  display:flex; flex-direction:column; }
+.card .img { flex:1; position:relative; overflow:hidden; background:radial-gradient(circle at 50% 70%, color-mix(in srgb,var(--rc) 35%,transparent), transparent 70%); }
+.card .img img { width:100%; height:100%; object-fit:cover; display:block; }
+.card .img svg { position:absolute; inset:18% 10%; width:80%; height:64%; fill:var(--rc); opacity:.85; }
+.card .lv { position:absolute; top:5px; left:5px; background:#000a; border:1px solid var(--rc); color:#fff; font-family:var(--head);
+  font-size:11px; padding:1px 6px; border-radius:8px; }
+.card .cnt { position:absolute; top:5px; right:5px; background:#000a; font-size:10px; padding:1px 5px; border-radius:8px; }
+.card .nm { padding:6px 7px 7px; background:linear-gradient(#0000,#000b); }
+.card .nm small { display:block; font-size:10px; color:var(--rc); font-weight:800; text-transform:uppercase; letter-spacing:.5px;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.card .nm span { display:block; font-family:var(--head); font-size:13px; line-height:1.1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.card.locked { --rc:#2a3456; filter:saturate(.2); }
+.card.locked .img svg { fill:#2a3456; opacity:1; }
+.card.locked .nm span { color:#4a5680; }
+.card.sel { outline:3px solid var(--acc2); outline-offset:2px; }
+.card.sel::after { content:'✓'; position:absolute; right:-6px; top:-6px; width:24px; height:24px; border-radius:50%;
+  background:var(--acc2); color:#000; display:grid; place-items:center; font-weight:800; z-index:2; }
+.card.r3, .card.r4 { animation:shine 3s linear infinite; background-size:200% 200%; }
+@keyframes shine { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+.card.r4 { box-shadow:0 0 22px #ffb62766, 0 6px 18px #0008; }
+.card.r3 { box-shadow:0 0 16px #b265ff55, 0 6px 18px #0008; }
+
+/* Große Karte */
+.bigcard { width:min(300px,78vw); aspect-ratio:auto; margin:0 auto; }
+.bigcard .in { position:relative; inset:auto; }
+.bigcard .img { height:190px; flex:none; }
+.bigcard .nm { padding:10px 14px 6px; background:none; }
+.bigcard .nm small { font-size:12px; }
+.bigcard .nm span { font-size:22px; white-space:normal; }
+.bigcard .rar { margin:0 14px 8px; font-size:11px; font-weight:800; color:var(--rc); text-transform:uppercase; letter-spacing:1px; }
+.stats { margin:0 10px 12px; border-radius:10px; overflow:hidden; }
+.stats div { display:flex; justify-content:space-between; padding:6px 8px; font-size:13px; background:#ffffff08; }
+.stats div:nth-child(odd) { background:#ffffff12; }
+.stats b { font-weight:800; }
+.stats .hl { background:color-mix(in srgb,var(--rc) 40%,transparent) !important; }
+.lvlprog { margin:0 14px 12px; }
+
+/* Overlay */
+#overlay { position:fixed; inset:0; z-index:50; background:#05081af0; backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+  display:flex; flex-direction:column; overflow-y:auto; padding:calc(16px + var(--top)) 16px calc(16px + var(--bot)); animation:fade .2s; }
+@keyframes fade { from{opacity:0} }
+#overlay .close { position:absolute; right:12px; top:calc(10px + var(--top)); font-size:28px; width:44px; height:44px; z-index:3; }
+#toast { position:fixed; left:50%; top:calc(16px + var(--top)); transform:translate(-50%,-150%); z-index:99;
+  background:var(--bg3); border:1px solid var(--line); padding:12px 18px; border-radius:14px; font-weight:600;
+  transition:transform .3s; max-width:90vw; box-shadow:0 10px 30px #000a; }
+#toast.on { transform:translate(-50%,0); }
+
+/* Kamera */
+.cam { position:relative; border-radius:24px; overflow:hidden; background:#000; aspect-ratio:3/4; max-height:62vh; margin:0 auto;
+  border:1px solid var(--line); }
+.cam video, .cam canvas.shot { width:100%; height:100%; object-fit:cover; display:block; }
+.cam .frame { position:absolute; inset:12%; border-radius:18px; pointer-events:none;
+  background:
+    linear-gradient(var(--acc),var(--acc)) top left/28px 4px no-repeat, linear-gradient(var(--acc),var(--acc)) top left/4px 28px no-repeat,
+    linear-gradient(var(--acc),var(--acc)) top right/28px 4px no-repeat, linear-gradient(var(--acc),var(--acc)) top right/4px 28px no-repeat,
+    linear-gradient(var(--acc),var(--acc)) bottom left/28px 4px no-repeat, linear-gradient(var(--acc),var(--acc)) bottom left/4px 28px no-repeat,
+    linear-gradient(var(--acc),var(--acc)) bottom right/28px 4px no-repeat, linear-gradient(var(--acc),var(--acc)) bottom right/4px 28px no-repeat; }
+.cam .scan { position:absolute; left:0; right:0; height:3px; background:linear-gradient(90deg,transparent,var(--acc),transparent);
+  box-shadow:0 0 20px var(--acc); animation:scan 1.2s ease-in-out infinite alternate; }
+@keyframes scan { from{top:10%} to{top:88%} }
+.cam .box { position:absolute; border:3px solid var(--ok); border-radius:10px; box-shadow:0 0 0 2000px #0007, 0 0 20px var(--ok); transition:.3s; }
+.cam .box b { position:absolute; top:-30px; left:-3px; background:var(--ok); color:#002; padding:3px 8px; border-radius:8px; font-size:12px; white-space:nowrap; }
+.cam .msg { position:absolute; left:0; right:0; bottom:16px; text-align:center; font-weight:800; text-shadow:0 2px 8px #000; padding:0 16px; }
+.cam .start { position:absolute; inset:0; display:grid; place-items:center; text-align:center; padding:24px;
+  background:radial-gradient(circle at 50% 40%, #1c2a5a, #000); }
+.shutter { width:78px; height:78px; border-radius:50%; margin:16px auto 0; display:block; position:relative;
+  background:#fff; box-shadow:0 0 0 5px var(--bg), 0 0 0 9px #fff, 0 10px 30px #ff3d6e66; transition:transform .1s; }
+.shutter:active { transform:scale(.9); }
+.shutter::after { content:''; position:absolute; inset:8px; border-radius:50%; background:linear-gradient(135deg,var(--acc),#ff7a3d); }
+.shutter:disabled { opacity:.4; }
+
+/* Auswahl */
+.pick-list button { width:100%; display:flex; align-items:center; gap:12px; padding:12px; border-radius:14px; text-align:left;
+  background:var(--bg2); border:1px solid var(--line); margin-bottom:8px; }
+.pick-list .dot { width:12px; height:12px; border-radius:50%; flex:none; }
+.pick-list .own { margin-left:auto; font-size:12px; color:var(--mute); }
+.brandgrid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+.brandgrid button { padding:14px 6px; border-radius:14px; background:var(--bg2); border:1px solid var(--line); font-weight:800; font-size:13px; }
+
+/* Reveal */
+.reveal { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; text-align:center; }
+.flip { perspective:1200px; }
+.flip .card { animation:flipin 1s cubic-bezier(.2,.9,.25,1.2) both; }
+@keyframes flipin { 0%{transform:rotateY(180deg) scale(.4); opacity:0} 60%{opacity:1} 100%{transform:rotateY(0) scale(1)} }
+.burst { position:fixed; left:50%; top:45%; width:10px; height:10px; pointer-events:none; z-index:60; }
+.burst i { position:absolute; width:8px; height:14px; border-radius:2px; animation:conf 1.4s ease-out forwards; }
+@keyframes conf { to { transform:translate(var(--x),var(--y)) rotate(var(--r)); opacity:0; } }
+.rays { position:fixed; left:50%; top:42%; width:900px; height:900px; margin:-450px; pointer-events:none; z-index:-1; opacity:.35;
+  background:repeating-conic-gradient(from 0deg, var(--rc) 0 6deg, transparent 6deg 18deg); border-radius:50%;
+  mask:radial-gradient(circle, #000 0%, transparent 60%); -webkit-mask:radial-gradient(circle, #000 0%, transparent 60%);
+  animation:spin 14s linear infinite; }
+@keyframes spin { to { transform:rotate(360deg); } }
+.xpgain { font-family:var(--head); font-size:34px; color:var(--acc2); text-shadow:0 0 20px #ffb62788; animation:pop .6s .7s both; }
+.tagline { font-family:var(--head); font-size:15px; letter-spacing:2px; text-transform:uppercase; animation:pop .5s .9s both; }
+@keyframes pop { from{transform:scale(0); opacity:0} 70%{transform:scale(1.2)} }
+
+/* Duell */
+.vs { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.vs .p { flex:1; text-align:center; }
+.vs .p b { font-family:var(--head); font-size:30px; display:block; }
+.vs .mid { font-family:var(--head); color:var(--acc); font-size:18px; }
+.catbox { text-align:center; padding:14px; border-radius:18px; background:linear-gradient(135deg,#2a1240,#3d1430); border:1px solid #ff3d6e55; margin:12px 0; }
+.catbox small { display:block; color:var(--mute); font-size:11px; letter-spacing:2px; text-transform:uppercase; }
+.catbox .cat { font-family:var(--head); font-size:26px; }
+.catbox .cat.spin { animation:blink .08s steps(1) infinite; }
+@keyframes blink { 50% { opacity:.5 } }
+.hand { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; padding:8px 0 14px; }
+.hand .slot { text-align:center; cursor:pointer; }
+.hand .slot .card { width:100%; }
+.hand .val { margin-top:6px; font-weight:800; font-size:13px; }
+.hand .used { opacity:.25; pointer-events:none; }
+.battle { display:flex; gap:12px; justify-content:center; align-items:center; margin-top:10px; }
+.battle .side { width:44%; max-width:170px; text-align:center; }
+.battle .side .card { width:100%; }
+.battle .side .val { font-family:var(--head); font-size:20px; margin-top:8px; }
+.battle .win .card { animation:winp .6s both; box-shadow:0 0 30px var(--ok); }
+.battle .lose { opacity:.45; transform:scale(.92); transition:.4s; }
+@keyframes winp { 50%{transform:scale(1.08)} }
+.battle .slidein-l { animation:sl .5s both; } .battle .slidein-r { animation:sr .5s .15s both; }
+@keyframes sl { from{transform:translateX(-120%) rotate(-12deg); opacity:0} }
+@keyframes sr { from{transform:translateX(120%) rotate(12deg); opacity:0} }
+.result { font-family:var(--head); font-size:26px; text-align:center; margin-top:14px; }
+.duel-item { display:flex; align-items:center; gap:12px; padding:12px; border-radius:16px; background:var(--bg2); border:1px solid var(--line); margin-bottom:8px; }
+.duel-item .t { flex:1; }
+.avatar { width:40px; height:40px; border-radius:12px; display:grid; place-items:center; font-family:var(--head); font-size:18px; flex:none;
+  background:linear-gradient(135deg,#3b9bff,#b265ff); }
+
+/* Login */
+.login { min-height:100%; display:flex; flex-direction:column; justify-content:center; padding:24px; max-width:420px; margin:0 auto; gap:14px; }
+.logo { font-family:var(--head); font-size:46px; text-align:center; line-height:1;
+  background:linear-gradient(135deg,#fff,var(--acc2) 50%,var(--acc)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.logo-sub { text-align:center; color:var(--mute); margin-top:-6px; }
+.floaty { display:flex; justify-content:center; gap:-20px; height:150px; margin:10px 0; }
+.floaty .card { width:90px; position:absolute; }
+.progress { height:10px; border-radius:10px; background:var(--bg3); overflow:hidden; }
+.progress i { display:block; height:100%; border-radius:10px; }
+.stat-tiles { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+.stat-tiles div { background:var(--bg2); border:1px solid var(--line); border-radius:16px; padding:12px; text-align:center; }
+.stat-tiles b { font-family:var(--head); font-size:22px; display:block; }
+.stat-tiles span { font-size:11px; color:var(--mute); }
 </style>
 </head>
 <body>
-<div id="map"></div>
-
-<div class="bar">
-  <select id="mode" title="Was anzeigen?">
-    <option value="mil">Militär (weltweit)</option>
-    <option value="point">Alles um einen Ort</option>
-    <option value="type">Flugzeugtyp (weltweit)</option>
-  </select>
-  <select id="typeSel" title="Typ" style="display:none">
-    <option value="A388">Airbus A380</option>
-    <option value="B748">Boeing 747-8</option>
-    <option value="B744">Boeing 747-400</option>
-    <option value="A124">Antonov An-124</option>
-    <option value="A400">Airbus A400M</option>
-    <option value="C17">Boeing C-17</option>
-    <option value="C5M">Lockheed C-5M</option>
-    <option value="K35R">KC-135</option>
-    <option value="B52">B-52</option>
-    <option value="E3TF">E-3 AWACS</option>
-    <option value="A3ST">Airbus Beluga</option>
-    <option value="BLCF">747 Dreamlifter</option>
-    <option value="CONC">Concorde (haha)</option>
-  </select>
-  <input id="customType" placeholder="ICAO-Typ, z.B. F16" size="10" style="display:none">
-  <select id="radius" title="Radius" style="display:none">
-    <option value="50">50 NM</option>
-    <option value="100" selected>100 NM</option>
-    <option value="250">250 NM</option>
-  </select>
-  <input id="search" placeholder="Ort oder 48.1, 11.5" size="14" style="display:none">
-  <button id="gps" title="Echten Standort verwenden" style="display:none">📍 Ich</button>
-  <button id="go" class="primary">Laden</button>
-  <label class="pt"><input type="checkbox" id="auto" checked> Auto (20s)</label>
-  <button id="cfg" title="Einstellungen">⚙︎</button>
-  <span id="status">–</span>
+<div id="app" class="hidden">
+  <header id="top">
+    <div class="lvl" id="plvl">1</div>
+    <div class="who">
+      <div class="name" id="pname">–</div>
+      <div class="xpbar"><i id="pxp" style="width:0"></i></div>
+      <div class="xptxt" id="pxptxt"></div>
+    </div>
+    <button class="icon" id="menuBtn" title="Profil">⚙️</button>
+  </header>
+  <main id="view"></main>
+  <nav id="tabs">
+    <button data-tab="hunt"><b>📸</b>Jagd</button>
+    <button data-tab="collection"><b>🃏</b>Sammlung</button>
+    <button data-tab="duel"><b>⚔️</b>Duell<span class="badge hidden" id="duelBadge"></span></button>
+    <button data-tab="friends"><b>👥</b>Freunde</button>
+  </nav>
 </div>
+<div id="login" class="hidden"></div>
+<div id="overlay" class="hidden"></div>
+<div id="toast"></div>
 
-<div id="list"></div>
-
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script>
-// Öffentliche, freie ADS-B-Daten (readsb-Format). Jede Quelle bekommt den Pfad in ihrem eigenen Format.
-// Eigener Cloudflare-Worker (siehe worker.js) – umgeht Browser-Sperren (CORS). Per ⚙︎ einstellbar.
-const WORKER_URL = '';
-const workerUrl = () => (localStorage.getItem('skyspot.worker') || WORKER_URL).replace(/\/+$/, '');
-const SOURCES = [
-  { name: 'Worker', url: p => workerUrl() ? workerUrl() + '/?path=' + encodeURIComponent(p) : null, direct: true },
-  { name: 'api.adsb.lol', url: p => 'https://api.adsb.lol' + p },
-  { name: 'opendata.adsb.fi', url: p => {
-      const m = p.match(/^\/v2\/point\/([^/]+)\/([^/]+)\/(\d+)$/);
-      if (m) return `https://opendata.adsb.fi/api/v2/lat/${m[1]}/lon/${m[2]}/dist/${m[3]}`;
-      return p.startsWith('/v2/type/') ? null : 'https://opendata.adsb.fi/api' + p;
-  } },
-];
-// Falls der Browser direkte Abfragen blockiert (CORS), über öffentliche Weiterleitungen versuchen
-const PROXIES = [
-  u => u,
-  u => 'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(u),
-  u => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u),
-  u => 'https://corsproxy.io/?url=' + encodeURIComponent(u),
-];
-let working = null;   // zuletzt funktionierende Kombination zuerst probieren
-
-const map = L.map('map', { worldCopyJump: true, zoomControl: false }).setView([50, 10], 4);
-L.control.zoom({ position: 'bottomright' }).addTo(map);
-// Kartenhintergrund ohne API-Key (Esri dunkel, alternativ OpenStreetMap)
-const DATA_ATTR = ' | Daten: adsb.lol / airplanes.live / adsb.fi';
-const dark = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
-  maxZoom: 16, attribution: 'Tiles &copy; Esri' + DATA_ATTR });
-const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-  maxZoom: 19, attribution: '&copy; OpenStreetMap' + DATA_ATTR });
-dark.addTo(map);
-L.control.layers({ 'Dunkel': dark, 'OpenStreetMap': osm }, null, { position: 'bottomright' }).addTo(map);
-
-const layer = L.layerGroup().addTo(map);
-// Virtuelle Position (wird gespeichert). Start: Frankfurt
-let point = JSON.parse(localStorage.getItem('skyspot.point') || 'null') || { lat: 50.03, lon: 8.57 };
-let pointMarker = null, timer = null;
-const $ = id => document.getElementById(id);
-
-function planeIcon(track, mil) {
-  const c = mil ? '#ff6b4a' : '#4da3ff';
-  return L.divIcon({
-    className: 'plane', iconSize: [26, 26], iconAnchor: [13, 13],
-    html: `<svg width="26" height="26" viewBox="0 0 24 24" style="transform:rotate(${track || 0}deg)">
-      <path fill="${c}" d="M12 2c.8 0 1.3.9 1.3 2v5.2l7.7 4.6v2l-7.7-2.3v4.6l2.2 1.6V21L12 20l-3.5 1v-1.3l2.2-1.6v-4.6L3 15.8v-2l7.7-4.6V4c0-1.1.5-2 1.3-2z"/></svg>`
-  });
-}
-
-const posIcon = L.divIcon({ className: '', iconSize: [22, 22], iconAnchor: [11, 11],
-  html: '<div style="width:22px;height:22px;border-radius:50%;background:#4da3ff;border:3px solid #fff;box-shadow:0 0 0 6px rgba(77,163,255,.3)"></div>' });
-
-// Position setzen: per Antippen der Karte, Verschieben des blauen Punkts, Suche, Koordinaten oder GPS
-function setPoint(lat, lon) {
-  point = { lat, lon };
-  localStorage.setItem('skyspot.point', JSON.stringify(point));
-  if (pointMarker) pointMarker.remove();
-  pointMarker = L.marker([lat, lon], { icon: posIcon, draggable: true, zIndexOffset: 1000 })
-    .bindTooltip('Deine Position – zum Verschieben ziehen').addTo(map);
-  pointMarker.on('dragend', () => {
-    const p = pointMarker.getLatLng();
-    setPoint(p.lat, ((p.lng + 540) % 360) - 180); load();
-  });
-}
-
-function goTo(lat, lon) { setPoint(lat, lon); map.setView([lat, lon], Math.max(map.getZoom(), 7)); load(); }
-
-async function fetchAny(path) {
-  const errs = [];
-  const combos = [];
-  for (let p = 0; p < PROXIES.length; p++) for (const src of SOURCES) {
-    if (p > 0 && src.direct) continue;
-    if (src.url(path)) combos.push({ p, src });
-  }
-  if (working && working.src.url(path)) combos.unshift(working);
-  for (const c of combos) {
-    const label = c.src.name + (c.p ? ' via ' + new URL(PROXIES[c.p]('https://x/')).host : '');
-    try {
-      const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 12000);
-      const r = await fetch(PROXIES[c.p](c.src.url(path)), { cache: 'no-store', signal: ctl.signal });
-      clearTimeout(to);
-      const txt = await r.text();
-      let j = null; try { j = JSON.parse(txt); } catch {}
-      const list = j && (j.ac || j.aircraft);
-      if (!r.ok || !Array.isArray(list)) {
-        const msg = (j && (j.msg || j.message || j.error)) || txt.slice(0, 50) || '';
-        throw new Error(r.status + ' ' + msg);
-      }
-      working = c;
-      return { data: list, src: label };
-    } catch (e) { errs.push(label + ': ' + (e.name === 'AbortError' ? 'Zeitüberschreitung' : e.message)); }
-  }
-  working = null;
-  throw new Error(errs.join(' | ') + (workerUrl() ? '' : ' → Tipp: eigenen Worker über ⚙︎ eintragen'));
-}
-
-function pathForMode() {
-  const mode = $('mode').value;
-  if (mode === 'mil') return '/v2/mil';
-  if (mode === 'type') {
-    const t = ($('customType').value.trim() || $('typeSel').value).toUpperCase();
-    return '/v2/type/' + encodeURIComponent(t);
-  }
-  return `/v2/point/${point.lat.toFixed(4)}/${point.lon.toFixed(4)}/${$('radius').value}`;
-}
-
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
-
-async function load() {
-  $('status').textContent = 'lädt…';
-  try {
-    const { data, src } = await fetchAny(pathForMode());
-    layer.clearLayers();
-    const planes = data.filter(a => a.lat != null && a.lon != null);
-    const rows = [];
-    planes.sort((a, b) => (a.t || '').localeCompare(b.t || ''));
-    for (const a of planes) {
-      const mil = (a.dbFlags & 1) === 1;
-      const call = (a.flight || '').trim() || a.r || a.hex;
-      const alt = a.alt_baro === 'ground' ? 'am Boden' : (a.alt_baro != null ? a.alt_baro.toLocaleString('de') + ' ft' : '–');
-      const html = `<b>${esc(call)}</b>${mil ? '<span class="tag">MIL</span>' : ''}<br>
-        ${esc(a.desc || a.t || 'Typ unbekannt')}<br>
-        <span class="pt">Reg: ${esc(a.r || '–')} · Hex: ${esc(a.hex)}<br>
-        Höhe: ${esc(alt)} · ${a.gs != null ? Math.round(a.gs) + ' kt' : '–'}</span><br>
-        <a href="https://globe.adsb.lol/?icao=${esc(a.hex)}" target="_blank" rel="noopener">Verlauf ansehen ↗</a>`;
-      const m = L.marker([a.lat, a.lon], { icon: planeIcon(a.track ?? a.true_heading, mil) }).bindPopup(html).addTo(layer);
-      rows.push({ a, call, mil, m });
-    }
-    $('list').innerHTML = rows.slice(0, 300).map((r, i) =>
-      `<div class="row" data-i="${i}"><span class="t">${esc(r.a.t || '?')}</span>
-       <span>${esc(r.call)}${r.mil ? '<span class="tag">MIL</span>' : ''}<br>
-       <span class="m">${esc(r.a.desc || '')}</span></span></div>`).join('') ||
-      '<div class="row m">Gerade nichts gefunden.</div>';
-    $('list').querySelectorAll('.row[data-i]').forEach(el => el.onclick = () => {
-      const r = rows[+el.dataset.i]; map.setView(r.m.getLatLng(), Math.max(map.getZoom(), 7)); r.m.openPopup();
-    });
-    $('status').textContent = `${planes.length} Flugzeuge · ${src} · ${new Date().toLocaleTimeString('de')}`;
-  } catch (e) {
-    $('status').textContent = 'Fehler: ' + e.message;
-  }
-}
-
-function updateUI() {
-  const m = $('mode').value;
-  $('typeSel').style.display = $('customType').style.display = m === 'type' ? '' : 'none';
-  $('radius').style.display = $('search').style.display = $('gps').style.display = m === 'point' ? '' : 'none';
-  if (m === 'point') { setPoint(point.lat, point.lon); map.setView([point.lat, point.lon], 7); }
-  else if (pointMarker) { pointMarker.remove(); pointMarker = null; }
-}
-
-function schedule() {
-  clearInterval(timer);
-  if ($('auto').checked) timer = setInterval(load, 20000);
-}
-
-// Im Modus "Ort": irgendwo auf die Karte tippen = virtuell dorthin "reisen"
-map.on('click', e => {
-  if ($('mode').value !== 'point') return;
-  setPoint(e.latlng.lat, ((e.latlng.lng + 540) % 360) - 180);
-  load();
-});
-
-$('search').addEventListener('keydown', async e => {
-  if (e.key !== 'Enter' || !e.target.value.trim()) return;
-  const c = e.target.value.match(/^\s*(-?\d+(?:\.\d+)?)\s*[,; ]\s*(-?\d+(?:\.\d+)?)\s*$/);
-  if (c && Math.abs(+c[1]) <= 90 && Math.abs(+c[2]) <= 180) { goTo(+c[1], +c[2]); return; }
-  try {
-    const r = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(e.target.value));
-    const [hit] = await r.json();
-    if (!hit) { $('status').textContent = 'Ort nicht gefunden'; return; }
-    goTo(+hit.lat, +hit.lon);
-  } catch { $('status').textContent = 'Ortssuche fehlgeschlagen'; }
-});
-
-$('gps').onclick = () => {
-  if (!navigator.geolocation) { $('status').textContent = 'GPS nicht verfügbar'; return; }
-  $('status').textContent = 'suche Standort…';
-  navigator.geolocation.getCurrentPosition(
-    p => goTo(p.coords.latitude, p.coords.longitude),
-    () => { $('status').textContent = 'Standort nicht freigegeben'; },
-    { enableHighAccuracy: true, timeout: 10000 });
-};
-
-$('cfg').onclick = () => {
-  const v = prompt('Adresse deines Cloudflare-Workers (leer = keiner):', workerUrl());
-  if (v === null) return;
-  localStorage.setItem('skyspot.worker', v.trim()); working = null; load();
-};
-
-$('mode').onchange = () => { updateUI(); load(); };
-$('typeSel').onchange = () => { $('customType').value = ''; load(); };
-$('radius').onchange = load;
-$('go').onclick = load;
-$('auto').onchange = schedule;
-
-updateUI(); load(); schedule();
-</script>
+<script src="vendor/tf.min.js" defer></script>
+<script src="vendor/coco-ssd.min.js" defer></script>
+<script type="module" src="js/app.js"></script>
 </body>
 </html>
