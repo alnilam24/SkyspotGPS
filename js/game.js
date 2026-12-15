@@ -1,5 +1,6 @@
 // Spiellogik: Vereine, Spieler, Liga, Finanzen, Saisonverlauf, Speichern.
-import { clamp, rand, randInt, pick, chance, shuffle, poisson, gauss, playerName, COUNTRIES, shortCode, COLORS, newId } from './util.js';
+import { clamp, rand, randInt, pick, chance, shuffle, poisson, gauss, playerName, COUNTRIES, shortCode, newId } from './util.js';
+import { kitFor } from './kits.js';
 
 export const DIVS = ['1. Liga', '2. Liga', '3. Liga', '4. Liga'];
 export const TEAMS_PER_DIV = 10;
@@ -56,7 +57,8 @@ export function makePlayer(pos, level, opts = {}) {
   const age = opts.age ?? randInt(18, 33);
   const b = () => clamp(Math.round(level + gauss() * 6), 25, 95);
   const low = () => clamp(Math.round(level - 18 + gauss() * 6), 15, 80);
-  const p = { id: newId(), name: playerName(), pos, age, tmp: b(), sch: low(), pas: b(), abw: low(), tw: 20, xp: 0, cond: 100, inj: 0, goals: 0, apps: 0 };
+  const p = { id: newId(), name: playerName(), pos, age, tmp: b(), sch: low(), pas: b(), abw: low(), tw: 20, xp: 0, cond: 100, inj: 0, goals: 0, apps: 0, lvl: 1, face: randInt(0, 99999) };
+  resetSeasonStats(p);
   if (pos === 'TW') { p.tw = b(); p.tmp = low(); p.sch = low(); p.pas = low(); p.abw = low(); }
   if (pos === 'AB') { p.abw = b(); p.tmp = b(); }
   if (pos === 'ST') { p.sch = b(); p.tmp = b(); p.abw = low(); }
@@ -72,13 +74,15 @@ export function makePlayer(pos, level, opts = {}) {
   return p;
 }
 
+export function resetSeasonStats(p) { p.s = { apps: 0, gls: 0, ast: 0, tac: 0, sav: 0, rsum: 0 }; }
+export const rating = p => p.s && p.s.apps ? (p.s.rsum / p.s.apps).toFixed(1) : '–';
+
 // ───────── Neues Spiel ─────────
 export function newWorld(country = 'de') {
   const cities = COUNTRIES[country].cities;
-  const cols = shuffle([...COLORS, ...COLORS]);
   const teams = cities.map((name, i) => {
     const div = Math.floor(i / TEAMS_PER_DIV);
-    return { id: 't' + i, name, short: shortCode(name), colors: cols[i % cols.length], div,
+    return { id: 't' + i, name, short: shortCode(name), kit: kitFor(name), div,
       str: clamp(Math.round(DIV_STRENGTH[div] + 3 - (i % TEAMS_PER_DIV) * .7 + gauss() * 2.5), 30, 92) };
   });
   return { country, teams };
@@ -91,10 +95,12 @@ export function newGame(world, teamId, manager) {
   const plan = ['TW', 'TW', 'AB', 'AB', 'AB', 'AB', 'AB', 'AB', 'MF', 'MF', 'MF', 'MF', 'MF', 'MF', 'ST', 'ST', 'ST'];
   for (const pos of plan) squad.push(makePlayer(pos, level + randInt(-6, 3)));
   const g = {
-    version: 1, manager, teamId, country: world.country, teams: world.teams, season: 1, week: 0,
+    version: 2, manager, teamId, country: world.country, teams: world.teams, season: 1, week: 0,
     squad, formation: '4-4-2', lineup: [],
     credits: 1500 + (3 - team.div) * 1500,
-    fans: 50, board: 60,
+    fans: 50, board: 60, morale: 60,
+    staff: { coach: 0, gkcoach: 0, fitness: 0, scout: 0 },
+    cup: newCup(),
     upgrades: { stadium: 1, training: 1, medical: 1, scouting: 1, youth: 1 },
     market: [], news: [], history: [],
     stats: { wins: 0, draws: 0, losses: 0, gf: 0, ga: 0, titles: 0, promotions: 0 },
@@ -178,12 +184,12 @@ export function teamRating(g) {
     if (!p) return;
     const pos = slots[i][0], fit = p.pos === pos ? 1 : pos !== 'TW' && p.pos !== 'TW' ? .85 : .5;
     const e = eff(p) * fit;
-    if (pos === 'TW') gk = e;
+    if (pos === 'TW') gk = e + (g.staff?.gkcoach ? 2 : 0);
     if (pos === 'ST') { att += e * 1.3; na += 1.3; }
     if (pos === 'MF') { att += e * .7; na += .7; def += e * .6; nd += .6; }
     if (pos === 'AB') { def += e * 1.2; nd += 1.2; }
   });
-  const lead = ps.some(p => p?.trait === 'leader') ? 1 : 0;
+  const lead = (ps.some(p => p?.trait === 'leader') ? 1 : 0) + Math.round(((g.morale ?? 60) - 50) / 20);
   return { att: att / (na || 1) + f.att + lead, def: def / (nd || 1) + f.def + lead, gk, ovr: Math.round((att / (na || 1) + def / (nd || 1) + gk * .5) / 2.5) };
 }
 
@@ -198,10 +204,10 @@ function simGoals(a, b, home) {
 
 // Plant die Ereignisse des eigenen Spiels: eigene Chancen (spielbar) + Gegentore (simuliert)
 export function planMatch(g) {
-  const fx = nextFixture(g), me = teamRating(g), op = aiRating(fx.opp);
-  const myChances = clamp(Math.round(4 + (me.att - op.def) / 6 + (fx.home ? .5 : 0) + rand(-1, 1)), 2, 8);
+  const fx = nextMatch(g), me = teamRating(g), op = aiRating(fx.opp);
+  const myChances = clamp(Math.round(3.5 + (me.att - op.def) / 7 + (fx.home ? .5 : 0) + rand(-1, 1)), 2, 7);
   const theirChances = clamp(Math.round(3.5 + (op.att - me.def) / 6 + (fx.home ? 0 : .5) + rand(-1, 1)), 1, 7);
-  const conv = clamp(.25 + (op.att - me.gk) / 110, .08, .5);
+  const conv = clamp(.24 + (op.att - (me.def * .4 + me.gk * .6)) / 110, .08, .5);
   const events = [];
   const mins = n => Array.from({ length: n }, () => randInt(2, 89));
   mins(myChances).forEach(m => events.push({ min: m, type: 'chance' }));
@@ -213,65 +219,219 @@ export function planMatch(g) {
 // Wahrscheinlichkeit für automatisch simulierte eigene Chance
 export const autoChanceProb = (me, op) => clamp(.3 + (me.att - op.gk) / 120, .1, .55);
 
-// Spiel abschließen: Tabelle, andere Spiele, Finanzen, Spieler
-export function finishWeek(g, myGoals, oppGoals, scorers = []) {
-  const team = myTeam(g), fx = nextFixture(g), report = { lines: [] };
-  const div = team.div;
-  for (let d = 0; d < DIVS.length; d++) {
-    for (const [h, a] of g.fixtures[d][g.week]) {
-      let gh, ga;
-      if (h === g.teamId || a === g.teamId) { gh = h === g.teamId ? myGoals : oppGoals; ga = h === g.teamId ? oppGoals : myGoals; }
-      else { const th = g.teams.find(t => t.id === h), ta = g.teams.find(t => t.id === a); gh = simGoals(aiRating(th), aiRating(ta), true); ga = simGoals(aiRating(ta), aiRating(th), false); }
-      addResult(g.tables[d], h, a, gh, ga);
-      g.results[d].push({ week: g.week, h, a, gh, ga });
+// ───────── Pokal ─────────
+export const CUP_WEEKS = [2, 5, 8, 11, 14];
+export const CUP_ROUNDS = ['1. Runde', 'Achtelfinale', 'Viertelfinale', 'Halbfinale', 'Finale'];
+export const CUP_PRIZE = [150, 300, 500, 900, 1800];
+export function newCup() { return { round: 0, alive: true, played: -1, opp: null, home: true, winner: null, path: [] }; }
+function cupPending(g) { const c = g.cup; return c && c.alive && c.round < CUP_ROUNDS.length && CUP_WEEKS[c.round] === g.week && c.played !== g.week; }
+function drawCupOpp(g) {
+  const c = g.cup, others = g.teams.filter(t => t.id !== g.teamId && !c.path.some(x => x.opp === t.id)).sort((a, b) => b.str - a.str);
+  const pool = others.slice(0, Math.max(6, others.length - c.round * 7));
+  c.opp = pick(pool).id; c.home = c.round === 4 ? false : chance(.5);
+}
+
+// Nächstes eigenes Spiel (Pokal oder Liga)
+export function nextMatch(g) {
+  if (cupPending(g)) {
+    if (!g.cup.opp) drawCupOpp(g);
+    return { type: 'cup', round: CUP_ROUNDS[g.cup.round], home: g.cup.home, neutral: g.cup.round === 4, opp: g.teams.find(t => t.id === g.cup.opp) };
+  }
+  const f = nextFixture(g);
+  return f && { type: 'league', round: `${g.week + 1}. Spieltag`, ...f };
+}
+
+// Kalender für die Zeitleiste im Hub
+export function calendar(g) {
+  const out = [], div = myTeam(g).div;
+  for (let w = 0; w < g.weeks; w++) {
+    const ci = CUP_WEEKS.indexOf(w);
+    if (ci >= 0) {
+      const done = g.cup.path.find(x => x.round === ci);
+      if (done) out.push({ type: 'cup', round: CUP_ROUNDS[ci], opp: g.teams.find(t => t.id === done.opp), home: done.home, res: [done.my, done.their], pens: done.pens, won: done.won });
+      else if (g.cup.alive && g.cup.round === ci) out.push({ type: 'cup', round: CUP_ROUNDS[ci], opp: g.cup.opp ? g.teams.find(t => t.id === g.cup.opp) : null, home: g.cup.home, next: cupPending(g) });
+    }
+    const m = g.fixtures[div][w].find(f => f.includes(g.teamId));
+    const home = m[0] === g.teamId, opp = g.teams.find(t => t.id === (home ? m[1] : m[0]));
+    const r = g.results[div].find(x => x.week === w && (x.h === g.teamId || x.a === g.teamId));
+    out.push({ type: 'league', round: `${w + 1}. Spieltag`, opp, home, res: r ? (home ? [r.gh, r.ga] : [r.ga, r.gh]) : null, next: !r && w === g.week && !cupPending(g) });
+  }
+  return out;
+}
+
+// ───────── Mitarbeiter ─────────
+export const STAFF = {
+  coach:   { name: 'Co-Trainer',      icon: '📋', cost: 600, wage: 25, desc: '+30 % Erfahrung für alle Spieler' },
+  gkcoach: { name: 'Torwarttrainer',  icon: '🧤', cost: 450, wage: 18, desc: 'Torwart hält besser (+2)' },
+  fitness: { name: 'Fitnesstrainer', icon: '💪', cost: 500, wage: 20, desc: 'Schnellere Erholung, weniger Verletzungen' },
+  scout:   { name: 'Chefscout',       icon: '🔎', cost: 550, wage: 22, desc: 'Mehr und bessere Spieler auf dem Markt' },
+};
+export function hire(g, key) {
+  if (g.staff[key]) { g.staff[key] = 0; return null; }
+  if (g.credits < STAFF[key].cost) return 'Nicht genug Credits';
+  g.credits -= STAFF[key].cost; g.staff[key] = 1; return null;
+}
+const staffWages = g => Object.keys(STAFF).reduce((s, k) => s + (g.staff[k] ? STAFF[k].wage : 0), 0);
+
+// ───────── Spiel abschließen ─────────
+// info: { scorers:[id], assists:[id], tackles:{id:n}, saves:n, shootout? }
+export function finishMatch(g, myGoals, oppGoals, info = {}) {
+  const fx = nextMatch(g), team = myTeam(g), div = team.div, report = { lines: [], type: fx.type, round: fx.round };
+  let won = myGoals > oppGoals, draw = myGoals === oppGoals;
+
+  if (fx.type === 'cup') {
+    const c = g.cup;
+    if (draw) {
+      const me = teamRating(g), op = aiRating(fx.opp);
+      const pWin = clamp(.5 + (me.gk - op.att) / 160 + (me.att - op.gk) / 200, .2, .8);
+      const iWin = chance(pWin), a = randInt(3, 5), b = iWin ? a - randInt(1, 2) : a + randInt(1, 2);
+      report.pens = iWin ? [a, Math.max(0, b)] : [Math.max(0, a - 2 + randInt(0, 1)), a];
+      if (iWin && report.pens[0] <= report.pens[1]) report.pens = [report.pens[1] + 1, report.pens[1]];
+      if (!iWin && report.pens[0] >= report.pens[1]) report.pens = [report.pens[0], report.pens[0] + 1];
+      won = iWin; draw = false;
+    }
+    c.path.push({ round: c.round, opp: fx.opp.id, home: fx.home, my: myGoals, their: oppGoals, pens: report.pens, won });
+    c.played = g.week;
+    if (won) {
+      const prize = CUP_PRIZE[c.round]; g.credits += prize;
+      report.lines.push(`🏆 ${CUP_ROUNDS[c.round]} gewonnen! Prämie ${prize} ₵`);
+      c.round++; c.opp = null;
+      if (c.round >= CUP_ROUNDS.length) { c.alive = false; c.winner = g.teamId; g.stats.cups = (g.stats.cups || 0) + 1; report.lines.push('🥇 POKALSIEGER!'); addNews(g, `🥇 ${team.name} gewinnt den Pokal!`); g.fans = clamp(g.fans + 15, 0, 100); g.board = clamp(g.board + 20, 0, 100); }
+    } else {
+      c.alive = false; c.winner = pick(g.teams.filter(t => t.id !== g.teamId && t.div === 0)).id;
+      report.lines.push(`Aus im ${CUP_ROUNDS[c.round]}.`);
+    }
+  } else {
+    for (let d = 0; d < DIVS.length; d++) {
+      for (const [h, a] of g.fixtures[d][g.week]) {
+        let gh, ga;
+        if (h === g.teamId || a === g.teamId) { gh = h === g.teamId ? myGoals : oppGoals; ga = h === g.teamId ? oppGoals : myGoals; }
+        else { const th = g.teams.find(t => t.id === h), ta = g.teams.find(t => t.id === a); gh = simGoals(aiRating(th), aiRating(ta), true); ga = simGoals(aiRating(ta), aiRating(th), false); }
+        addResult(g.tables[d], h, a, gh, ga);
+        g.results[d].push({ week: g.week, h, a, gh, ga });
+      }
     }
   }
-  const won = myGoals > oppGoals, draw = myGoals === oppGoals;
   if (won) g.stats.wins++; else if (draw) g.stats.draws++; else g.stats.losses++;
   g.stats.gf += myGoals; g.stats.ga += oppGoals;
 
   // Finanzen
-  const ticket = fx.home ? Math.round((120 + g.upgrades.stadium * 90) * (0.5 + g.fans / 100) * (1 + (3 - div) * .45)) : 0;
+  const cupF = fx.type === 'cup' ? 1.4 : 1;
+  const att = fx.home ? Math.round((2000 + g.upgrades.stadium * 2600) * (0.45 + g.fans / 110) * (1 + (3 - div) * .5) * cupF * rand(.92, 1.05)) : 0;
+  const ticket = Math.round(att * .05);
+  const merch = Math.round((20 + g.fans * .9) * (1 + (3 - div) * .3));
   const bonus = won ? 60 * (4 - div) + 40 : draw ? 20 * (4 - div) : 0;
-  const tv = 100 + (3 - div) * 80;
-  const wages = g.squad.reduce((s, p) => s + p.salary, 0);
-  g.credits += ticket + bonus + tv - wages;
-  report.money = { ticket, bonus, tv, wages };
+  const tv = fx.type === 'league' ? 100 + (3 - div) * 80 : 60;
+  const wages = g.squad.reduce((s, p) => s + p.salary, 0) + staffWages(g);
+  g.credits += ticket + merch + bonus + tv - wages;
+  report.money = { att, ticket, merch, bonus, tv, wages };
 
-  // Fans & Vorstand
+  // Fans, Moral & Vorstand
   const expectPos = boardGoal(g).pos;
-  g.fans = clamp(g.fans + (won ? 3 : draw ? 0 : -3), 5, 100);
-  g.board = clamp(g.board + (won ? 5 : draw ? 0 : -6) + (position(g) <= expectPos ? 1 : -1) + (g.credits < 0 ? -4 : 0), 0, 100);
+  const dF = won ? 3 : draw ? 0 : -3, dM = won ? 8 : draw ? 0 : -8;
+  g.fans = clamp(g.fans + dF, 5, 100);
+  g.morale = clamp((g.morale ?? 60) + dM, 5, 100);
+  const dB = (won ? 5 : draw ? 0 : -6) + (fx.type === 'league' ? (position(g) <= expectPos ? 1 : -1) : 0) + (g.credits < 0 ? -4 : 0);
+  g.board = clamp(g.board + dB, 0, 100);
+  report.delta = { fans: dF, morale: dM, board: dB };
 
-  // Spieler: Einsätze, Kondition, Training, Verletzungen
+  // Spieler
   const starters = new Set(g.lineup);
-  const med = g.upgrades.medical, train = g.upgrades.training;
+  const med = g.upgrades.medical + (g.staff.fitness ? 1 : 0), train = g.upgrades.training;
+  const xpMul = (1 + (train - 1) * .3) * (g.staff.coach ? 1.3 : 1);
+  const cnt = (arr, id) => (arr || []).filter(x => x === id).length;
+  report.ratings = [];
   for (const p of g.squad) {
+    if (!p.s) resetSeasonStats(p);
     if (p.inj > 0) { p.inj = Math.max(0, p.inj - (1 + (med >= 4 ? 1 : 0))); if (!p.inj) report.lines.push(`🩹 ${p.name} ist wieder fit.`); continue; }
     if (starters.has(p.id)) {
-      p.apps++;
+      p.apps++; p.s.apps++;
+      const gl = cnt(info.scorers, p.id), as = cnt(info.assists, p.id), tk = info.tackles?.[p.id] || 0, sv = p.pos === 'TW' && g.lineup[0] === p.id ? (info.saves || 0) : 0;
+      p.s.gls += gl; p.s.ast += as; p.s.tac += tk; p.s.sav += sv; p.goals += gl;
+      let r = 6 + gl * 1.1 + as * .6 + tk * .25 + sv * .3 + (won ? .5 : draw ? 0 : -.4) + gauss() * .35;
+      if (p.pos === 'TW' || p.pos === 'AB') r -= oppGoals * .3; if (!oppGoals && (p.pos === 'TW' || p.pos === 'AB')) r += .5;
+      r = Math.round(clamp(r, 3, 10) * 10) / 10; p.s.rsum += r;
+      report.ratings.push({ id: p.id, name: p.name, pos: p.pos, r, gl, as });
       p.cond = clamp(p.cond - randInt(22, 32) + (p.trait === 'iron' ? 8 : 0), 0, 100);
-      p.xp += 10 * (1 + (train - 1) * .3) * (p.age < 23 ? 1.5 : p.age < 28 ? 1 : .5) + (won ? 3 : 0);
+      p.xp += 10 * xpMul * (p.age < 23 ? 1.5 : p.age < 28 ? 1 : .5) + (won ? 3 : 0) + gl * 4;
       const injRisk = (.04 + (100 - p.cond) / 1200) * (1 - (med - 1) * .12) * (p.trait === 'iron' ? .3 : 1);
-      if (chance(injRisk)) { p.inj = randInt(1, 5) - (med >= 3 ? 1 : 0); p.inj = Math.max(1, p.inj); report.lines.push(`🚑 ${p.name} hat sich verletzt (${p.inj} Spiel${p.inj > 1 ? 'e' : ''}).`); }
+      if (chance(injRisk)) { p.inj = Math.max(1, randInt(1, 5) - (med >= 3 ? 1 : 0)); report.lines.push(`🚑 ${p.name} hat sich verletzt (${p.inj} Spiel${p.inj > 1 ? 'e' : ''}).`); }
     } else {
-      p.xp += 4 * (1 + (train - 1) * .3) * (p.age < 23 ? 1.5 : 1);
+      p.xp += 4 * xpMul * (p.age < 23 ? 1.5 : 1);
     }
     p.cond = clamp(p.cond + 18 + med * 3 + (p.trait === 'iron' ? 6 : 0), 0, 100);
     while (p.xp >= 100) {
       p.xp -= 100;
-      if (overall(p) < p.pot && p.age <= 31) { improve(p); report.lines.push(`⬆️ ${p.name} hat sich verbessert (${overall(p)}).`); }
+      if (overall(p) < p.pot && p.age <= 31) { improve(p); p.lvl = (p.lvl || 1) + 1; report.lines.push(`⬆️ ${p.name} steigt auf Level ${p.lvl} (${overall(p)}).`); }
     }
   }
-  for (const id of scorers) { const p = g.squad.find(x => x.id === id); if (p) p.goals++; }
+  report.ratings.sort((a, b) => b.r - a.r);
+  report.motm = report.ratings[0];
   g.lineup = g.lineup.map(id => { const p = g.squad.find(x => x.id === id); return p && !p.inj ? id : null; });
   if (!validLineup(g)) autoLineup(g);
 
-  g.week++;
-  if (g.week % 2 === 0) refreshMarket(g);
-  report.result = { myGoals, oppGoals, opp: fx.opp.name, home: fx.home };
-  g.history.push({ season: g.season, week: g.week, opp: fx.opp.id, home: fx.home, my: myGoals, their: oppGoals });
+  if (fx.type === 'league') { g.week++; if (g.week % 2 === 0) refreshMarket(g); }
+  report.result = { myGoals, oppGoals, opp: fx.opp, home: fx.home, won, draw };
+  g.history.push({ season: g.season, week: g.week, type: fx.type, opp: fx.opp.id, home: fx.home, my: myGoals, their: oppGoals });
+  g.lastReport = { type: fx.type, my: myGoals, their: oppGoals, opp: fx.opp.id, won, draw };
   return report;
+}
+
+// ───────── Pressekonferenz ─────────
+export function pressQuestion(g, rep) {
+  const r = rep.result, motm = rep.motm;
+  if (r.won && r.myGoals - r.oppGoals >= 3) return { q: `Ein Kantersieg gegen ${r.opp.name}! Wem gebührt der Dank?`, a: [
+    { t: 'Den Fans – sie haben uns getragen!', fx: { fans: 6, morale: 2 } }, { t: 'Der Mannschaft. Sie war heute brillant.', fx: { morale: 7 } }, { t: 'Dem Vorstand für die Unterstützung.', fx: { board: 6 } }] };
+  if (r.won) return { q: `Sieg gegen ${r.opp.name}. Was war der Schlüssel?`, a: [
+    { t: motm ? `${motm.name} – überragend!` : 'Ein Spieler hat herausgeragt.', fx: { morale: 4, star: motm?.id } }, { t: 'Disziplin und harte Arbeit.', fx: { morale: 3, board: 2 } }, { t: 'Das Publikum hat den Unterschied gemacht.', fx: { fans: 5 } }] };
+  if (r.draw) return { q: `Nur ein Unentschieden. Zufrieden?`, a: [
+    { t: 'Ein Punkt ist ein Punkt. Wir bleiben ruhig.', fx: { morale: 3 } }, { t: 'Nein. Das war zu wenig, ich erwarte mehr!', fx: { morale: -4, board: 4 } }, { t: 'Die Fans hätten mehr verdient.', fx: { fans: 4, morale: -1 } }] };
+  return { q: `Niederlage gegen ${r.opp.name}. Ihre Erklärung?`, a: [
+    { t: 'Ich übernehme die volle Verantwortung.', fx: { morale: 5, board: -3 } }, { t: 'Einige Spieler haben nicht ihr Niveau erreicht.', fx: { morale: -6, board: 4 } }, { t: 'Der Schiedsrichter hat uns benachteiligt.', fx: { fans: 4, board: -2 } }] };
+}
+export function applyFx(g, fx) {
+  if (fx.fans) g.fans = clamp(g.fans + fx.fans, 5, 100);
+  if (fx.morale) g.morale = clamp(g.morale + fx.morale, 5, 100);
+  if (fx.board) g.board = clamp(g.board + fx.board, 0, 100);
+  if (fx.credits) g.credits += fx.credits;
+  if (fx.star) { const p = g.squad.find(x => x.id === fx.star); if (p) p.xp += 15; }
+  if (fx.cond) for (const p of g.squad) p.cond = clamp(p.cond + fx.cond, 0, 100);
+  if (fx.xp) for (const p of g.squad) p.xp += fx.xp;
+}
+export const fxText = fx => [['fans', 'Fans'], ['morale', 'Moral'], ['board', 'Vorstand'], ['credits', '₵'], ['cond', 'Kondition'], ['xp', 'XP']]
+  .filter(([k]) => fx[k]).map(([k, n]) => `${fx[k] > 0 ? '+' : ''}${fx[k]} ${n}`).join(' · ');
+
+// ───────── Ereignisse (Dilemmas) ─────────
+const DILEMMAS = [
+  g => ({ title: 'Sponsor-Angebot', txt: 'Ein Wettanbieter will auf die Trikotbrust. Die Fans sind skeptisch.', a: [
+    { t: 'Annehmen', fx: { credits: 400 + myTeam(g).div * -60 + 180, fans: -6 } }, { t: 'Ablehnen', fx: { fans: 4 } }] }),
+  g => ({ title: 'Trainingslager', txt: 'Der Co-Trainer schlägt ein hartes Extra-Training vor.', a: [
+    { t: 'Volles Programm', fx: { xp: 18, cond: -15 } }, { t: 'Lieber regenerieren', fx: { cond: 12, morale: 2 } }] }),
+  g => { const p = pick(g.squad); return { title: 'Ärger in der Kabine', txt: `${p.name} beschwert sich öffentlich über zu wenig Einsatzzeit.`, a: [
+    { t: 'Strafe aufbrummen', fx: { morale: -3, board: 3, credits: 40 } }, { t: 'Unter vier Augen klären', fx: { morale: 3 } }] }; },
+  g => ({ title: 'Fan-Aktion', txt: 'Der Fanclub fragt, ob das Team zum Sommerfest kommt.', a: [
+    { t: 'Natürlich!', fx: { fans: 7, cond: -5 } }, { t: 'Keine Zeit, Fokus aufs Spiel', fx: { fans: -3, morale: 2 } }] }),
+  g => ({ title: 'Stadion-Catering', txt: 'Die Bratwurstpreise erhöhen?', a: [
+    { t: 'Ja, +20 %', fx: { credits: 150, fans: -4 } }, { t: 'Preise bleiben', fx: { fans: 2 } }] }),
+  g => ({ title: 'Vorstandssitzung', txt: 'Der Vorstand wünscht sich mehr Jugendspieler im Kader.', a: [
+    { t: 'Versprechen', fx: { board: 6, morale: -2 } }, { t: 'Ich entscheide selbst', fx: { board: -5, morale: 3 } }] }),
+  g => ({ title: 'TV-Interview', txt: 'Ein Sender bietet Geld für eine Doku hinter den Kulissen.', a: [
+    { t: 'Kameras rein!', fx: { credits: 250, morale: -4, fans: 3 } }, { t: 'Kabine bleibt privat', fx: { morale: 3 } }] }),
+];
+export function drawDilemma(g) {
+  if (g.lastDilemma === `${g.season}-${g.week}` || !chance(.3)) return null;
+  g.lastDilemma = `${g.season}-${g.week}`;
+  return pick(DILEMMAS)(g);
+}
+
+// Altstände migrieren
+export function migrate(g) {
+  if (!g) return g;
+  for (const t of g.teams) if (!t.kit) t.kit = kitFor(t.name);
+  g.morale ??= 60; g.staff ??= { coach: 0, gkcoach: 0, fitness: 0, scout: 0 }; g.cup ??= newCup();
+  for (const p of [...g.squad, ...(g.market || [])]) { if (!p.s) resetSeasonStats(p); p.lvl ??= 1; p.face ??= randInt(0, 99999); }
+  g.version = 2;
+  return g;
 }
 
 function addResult(tab, h, a, gh, ga) {
@@ -331,7 +491,9 @@ export function endSeason(g) {
   yp.salary = Math.max(5, Math.round(yp.salary / 2));
   if (g.squad.length < SQUAD_MAX) { g.squad.push(yp); out.lines.push(`🌱 Nachwuchstalent ${yp.name} (${POS[yp.pos]}, Potenzial ${yp.pot}) rückt in den Kader.`); }
 
-  g.history.push({ season: g.season, final: pos, div: oldDiv });
+  for (const p of g.squad) resetSeasonStats(p);
+  g.history.push({ season: g.season, final: pos, div: oldDiv, cup: g.cup.winner === g.teamId ? 'Sieger' : CUP_ROUNDS[Math.min(g.cup.round, 4)] });
+  g.cup = newCup();
   g.season++;
   setupSeason(g);
   refreshMarket(g);
@@ -342,11 +504,11 @@ export function endSeason(g) {
 }
 
 export const isFired = g => g.board <= 0;
-export const seasonOver = g => g.week >= g.weeks;
+export const seasonOver = g => g.week >= g.weeks && !cupPending(g);
 
 // ───────── Transfers ─────────
 export function refreshMarket(g) {
-  const div = myTeam(g).div, sc = g.upgrades.scouting;
+  const div = myTeam(g).div, sc = g.upgrades.scouting + (g.staff?.scout ? 1 : 0);
   const n = 6 + sc;
   g.market = Array.from({ length: n }, () => {
     const pos = pick(['TW', 'AB', 'AB', 'MF', 'MF', 'MF', 'ST', 'ST']);
@@ -395,5 +557,5 @@ export function addNews(g, txt) { g.news.unshift({ s: g.season, w: g.week, txt }
 // ───────── Speichern ─────────
 const KEY = 'pixelkicker.save';
 export const save = g => localStorage.setItem(KEY, JSON.stringify(g));
-export const load = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
+export const load = () => { try { return migrate(JSON.parse(localStorage.getItem(KEY))); } catch { return null; } };
 export const wipe = () => localStorage.removeItem(KEY);

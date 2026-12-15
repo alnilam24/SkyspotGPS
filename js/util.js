@@ -42,7 +42,3 @@ export const COUNTRIES = {
 };
 export const shortCode = name => name.normalize('NFD').replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase();
 
-export const COLORS = [
-  ['#d62d2d','#ffffff'],['#2d5bd6','#ffffff'],['#f2c12e','#1a1a1a'],['#1f9e4a','#ffffff'],['#ffffff','#d62d2d'],['#1a1a1a','#f2c12e'],['#7b2fd1','#ffffff'],
-  ['#ff7f1f','#1a1a1a'],['#5fc8ff','#ffffff'],['#8a1c2b','#f2c12e'],['#ffffff','#2d5bd6'],['#2a2a7a','#ff7f1f'],['#c4e04a','#1a1a1a'],['#d94f9c','#ffffff'],
-  ['#3a3a3a','#ffffff'],['#0f6b6b','#f2c12e'],['#b8b8b8','#2a2a7a'],['#ffd8a8','#8a1c2b'],['#e04a4a','#1a1a1a'],['#4a7ae0','#f2c12e']];

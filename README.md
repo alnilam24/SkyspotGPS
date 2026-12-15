@@ -9,3 +9,10 @@ Retro-Fußball: Verein managen und die entscheidenden Torszenen selbst spielen. 
 - **Vorstand & Fans:** Vertrauen sinkt bei Niederlagen – bei null wirst du entlassen.
 
 Spielen: https://alnilam24.github.io/SkyspotGPS/ (Safari → Teilen → Zum Home-Bildschirm). Spielstand liegt lokal im Browser.
+
+
+## Version 2 – Querformat
+- Spielbare Angriffe in Schrägperspektive mit 3D-Ballphysik (Bogenlampen, Aufsetzer, Pfosten/Latte, Torwartparaden & Abpraller)
+- Steuerung: Wischen = laufen · Tippen = stopp · lang wischen = vorlegen · nochmal wischen = Sprint · Ziehen & halten = Zeitlupe/Zielen (Hoch, zweiter Finger = Flach) · gelber Kreis = Kopfball-Punkt, Tippen = Kopfballziel · Doppeltipp = „!“ (Volley/Grätsche)
+- Rest des Spiels als Taktik-Übersicht mit Kommentar
+- Vereine in traditionellen Stadtfarben, Pokal, Pressekonferenz, Zeitung, Ereignisse, Büro mit Anlagen & Mitarbeitern, Kader-Statistiken, Spielerkarten mit Pixel-Porträts

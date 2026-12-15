@@ -1,2 +1,2 @@
-{ "name": "Pixel Kicker", "short_name": "Pixel Kicker", "start_url": "./", "display": "standalone", "orientation": "portrait",
+{ "name": "Pixel Kicker", "short_name": "Pixel Kicker", "start_url": "./", "display": "standalone", "orientation": "landscape",
   "background_color": "#14102b", "theme_color": "#14102b", "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }] }

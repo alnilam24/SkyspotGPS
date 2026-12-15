@@ -33,6 +33,11 @@ export function sfx(name) {
     case 'miss': tone(300, .15, 'triangle', .06, 0, -120); tone(200, .25, 'triangle', .06, .15, -60); break;
     case 'click': tone(880, .03, 'square', .04); break;
     case 'oppgoal': tone(220, .2, 'sawtooth', .05); tone(165, .35, 'sawtooth', .05, .2); break;
+    case 'header': tone(260, .05, 'triangle', .07); noise(.03, .05); break;
+    case 'slide': noise(.25, .09); break;
+    case 'post': tone(1250, .25, 'triangle', .07, 0, -300); tone(1870, .2, 'sine', .04); break;
+    case 'alert': tone(990, .05, 'square', .05); tone(1320, .07, 'square', .05, .06); break;
+    case 'crowd': noise(.9, .03); break;
     case 'win': [392, 523, 659, 784].forEach((f, i) => tone(f, .18, 'square', .07, i * .15)); break;
   }
 }
