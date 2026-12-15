@@ -28,11 +28,15 @@ export const MAX_UPGRADE = 5;
 export const SQUAD_MIN = 14, SQUAD_MAX = 20;
 
 // ───────── Spieler ─────────
+// Werte: Feldspieler spd (Tempo), tck (Tackling), tec (Technik), drb (Dribbling)
+//        Torwart    spd (Lauftempo), agi (Agilität), ref (Reflexe), han (Handling)
+export const ATTRS = { field: [['spd', 'Tempo'], ['tck', 'Tackling'], ['tec', 'Technik'], ['drb', 'Dribbling']], gk: [['spd', 'Tempo'], ['agi', 'Agilität'], ['ref', 'Reflexe'], ['han', 'Handling']] };
+export const attrsOf = p => p.pos === 'TW' ? ATTRS.gk : ATTRS.field;
 export function overall(p) {
-  if (p.pos === 'TW') return p.tw;
-  if (p.pos === 'AB') return Math.round(p.abw * .55 + p.tmp * .25 + p.pas * .2);
-  if (p.pos === 'MF') return Math.round(p.pas * .45 + p.tmp * .2 + p.sch * .15 + p.abw * .2);
-  return Math.round(p.sch * .5 + p.tmp * .3 + p.pas * .2);
+  if (p.pos === 'TW') return Math.round(p.ref * .4 + p.han * .3 + p.agi * .22 + p.spd * .08);
+  if (p.pos === 'AB') return Math.round(p.tck * .5 + p.spd * .25 + p.tec * .15 + p.drb * .1);
+  if (p.pos === 'MF') return Math.round(p.tec * .38 + p.drb * .22 + p.tck * .2 + p.spd * .2);
+  return Math.round(p.tec * .36 + p.drb * .28 + p.spd * .3 + p.tck * .06);
 }
 export const stars = ovr => ovr >= 80 ? 5 : ovr >= 70 ? 4 : ovr >= 60 ? 3 : ovr >= 50 ? 2 : 1;
 export function value(p) {
@@ -44,7 +48,7 @@ export const salaryFor = p => Math.max(5, Math.round(Math.pow(2, (overall(p) - 4
 
 const TRAITS = [
   { key: 'speed', name: 'Sprinter', desc: '+10 % Tempo in Spielszenen' },
-  { key: 'sniper', name: 'Scharfschütze', desc: 'Präzisere Schüsse' },
+  { key: 'sniper', name: 'Scharfschütze', desc: 'Präzisere Schüsse aufs Tor' },
   { key: 'maestro', name: 'Spielmacher', desc: 'Präzisere Pässe' },
   { key: 'wall', name: 'Bollwerk', desc: 'Gewinnt mehr Zweikämpfe' },
   { key: 'leader', name: 'Anführer', desc: 'Team steigert Stärke um 1' },
@@ -57,12 +61,13 @@ export function makePlayer(pos, level, opts = {}) {
   const age = opts.age ?? randInt(18, 33);
   const b = () => clamp(Math.round(level + gauss() * 6), 25, 95);
   const low = () => clamp(Math.round(level - 18 + gauss() * 6), 15, 80);
-  const p = { id: newId(), name: playerName(), pos, age, tmp: b(), sch: low(), pas: b(), abw: low(), tw: 20, xp: 0, cond: 100, inj: 0, goals: 0, apps: 0, lvl: 1, face: randInt(0, 99999) };
+  const mid = d => clamp(Math.round(level - d + gauss() * 6), 20, 90);
+  const p = { id: newId(), name: playerName(), pos, age, xp: 0, cond: 100, inj: 0, goals: 0, apps: 0, lvl: 1, face: randInt(0, 99999) };
   resetSeasonStats(p);
-  if (pos === 'TW') { p.tw = b(); p.tmp = low(); p.sch = low(); p.pas = low(); p.abw = low(); }
-  if (pos === 'AB') { p.abw = b(); p.tmp = b(); }
-  if (pos === 'ST') { p.sch = b(); p.tmp = b(); p.abw = low(); }
-  if (pos === 'MF') { p.sch = clamp(level - 6 + Math.round(gauss() * 6), 20, 90); p.abw = clamp(level - 8 + Math.round(gauss() * 6), 20, 90); }
+  if (pos === 'TW') { p.spd = low(); p.agi = b(); p.ref = b(); p.han = b(); }
+  if (pos === 'AB') { p.spd = b(); p.tck = b(); p.tec = mid(10); p.drb = low(); }
+  if (pos === 'MF') { p.spd = mid(4); p.tck = mid(8); p.tec = b(); p.drb = b(); }
+  if (pos === 'ST') { p.spd = b(); p.tck = low(); p.tec = b(); p.drb = b(); }
   const o = overall(p);
   const growth = age < 21 ? randInt(8, 22) : age < 24 ? randInt(4, 14) : age < 27 ? randInt(0, 6) : 0;
   p.pot = clamp(o + growth + (opts.potBonus || 0), o, 95);
@@ -429,7 +434,14 @@ export function migrate(g) {
   if (!g) return g;
   for (const t of g.teams) if (!t.kit) t.kit = kitFor(t.name);
   g.morale ??= 60; g.staff ??= { coach: 0, gkcoach: 0, fitness: 0, scout: 0 }; g.cup ??= newCup();
-  for (const p of [...g.squad, ...(g.market || [])]) { if (!p.s) resetSeasonStats(p); p.lvl ??= 1; p.face ??= randInt(0, 99999); }
+  for (const p of [...g.squad, ...(g.market || [])]) {
+    if (!p.s) resetSeasonStats(p); p.lvl ??= 1; p.face ??= randInt(0, 99999);
+    if (p.spd == null) {
+      if (p.pos === 'TW') { p.spd = p.tmp; p.agi = p.tw - 2; p.ref = p.tw + 1; p.han = p.tw; }
+      else { p.spd = p.tmp; p.tck = p.abw; p.tec = Math.round((p.sch + p.pas) / 2); p.drb = Math.round((p.tmp + p.pas + p.sch) / 3); }
+      for (const k of ['tmp', 'sch', 'pas', 'abw', 'tw']) delete p[k];
+    }
+  }
   g.version = 2;
   return g;
 }
@@ -441,7 +453,7 @@ function addResult(tab, h, a, gh, ga) {
 }
 
 function improve(p) {
-  const keys = p.pos === 'TW' ? ['tw', 'tw', 'tw', 'pas'] : p.pos === 'AB' ? ['abw', 'abw', 'tmp', 'pas'] : p.pos === 'MF' ? ['pas', 'pas', 'tmp', 'sch', 'abw'] : ['sch', 'sch', 'tmp', 'pas'];
+  const keys = p.pos === 'TW' ? ['ref', 'han', 'agi', 'ref', 'spd'] : p.pos === 'AB' ? ['tck', 'tck', 'spd', 'tec'] : p.pos === 'MF' ? ['tec', 'drb', 'tck', 'spd', 'tec'] : ['tec', 'drb', 'spd', 'tec'];
   const before = overall(p);
   let guard = 0;
   while (overall(p) === before && guard++ < 10) { const k = pick(keys); p[k] = Math.min(95, p[k] + 1); }
@@ -481,7 +493,7 @@ export function endSeason(g) {
   // Alter, Abbau, Karriereende
   for (const p of [...g.squad]) {
     p.age++;
-    if (p.age >= 31) { for (const k of ['tmp', 'sch', 'pas', 'abw', 'tw']) if (p[k] > 25) p[k] -= randInt(0, p.age >= 33 ? 4 : 2); }
+    if (p.age >= 31) { for (const k of ['spd', 'tck', 'tec', 'drb', 'agi', 'ref', 'han']) if (p[k] > 25) p[k] -= randInt(0, p.age >= 33 ? 4 : 2); }
     p.cond = 100; p.inj = 0;
     if (p.age >= 35 && chance(.5 + (p.age - 35) * .2)) { g.squad.splice(g.squad.indexOf(p), 1); out.lines.push(`👋 ${p.name} beendet mit ${p.age} seine Karriere.`); }
   }
