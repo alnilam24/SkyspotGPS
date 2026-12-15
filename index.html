@@ -122,6 +122,7 @@ h1,h2,h3 { font-family:var(--head); font-weight:400; margin:0; letter-spacing:.5
 #overlay { position:fixed; inset:0; z-index:50; background:#05081af0; backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
   display:flex; flex-direction:column; overflow-y:auto; padding:calc(16px + var(--top)) 16px calc(16px + var(--bot)); animation:fade .2s; }
 @keyframes fade { from{opacity:0} }
+#overlay > * { flex-shrink:0; }
 #overlay .close { position:absolute; right:12px; top:calc(10px + var(--top)); font-size:28px; width:44px; height:44px; z-index:3; }
 #toast { position:fixed; left:50%; top:calc(16px + var(--top)); transform:translate(-50%,-150%); z-index:99;
   background:var(--bg3); border:1px solid var(--line); padding:12px 18px; border-radius:14px; font-weight:600;

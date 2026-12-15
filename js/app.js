@@ -1,5 +1,5 @@
 import { VEHICLES, BY_ID, TYPES, RARITIES, CATEGORIES, cardLevel, nextLevelAt, statValue, statText,
-  playerLevel, xpForLevel, COOLDOWN_MS, STARTER_IDS, roundCategory, LEVEL_AT } from './data.js';
+  playerLevel, xpForLevel, COOLDOWN_MS, STARTER_IDS, roundCategory, LEVEL_AT, loadVehicles, yearsText, MIGRATE } from './data.js';
 import { backend, hasFirebase, NAME_RE } from './backend.js';
 import { loadDetector, detectVehicle } from './detect.js';
 
@@ -57,7 +57,7 @@ function cardHTML(id, { lvl = 1, count = null, locked = false, uid = null, big =
   const photo = !locked && uid ? `<img data-ph="${uid}/${id}" alt="" class="hidden">` : '';
   let extra = '';
   if (big) {
-    extra = `<div class="rar">${r.name} · ${TYPES[v.type].icon} ${TYPES[v.type].name}</div>
+    extra = `<div class="rar">${r.name} · ${TYPES[v.type].icon} ${TYPES[v.type].name}${v.y0 ? ' · ' + yearsText(v) : ''}</div>
       <div class="stats">${CATEGORIES.map(c => `<div class="${hl === c.key ? 'hl' : ''}"><span>${c.name}</span><b>${statText(id, lvl, c)}</b></div>`).join('')}</div>`;
     if (count != null) {
       const nx = nextLevelAt(count), prev = LEVEL_AT[cardLevel(count) - 1];
@@ -113,7 +113,7 @@ function show(t) {
 // ───────────────────────── Login ─────────────────────────
 function viewLogin() {
   const l = $('#login'); l.classList.remove('hidden'); $('#app').classList.add('hidden');
-  const demo = ['p911', 'golf', 'h2'];
+  const demo = ['ferrari-f40', 'vw-golf', 'h2'];
   l.innerHTML = `<div class="login">
     <div class="logo">SPOT<br>JAGD</div>
     <div class="logo-sub">Fahrzeuge jagen · Karten sammeln · Quartett battlen</div>
@@ -145,9 +145,28 @@ function viewLogin() {
   if ($('#lnew')) $('#lnew').onclick = () => go(true);
 }
 
+// Karten aus der ersten Spielversion auf die neuen IDs umstellen
+function migrate() {
+  let changed = false;
+  for (const [oldId, newId] of Object.entries(MIGRATE)) {
+    const c = S.cards[oldId]; if (!c) continue;
+    delete S.cards[oldId]; changed = true;
+    if (!newId || !BY_ID[newId]) continue;
+    const n = S.cards[newId];
+    S.cards[newId] = n ? { count: n.count + c.count, first: Math.min(n.first, c.first), last: Math.max(n.last, c.last) } : c;
+    if (!backend.online) {
+      const ph = localStorage.getItem('sj.photo.' + oldId);
+      if (ph) { try { localStorage.setItem('sj.photo.' + newId, ph); } catch {} localStorage.removeItem('sj.photo.' + oldId); }
+    }
+  }
+  for (const id of Object.keys(S.cards)) if (!BY_ID[id]) { delete S.cards[id]; changed = true; }
+  if (changed) { localStorage.removeItem('sj.deck'); save(); }
+}
+
 async function start() {
   $('#login').classList.add('hidden');
   S = await backend.loadState();
+  migrate();
   $('#app').classList.remove('hidden');
   if (backend.online && !stopDuelWatch) stopDuelWatch = backend.watchDuels(list => { duels = list; updateHeader(); if (tab === 'duel' && $('#overlay').classList.contains('hidden')) show('duel'); });
   updateHeader();
@@ -308,9 +327,13 @@ function pickModel(type, thumb) {
     let body;
     if (q) {
       const ql = q.toLowerCase();
-      body = modelList(VEHICLES.filter(v => (v.brand + ' ' + v.model).toLowerCase().includes(ql)));
+      const words = ql.split(/\s+/).filter(Boolean);
+      const hits = VEHICLES.filter(v => { const t = (v.brand + ' ' + v.model).toLowerCase(); return words.every(w => t.includes(w)); })
+        .sort((a, b) => (a.type !== curType) - (b.type !== curType) || (b.y1 || 9999) - (a.y1 || 9999));
+      body = modelList(hits.slice(0, 80)) + (hits.length > 80 ? `<p class="small muted">… und ${hits.length - 80} weitere – genauer suchen</p>` : '');
     } else if (brand) {
-      body = `<button class="chip" id="backBrand" style="margin-bottom:10px">← Alle Marken</button>` + modelList(list.filter(v => v.brand === brand));
+      body = `<button class="chip" id="backBrand" style="margin-bottom:10px">← Alle Marken</button>` +
+        modelList(list.filter(v => v.brand === brand).sort((a, b) => ((b.y1 || 0) >= 2010) - ((a.y1 || 0) >= 2010) || a.model.localeCompare(b.model, 'de', { numeric: true })));
     } else {
       body = `<div class="brandgrid">${brands.map(b => `<button data-brand="${esc(b)}">${esc(b)}</button>`).join('')}</div>`;
     }
@@ -333,7 +356,7 @@ function pickModel(type, thumb) {
   const modelList = list => list.map(v => {
     const c = myCard(v.id), r = RARITIES[v.rarity];
     return `<button data-id="${v.id}"><span class="dot" style="background:${r.color};box-shadow:0 0 8px ${r.color}"></span>
-      <span><b>${esc(v.brand)} ${esc(v.model)}</b><br><span class="small" style="color:${r.color}">${r.name} · ${r.xp} XP</span></span>
+      <span><b>${esc(v.brand)} ${esc(v.model)}</b><br><span class="small" style="color:${r.color}">${r.name} · ${r.xp} XP</span><span class="small muted">${v.y0 ? ' · ' + yearsText(v) : ''}</span></span>
       <span class="own">${c ? `Lv ${cardLevel(c.count)} · 📸 ${c.count}` : '✨ NEU'}</span></button>`;
   }).join('') || '<p class="muted">Nichts gefunden.</p>';
   render();
@@ -377,11 +400,13 @@ async function catchIt(id, thumb) {
 }
 
 // ───────────────────────── Sammlung ─────────────────────────
-let colFilter = 'all', colOwned = false;
+let colFilter = 'all', colOwned = true, colQ = '', colLimit = 60;
 function viewCollection(v) {
   const owned = VEHICLES.filter(x => S.cards[x.id]);
   let list = VEHICLES.filter(x => colFilter === 'all' || x.type === colFilter);
   if (colOwned) list = list.filter(x => S.cards[x.id]);
+  if (colQ) { const w = colQ.toLowerCase().split(/\s+/); list = list.filter(x => { const t = (x.brand + ' ' + x.model).toLowerCase(); return w.every(k => t.includes(k)); }); }
+  const shownList = list.slice(0, colLimit);
   list = [...list].sort((a, b) => (!!S.cards[b.id] - !!S.cards[a.id]) || b.rarity - a.rarity || (S.cards[b.id]?.count || 0) - (S.cards[a.id]?.count || 0));
   v.innerHTML = `
     <h1 style="font-size:26px">Sammlung</h1>
@@ -396,13 +421,20 @@ function viewCollection(v) {
       ${Object.entries(TYPES).map(([k, t]) => `<button class="chip ${colFilter === k ? 'on' : ''}" data-f="${k}">${t.icon} ${t.name}</button>`).join('')}
       <button class="chip ${colOwned ? 'on' : ''}" id="ownTgl">Nur meine</button>
     </div>
-    <div class="grid">${list.map(x => {
+    <input class="field" id="colQ" placeholder="🔍 In der Sammlung suchen (z. B. Porsche)" value="${esc(colQ)}" style="margin-bottom:12px">
+    ${!list.length ? `<p class="muted small">${colOwned ? 'Hier hast du noch keine Karten. Tipp auf „Nur meine“, um alle Fahrzeuge zu sehen.' : 'Nichts gefunden.'}</p>` : ''}
+    <div class="grid">${shownList.map(x => {
       const c = S.cards[x.id];
       return c ? cardHTML(x.id, { lvl: cardLevel(c.count), count: c.count, uid: me().uid, attrs: `data-card="${x.id}"` })
                : cardHTML(x.id, { locked: true, attrs: `data-locked="${x.id}"` });
-    }).join('')}</div>`;
-  v.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { colFilter = b.dataset.f; show('collection'); });
-  v.querySelector('#ownTgl').onclick = () => { colOwned = !colOwned; show('collection'); };
+    }).join('')}</div>
+    ${list.length > colLimit ? `<button class="btn block" id="colMore" style="margin-top:14px">Mehr anzeigen (${list.length - colLimit} weitere)</button>` : ''}`;
+  v.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { colFilter = b.dataset.f; colLimit = 60; show('collection'); });
+  v.querySelector('#ownTgl').onclick = () => { colOwned = !colOwned; colLimit = 60; show('collection'); };
+  v.querySelector('#colMore')?.addEventListener('click', () => { const st = v.scrollTop; colLimit += 120; show('collection'); v.scrollTop = st; });
+  const cq = v.querySelector('#colQ');
+  cq.onchange = () => { colQ = cq.value.trim(); colLimit = 60; show('collection'); };
+  cq.onkeydown = e => { if (e.key === 'Enter') cq.blur(); };
   v.querySelectorAll('[data-card]').forEach(el => el.onclick = () => cardDetail(el.dataset.card));
   v.querySelectorAll('[data-locked]').forEach(el => el.onclick = () => {
     const x = BY_ID[el.dataset.locked];
@@ -720,6 +752,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && tab
 
 (async () => {
   try {
+    await loadVehicles();
     const u = await backend.init();
     if (u) start(); else viewLogin();
   } catch (e) {

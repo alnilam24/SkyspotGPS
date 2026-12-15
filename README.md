@@ -9,4 +9,9 @@ Fahrzeuge jagen, Karten sammeln, Quartett battlen.
 
 Spielen: https://alnilam24.github.io/SkyspotGPS/ — in Safari über „Teilen → Zum Home-Bildschirm“ als App speichern.
 
-Fahrzeugwerte sind ungefähre Angaben einer typischen Version.
+## Fahrzeugdaten
+`data/vehicles.json` enthält über 3.100 Automodelle (≈ 95 Marken, inkl. Oldtimer) sowie Motorräder, LKW und Busse.
+Die Autodaten (Leistung, Drehmoment, Hubraum, Höchstgeschwindigkeit, 0–100, Gewicht, Baujahre) stammen aus dem Datensatz
+[ilyasozkurt/automobile-models-and-specs](https://github.com/ilyasozkurt/automobile-models-and-specs) (Stand 10/2024, ursprünglich von autoevolution.com),
+ergänzt um einige neuere Modelle. Pro Modell wird eine typische Motorisierung der neuesten Generation verwendet.
+Die Seltenheit ist geschätzt (Marke, Leistung, Alter) – es gibt keine echten Zulassungszahlen.
