@@ -122,16 +122,22 @@ function setPoint(lat, lon) {
 function goTo(lat, lon) { setPoint(lat, lon); map.setView([lat, lon], Math.max(map.getZoom(), 7)); load(); }
 
 async function fetchAny(path) {
-  let lastErr;
+  const errs = [];
   for (const base of SOURCES) {
+    const host = new URL(base).host;
     try {
       const r = await fetch(base + path, { cache: 'no-store' });
-      if (!r.ok) throw new Error(r.status);
-      const j = await r.json();
-      return { data: j.ac || j.aircraft || [], src: new URL(base).host };
-    } catch (e) { lastErr = e; }
+      const txt = await r.text();
+      let j = null; try { j = JSON.parse(txt); } catch {}
+      const list = j && (j.ac || j.aircraft);
+      if (!r.ok || !Array.isArray(list)) {
+        const msg = (j && (j.msg || j.message || j.error)) || txt.slice(0, 80) || ('HTTP ' + r.status);
+        throw new Error(r.status + ' ' + msg);
+      }
+      return { data: list, src: host };
+    } catch (e) { errs.push(host + ': ' + e.message); }
   }
-  throw lastErr;
+  throw new Error(errs.join(' | '));
 }
 
 function pathForMode() {
@@ -176,7 +182,7 @@ async function load() {
     });
     $('status').textContent = `${planes.length} Flugzeuge · ${src} · ${new Date().toLocaleTimeString('de')}`;
   } catch (e) {
-    $('status').textContent = 'Fehler beim Laden (' + e.message + ')';
+    $('status').textContent = 'Fehler: ' + e.message;
   }
 }
 
