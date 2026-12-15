@@ -81,12 +81,25 @@
 <script>
 // Öffentliche, freie ADS-B-Daten (readsb-Format). Wird nacheinander probiert.
 const SOURCES = ['https://api.adsb.lol', 'https://api.airplanes.live', 'https://opendata.adsb.fi/api'];
+// Falls der Browser direkte Abfragen blockiert (CORS), über öffentliche Weiterleitungen versuchen
+const PROXIES = [
+  u => u,
+  u => 'https://corsproxy.io/?url=' + encodeURIComponent(u),
+  u => 'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(u),
+  u => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u),
+];
+let working = null;   // zuletzt funktionierende Kombination zuerst probieren
 
 const map = L.map('map', { worldCopyJump: true, zoomControl: false }).setView([50, 10], 4);
 L.control.zoom({ position: 'bottomright' }).addTo(map);
-L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-  maxZoom: 18, attribution: '&copy; OpenStreetMap &copy; CARTO | Daten: adsb.lol / airplanes.live / adsb.fi'
-}).addTo(map);
+// Kartenhintergrund ohne API-Key (Esri dunkel, alternativ OpenStreetMap)
+const DATA_ATTR = ' | Daten: adsb.lol / airplanes.live / adsb.fi';
+const dark = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+  maxZoom: 16, attribution: 'Tiles &copy; Esri' + DATA_ATTR });
+const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 19, attribution: '&copy; OpenStreetMap' + DATA_ATTR });
+dark.addTo(map);
+L.control.layers({ 'Dunkel': dark, 'OpenStreetMap': osm }, null, { position: 'bottomright' }).addTo(map);
 
 const layer = L.layerGroup().addTo(map);
 // Virtuelle Position (wird gespeichert). Start: Frankfurt
@@ -123,21 +136,28 @@ function goTo(lat, lon) { setPoint(lat, lon); map.setView([lat, lon], Math.max(m
 
 async function fetchAny(path) {
   const errs = [];
-  for (const base of SOURCES) {
-    const host = new URL(base).host;
+  const combos = [];
+  for (let p = 0; p < PROXIES.length; p++) for (const base of SOURCES) combos.push({ p, base });
+  if (working) combos.unshift(working);
+  for (const c of combos) {
+    const host = new URL(c.base).host + (c.p ? ' (via ' + new URL(PROXIES[c.p]('https://x/')).host + ')' : '');
     try {
-      const r = await fetch(base + path, { cache: 'no-store' });
+      const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 12000);
+      const r = await fetch(PROXIES[c.p](c.base + path), { cache: 'no-store', signal: ctl.signal });
+      clearTimeout(to);
       const txt = await r.text();
       let j = null; try { j = JSON.parse(txt); } catch {}
       const list = j && (j.ac || j.aircraft);
       if (!r.ok || !Array.isArray(list)) {
-        const msg = (j && (j.msg || j.message || j.error)) || txt.slice(0, 80) || ('HTTP ' + r.status);
+        const msg = (j && (j.msg || j.message || j.error)) || txt.slice(0, 60) || ('HTTP ' + r.status);
         throw new Error(r.status + ' ' + msg);
       }
+      working = c;
       return { data: list, src: host };
-    } catch (e) { errs.push(host + ': ' + e.message); }
+    } catch (e) { if (!errs.some(x => x.startsWith(host + ':'))) errs.push(host + ': ' + (e.name === 'AbortError' ? 'Zeitüberschreitung' : e.message)); }
   }
-  throw new Error(errs.join(' | '));
+  working = null;
+  throw new Error(errs.slice(0, 3).join(' | '));
 }
 
 function pathForMode() {
