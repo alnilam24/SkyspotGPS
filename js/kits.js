@@ -107,14 +107,20 @@ const K = {
   'Dunkerque':['#1c4da1','#ffffff','c','#ffffff','#1c4da1'], 'Sochaux':['#ffd600','#1c4da1','c','#1c4da1','#ffd600'],
   'Nancy':['#d4202c','#ffffff','x','#ffffff','#d4202c'], 'Le Mans':['#d4202c','#ffd600','c','#d4202c','#d4202c'],
 };
-const ALT = ['#ffffff', '#111111', '#ffd600', '#1c4da1'];
+const ALT = ['#ffffff', '#111111', '#ffd600', '#1c4da1', '#ff7a1a', '#6a2a9a', '#13a35a', '#9ad8ff'];
 export function kitFor(city) {
   const k = K[city] || ['#888888', '#ffffff', 'c', '#ffffff', '#888888'];
   return { shirt: k[0], trim: k[1], pat: k[2], shorts: k[3], socks: k[4] };
 }
 // Ausweichtrikot, falls sich Farben zu ähnlich sind
-export function awayKit(kit) {
-  const alt = ALT.find(c => colorDist(c, kit.shirt) > 160) || '#ffffff';
+// Farben, die ein Trikot auf dem Platz prägen (Muster zählen mit)
+const dominant = k => ['s', 'h', 'v', 'x'].includes(k.pat) ? [k.shirt, k.trim] : [k.shirt];
+const clash = (a, b) => dominant(a).some(x => dominant(b).some(y => colorDist(x, y) < 150));
+export function awayKit(kit, avoid = null) {
+  // Farbe mit dem größten Abstand zu allem, was verwechselt werden könnte
+  const others = [kit.shirt, ...(avoid ? dominant(avoid) : [])];
+  const score = c => Math.min(...others.map(x => colorDist(x, c)));
+  const alt = ALT.reduce((a, c) => score(c) > score(a) ? c : a, ALT[0]);
   const trim = colorDist(alt, kit.shirt) > 120 ? kit.shirt : '#111111';
   return { shirt: alt, trim, pat: 'c', shorts: alt === '#111111' ? '#111111' : trim, socks: alt };
 }
@@ -123,8 +129,8 @@ export function colorDist(a, b) {
   return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]);
 }
 export function kitsForMatch(home, away) {
-  const a = home, b = colorDist(home.shirt, away.shirt) < 140 ? awayKit(away) : away;
-  return [a, b];
+  const b = clash(home, away) ? awayKit(away, home) : away;
+  return [home, b];
 }
 // Vereinswappen als kleines SVG (Schild in Vereinsfarben)
 export function crestSVG(kit, size = 32, letter = '') {

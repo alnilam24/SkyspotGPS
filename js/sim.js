@@ -24,7 +24,8 @@ export function createOverview(host, o) {
   const cv = host.querySelector('canvas'), ctx = cv.getContext('2d');
   const $h = s => host.querySelector(s);
   let speed = 1;
-  $h('.ov-fast').onclick = () => { speed = speed === 1 ? 3 : 1; $h('.ov-fast').classList.toggle('yel', speed > 1); };
+  const setFast = on => { speed = on ? 3 : 1; $h('.ov-fast').classList.toggle('yel', on); };
+  $h('.ov-fast').onclick = () => { setFast(speed === 1); api.onFast?.(speed > 1); };
 
   // Spieler: Team 0 (wir) greift nach links an → eigene Tiefe d=0 bei x=PL
   const ps = [];
@@ -72,10 +73,14 @@ export function createOverview(host, o) {
     for (const p of ps) {
       const [x, y] = toS(p.x, p.y), kit = p.team === 0 ? o.myKit : o.oppKit;
       const col = p.pos === 'TW' ? (p.team === 0 ? '#29c48f' : '#9a9a9a') : kit.shirt;
-      ctx.fillStyle = '#00000066'; ctx.fillRect(Math.round(x) - 2, Math.round(y) + 2, 6, 2);
-      ctx.fillStyle = '#111'; ctx.fillRect(Math.round(x) - 3, Math.round(y) - 3, 7, 7);
-      ctx.fillStyle = col; ctx.fillRect(Math.round(x) - 2, Math.round(y) - 2, 5, 5);
-      if (p.pos !== 'TW') { ctx.fillStyle = kit.trim; ctx.fillRect(Math.round(x) - 2, Math.round(y) - 2, 5, 1); }
+      const X = Math.round(x), Y = Math.round(y);
+      ctx.fillStyle = '#00000055'; ctx.fillRect(X - 3, Y + 3, 8, 2);                       // Schatten
+      ctx.fillStyle = '#111'; ctx.fillRect(X - 3, Y - 3, 7, 7); ctx.fillRect(X - 2, Y - 7, 5, 5);   // Kontur
+      ctx.fillStyle = col; ctx.fillRect(X - 2, Y - 2, 5, 4);                                // Trikot
+      if (p.pos !== 'TW') { ctx.fillStyle = kit.trim; ctx.fillRect(X, Y - 2, 1, 4); }
+      ctx.fillStyle = kit.shorts || '#fff'; ctx.fillRect(X - 2, Y + 2, 5, 1);
+      ctx.fillStyle = '#e8b896'; ctx.fillRect(X - 1, Y - 6, 3, 3);                         // Kopf
+      if (p === holder) { ctx.fillStyle = '#ffd23f'; ctx.fillRect(X - 1, Y - 10, 3, 1); ctx.fillRect(X, Y - 9, 1, 1); }
       if (p === holder && p.name) { ctx.fillStyle = '#000a'; const w = p.name.length * 5 + 4; ctx.fillRect(Math.round(x - w / 2), Math.round(y) - 13, w, 9); ctx.fillStyle = '#fff'; ctx.fillText(p.name, Math.round(x), Math.round(y) - 6); }
     }
     const [bx, by] = toS(ball.x, ball.y);
@@ -92,6 +97,7 @@ export function createOverview(host, o) {
 
   const api = {
     get speed() { return speed; },
+    setFast,
     setScore(h, a) { $h('.ov-score').textContent = `${h} - ${a}`; },
     setMinute(m) { minute = m; $h('.ov-min').textContent = `${m}'`; },
     say,

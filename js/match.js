@@ -46,7 +46,7 @@ export function playAttack(host, o) {
       <div class="hud-bl"><div class="hud-name">–</div><div class="hud-cond"><i></i></div></div>
       <canvas class="hud-map" width="105" height="68"></canvas>
       <div class="hud-mode hidden"></div>
-      <div class="hud-hint">${o.firstTime ? 'Wischen = laufen · Tippen = stopp<br>Ziehen & halten, nach HINTEN ziehen = Pass/Schuss nach vorne<br>Gegner am Ball: zu ihm wischen = Grätsche' : ''}</div>
+      <div class="hud-hint"></div>
       <div class="hud-big hidden"></div>
     </div>`;
     const cv = host.querySelector('canvas.pitch'), ctx = cv.getContext('2d');
@@ -113,10 +113,9 @@ export function playAttack(host, o) {
       if (over || paused) return;
       const [x, y] = toL(ev);
       if (header && !header.target) { header.target = unP(x, y); sfx('click'); return; }
-      if (aim) { flatMode = !flatMode; sfx('click'); showMode(); return; }      // zweiter Finger: Modus umschalten
+      if (aim) { flatMode = !flatMode; modeAuto = false; sfx('click'); showMode(); return; }      // zweiter Finger: Modus umschalten
       pts.set(ev.pointerId, { x0: x, y0: y, x, y, t0: performance.now() });
       try { cv.setPointerCapture(ev.pointerId); } catch {}
-      $h('.hud-hint').textContent = '';
     });
     cv.addEventListener('pointermove', ev => {
       const g = pts.get(ev.pointerId); if (!g) return;
@@ -153,6 +152,7 @@ export function playAttack(host, o) {
       const same = cur && (cur[0] * wx + cur[1] * wy) > .85;
       if (ctl === carrier && same && l > 55) knockOn(wx, wy);
       else { ctl.runDir = [wx, wy]; ctl.userT = 1.6; }
+      tut('swiped');
     };
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 
@@ -161,8 +161,37 @@ export function playAttack(host, o) {
       return norm(wx, wy);
     }
     const canKick = () => ctl && (ctl === carrier || (ball.owner === null && dist2(ctl, ball) < 1.3 && ball.z < 1));
-    function startAim(id, g) { aim = { id, x0: g.x0, y0: g.y0, x: g.x, y: g.y }; flatMode = false; showMode(); }
-    function showMode() { const m = $h('.hud-mode'); m.classList.toggle('hidden', !aim); m.textContent = flatMode ? 'FLACH' : 'HOCH'; m.classList.toggle('flat', flatMode); }
+    let modeAuto = true;
+    function startAim(id, g) { aim = { id, x0: g.x0, y0: g.y0, x: g.x, y: g.y }; modeAuto = true; autoMode(); showMode(); tut('aiming'); }
+    // Automatisch: aufs Tor und kurze Pässe flach, lange Bälle hoch – zweiter Finger übersteuert
+    function autoMode() {
+      if (!aim || !modeAuto) return;
+      const { ux, t } = aimParams();
+      const f = (ctl && ctl.x < 34 && ux < -.3) || t < .55;
+      if (f !== flatMode) { flatMode = f; showMode(); }
+    }
+    function showMode() { if (!header) $h('.hud-mode').classList.add('hidden'); }
+    const aimLen = () => aim ? len(aim.x0 - aim.x, aim.y0 - aim.y) : 0;
+    const CANCEL = 10;
+    // Passhilfe: Mitspieler grob in Schussrichtung finden
+    function passTarget(ux, uy, t) {
+      if (!ctl) return null;
+      const v = kickVel(ux, uy, t, flatMode, ctl.p);
+      const q = { x: ball.x, y: ball.y, z: .11, vx: v.vx, vy: v.vy, vz: v.vz };
+      let reach = 0; for (let i = 0; i < 400 && len(q.vx, q.vy) > 2.2; i++) stepBall(q, 1 / 60);
+      reach = len(q.x - ball.x, q.y - ball.y);
+      let best = null, bs = 1e9;
+      for (const e of mine) {
+        if (e === ctl || e.pos === 'TW' || e.state !== 'run') continue;
+        const dx = e.x - ball.x, dy = e.y - ball.y, d = len(dx, dy);
+        if (d < 4 || d > reach * 1.35 + 4) continue;
+        const ang = Math.acos(clamp((dx * ux + dy * uy) / d, -1, 1));
+        if (ang > .26) continue;
+        const sc = ang * 30 + Math.abs(d - reach) * .15;
+        if (sc < bs) { bs = sc; best = e; }
+      }
+      return best;
+    }
     function aimParams() {
       // Schleuder: Ziehrichtung umgekehrt = Schussrichtung
       const dx = aim.x0 - aim.x, dy = aim.y0 - aim.y, l = len(dx, dy);
@@ -177,11 +206,19 @@ export function playAttack(host, o) {
       return { vx: ux * v * Math.cos(ang), vy: uy * v * Math.cos(ang), vz: v * Math.sin(ang), v };
     }
     function releaseAim() {
-      const { ux, uy, t } = aimParams();
+      autoMode();
+      let { ux, uy, t } = aimParams();
+      const cancelled = aimLen() < CANCEL;
       aim = null; showMode();
+      if (cancelled) { flashHint('Abgebrochen'); return; }
       if (!canKick()) return;
       const kicker = ctl;
       const toGoal = kicker.x < 36 && ux < -.2;
+      if (!toGoal) {                                   // Passhilfe: auf den Laufweg des Mitspielers
+        const r = passTarget(ux, uy, t);
+        if (r) { const d = dist2(r, ball), lead = d / (12 + t * 8); [ux, uy] = norm(r.x + r.vx * lead - ball.x, r.y + r.vy * lead - ball.y); }
+      }
+      tut('kicked');
       const rating = kicker.p.tec, trait = toGoal ? kicker.p.trait === 'sniper' : kicker.p.trait === 'maestro';
       let err = gauss() * (1 - rating / 105) * .15 * (.5 + t) * (trait ? .55 : 1) * (kicker.cond != null ? 1 : 1);
       const c = Math.cos(err), s = Math.sin(err);
@@ -206,6 +243,19 @@ export function playAttack(host, o) {
       carrier = null; chasing = true; knockDir = [wx, wy]; k.runDir = [wx, wy];
       sfx('kick');
     }
+
+    // ───── Hinweise / Tutorial (o.tutorial: 0 = erstes Mal, 1 = kurz, 2 = aus)
+    const tutLvl = o.tutorial ?? 2;
+    let tutStep = tutLvl < 2 ? 'start' : 'done', hintT = 0, tackleHinted = tutLvl >= 2;
+    function setHint(html, secs = 0) { const h = $h('.hud-hint'); h.innerHTML = html; hintT = secs; }
+    function flashHint(txt) { setHint(txt, 1.2); }
+    function tut(ev) {
+      if (tutStep === 'done') return;
+      if (tutStep === 'start' && ev === 'swiped') { tutStep = 'aim'; setHint('Super! Jetzt <b style="color:var(--yel)">Finger halten</b> und <b style="color:var(--yel)">nach hinten ziehen</b><br>– wie eine Schleuder. Loslassen = Pass / Schuss.'); }
+      else if ((tutStep === 'aim' || tutStep === 'start') && ev === 'aiming') { tutStep = 'release'; setHint('Weiter ziehen = fester · Zurück zum Startpunkt = abbrechen<br>Zweiter Finger tippen = HOCH / FLACH wechseln'); }
+      else if (ev === 'kicked') { tutStep = 'done'; setHint(tutLvl === 0 ? 'Doppeltipp = „!“ – ein Mitspieler sprintet auf den Ball' : '', 2.5); }
+    }
+    if (tutStep === 'start') setHint(tutLvl === 0 ? '<b style="color:var(--yel)">Wische</b>, um zu laufen · <b style="color:var(--yel)">Tippen</b> = stehen bleiben' : 'Wischen = laufen · Halten & nach hinten ziehen = schießen', tutLvl === 0 ? 0 : 3.5);
 
     // Flugbahn vorausberechnen (gleiche Physik)
     function simulate(b, steps = 240, dt = 1 / 60, cb) {
@@ -254,13 +304,20 @@ export function playAttack(host, o) {
       if (how === 'goal') { flash = 2; shake = .5; sfx('goal'); } else sfx('miss');
       const scorer = how === 'goal' && ball.last?.team === 0 ? ball.last.p.id : null;
       const assist = how === 'goal' && ball.prev && ball.prev !== ball.last ? ball.prev.p.id : null;
-      setTimeout(() => { cancelAnimationFrame(raf); resolve({ goal: how === 'goal', how, scorer, assist, stats }); }, how === 'goal' ? 2600 : 1600);
+      let done = false;
+      const finish = () => { if (done) return; done = true; cancelAnimationFrame(raf); cv.removeEventListener('pointerdown', skip); resolve({ goal: how === 'goal', how, scorer, assist, stats }); };
+      const t0 = performance.now(), skip = () => { if (performance.now() - t0 > 600) finish(); };
+      cv.addEventListener('pointerdown', skip);
+      setHint('<span style="opacity:.8">Tippen = weiter</span>');
+      setTimeout(finish, how === 'goal' ? 2800 : 1700);
     }
 
     // ───── Update
     function update(dt) {
       gameT += dt;
       if (gameT > maxT) return end('time');
+      if (hintT > 0) { hintT -= dt / Math.max(ts, .2); if (hintT <= 0) setHint(''); }
+      if (oppCarrier && !tackleHinted) { tackleHinted = true; setHint('Gegner hat den Ball! <b style="color:var(--yel)">Zu ihm wischen</b> = Grätsche', 3); }
       if (alertT > 0) alertT -= dt;
       ball.noCtl -= dt;
       const bx = ball.x, by = ball.y;
@@ -356,8 +413,8 @@ export function playAttack(host, o) {
         ball.x = carrier.x + d[0] * touch; ball.y = carrier.y + d[1] * touch; ball.z = 0; ball.vx = ball.vy = ball.vz = 0;
         // Zweikampf
         for (const o2 of [p1, p2]) {
-          if (!o2 || dist2(o2, carrier) > 1.05) continue;
-          const rate = 1.25 * o2.p.tck / (o2.p.tck + carrier.p.spd * .35 + carrier.p.drb * .65);
+          if (!o2 || gameT < 1.4 || dist2(o2, carrier) > 1.05) continue;   // kurze Schonfrist zum Orientieren
+          const rate = (aim ? .45 : 1.1) * o2.p.tck / (o2.p.tck + carrier.p.spd * .35 + carrier.p.drb * .65);
           if (Math.random() < rate * dt) {
             sfx('tackle');
             if (Math.random() < .5) { const lost = carrier; winOpp(o2); lost.state = 'down'; lost.st = .55; }
@@ -569,7 +626,7 @@ export function playAttack(host, o) {
       if (ball.y < -.2 || ball.y > PW + .2 || ball.x > PL) { end('out'); return true; }
       return false;
     }
-    function showHeaderHint(on) { $h('.hud-mode').classList.toggle('hidden', !on && !aim); if (on) { $h('.hud-mode').textContent = 'TIPPEN = KOPFBALL-ZIEL'; } }
+    function showHeaderHint(on) { $h('.hud-mode').classList.toggle('hidden', !on); if (on) { $h('.hud-mode').textContent = 'TIPPEN = KOPFBALL-ZIEL'; } }
 
     // ───── Zeichnen
     const world = buildStadium(o.stadium || { type: 2, kit: myKit, name: 'PIXEL' }).canvas;
@@ -679,8 +736,14 @@ export function playAttack(host, o) {
       }
       // Flugbahn beim Zielen
       if (aim && canKick()) {
+        autoMode();
         const { ux, uy, t } = aimParams();
         const v = kickVel(ux, uy, t, flatMode, ctl.p);
+        if (aimLen() < CANCEL) {                       // zu kurz gezogen: Abbruch-Hinweis statt Pfeil
+          const [kx, ky] = P(ctl.x, ctl.y, ctl.z); ctx.fillStyle = '#000'; ctx.font = 'bold 9px monospace'; ctx.textAlign = 'center'; ctx.fillText('ZIEHEN', Math.round(kx) + 1, Math.round(ky) - 51); ctx.fillStyle = '#fff'; ctx.fillText('ZIEHEN', Math.round(kx), Math.round(ky) - 52);
+        } else {
+        const rcv = ux < -.2 && ctl.x < 36 ? null : passTarget(ux, uy, t);
+        if (rcv) { ellipse(rcv.x, rcv.y, 1.3, '#ffd23f', 2); const [rx, ry] = P(rcv.x, rcv.y, rcv.z); px(rx - 2, ry - 46, 5, 2, '#ffd23f'); px(rx - 1, ry - 44, 3, 2, '#ffd23f'); px(rx, ry - 42, 1, 2, '#ffd23f'); }
         // kurze Vorschau: nur der Anfang der Flugbahn, Länge wächst mit der Kraft
         const q = { x: ball.x, y: ball.y, z: .11, vx: v.vx, vy: v.vy, vz: v.vz };
         const steps = Math.round(12 + t * 22), col = flatMode ? '#8fd0ff' : '#ffffff';
@@ -695,6 +758,9 @@ export function playAttack(host, o) {
           pline([bx2 - dy * 4, by2 + dx * 4], tip, col, 2); pline([bx2 + dy * 4, by2 - dx * 4], tip, col, 2); }
         // Kraftbalken über dem Schützen
         const [kx, ky] = P(ctl.x, ctl.y, ctl.z); px(kx - 12, ky - 50, 24, 4, '#000'); px(kx - 11, ky - 49, Math.round(22 * t), 2, t > .8 ? '#ff4f5e' : t > .5 ? '#ffd23f' : '#46e07e');
+        const lbl = flatMode ? 'FLACH' : 'HOCH', lw2 = lbl.length * 6 + 6; px(kx - lw2 / 2, ky - 62, lw2, 11, flatMode ? '#3d7be0' : '#fff');
+        ctx.fillStyle = flatMode ? '#fff' : '#000'; ctx.font = 'bold 9px monospace'; ctx.textAlign = 'center'; ctx.fillText(lbl, Math.round(kx), Math.round(ky) - 53);
+        }
       }
       // Symbole über Köpfen
       if (!over) {

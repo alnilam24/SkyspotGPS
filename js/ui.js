@@ -52,7 +52,11 @@ function setBackdrop(team) {
 // ───────── Titel & neues Spiel ─────────
 function title() {
   closeModal();
+  const k1 = g ? G.myTeam(g).kit : { shirt: '#d9323b', trim: '#ffffff', pat: 's', shorts: '#ffffff', socks: '#d9323b' };
+  const k2 = { shirt: '#1d4fb8', trim: '#ffffff', pat: 'c', shorts: '#ffffff', socks: '#1d4fb8' };
   app.innerHTML = `<div class="title">
+    <img class="hero l" src="${spriteURL(makeLook({ face: 4242 }, k1), 'kick', 1)}" alt="">
+    <img class="hero r" src="${spriteURL(makeLook({ face: 777 }, k2), 'slide', 0, true)}" alt="">
     <div class="logo">PIXEL KICKER</div>
     <p style="font-size:26px;text-shadow:2px 2px 0 #000">Retro-Fußball · Manager & Action</p>
     <div class="row" style="margin-top:22px;flex-wrap:wrap;justify-content:center">
@@ -86,7 +90,7 @@ function chooseTeam(world, div = 3) {
   const teams = world.teams.filter(t => t.div === div).sort((a, b) => b.str - a.str);
   shell('Verein wählen', `<div class="col" style="height:100%">
       <div class="between"><div class="chips">${G.DIVS.map((n, i) => `<button class="chip ${i === div ? 'on' : ''}" data-d="${i}">${n}</button>`).join('')}</div>
-      <input class="field" id="mgr" placeholder="Dein Name (Trainer)" maxlength="18" style="width:280px" value="${esc(localStorage.getItem('pixelkicker.mgr') || '')}"></div>
+      <label class="row" style="gap:8px"><span class="pix" style="font-size:9px;color:var(--mute)">TRAINER</span><input class="field" id="mgr" placeholder="Dein Name" maxlength="18" style="width:220px" enterkeyhint="done" value="${esc(localStorage.getItem('pixelkicker.mgr') || '')}"></label></div>
       <div class="cards scroll" style="grid-template-columns:repeat(auto-fill,minmax(250px,1fr))">${teams.map(t => `<button class="pcard" data-t="${t.id}" style="cursor:pointer">${crestSVG(t.kit, 40, t.short[0])}
       <span style="min-width:0;flex:1"><span class="nm" style="display:block">${esc(t.name)}</span>${starsHtml(t.str + 2)}</span>
       <img src="${spriteURL(makeLook({ face: t.name.length * 977 }, t.kit))}" style="width:48px;height:45px;image-rendering:pixelated"></button>`).join('')}</div></div>`, { back: chooseCountry });
@@ -98,7 +102,7 @@ function chooseTeam(world, div = 3) {
     const t = G.myTeam(g);
     setBackdrop(t);
     modal(`<div class="row" style="gap:18px">${crestSVG(t.kit, 100, t.short[0])}<div style="flex:1"><h1>${esc(t.name)}</h1>
-      <p style="font-size:24px">Willkommen, Trainer ${esc(mgr)}!</p><div class="box"><h3>Ziel des Vorstands</h3>${G.boardGoal(g).text}</div>
+      <p style="font-size:24px">Willkommen${mgr === 'Trainer' ? ', Trainer' : `, Trainer ${esc(mgr)}`}!</p><div class="box"><h3>Ziel des Vorstands</h3>${G.boardGoal(g).text}</div>
       <div style="text-align:right;margin-top:12px"><button class="btn big" id="ok">Los geht's ▶</button></div></div></div>`);
     $('#ok').onclick = () => { closeModal(); hub(); };
   });
@@ -111,10 +115,13 @@ const kitIcon = (k, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 12 
 function frame(active, titleTxt, body) {
   const t = G.myTeam(g), nx = G.nextMatch(g);
   const navs = [['office', '🏢', 'Büro'], ['team', '👕', 'Team'], ['market', '🛒', 'Transfer'], ['league', '🏆', 'Liga']];
+  if (active === 'market') g.marketSeen = g.week;
+  const lu = G.lineupPlayers(g), probs = lu.filter(p => !p || p.inj || p.cond < 50).length;
+  const badge = { team: active !== 'team' && probs ? '!' : '', market: active !== 'market' && g.market.length && g.marketSeen !== g.week ? 'NEU' : '' };
   shell(titleTxt, body, {
     back: active === 'hub' ? title : hub,
     cont: () => nx ? beforeMatch() : seasonEnd(), contLabel: nx ? 'Weiter' : 'Saisonende',
-    center: navs.map(([k, i, n]) => `<button class="btn nav ${active === k ? 'on' : 'dark'}" data-go="${k}"><b>${i}</b>${n}</button>`).join(''),
+    center: navs.map(([k, i, n]) => `<button class="btn nav ${active === k ? 'on' : 'dark'}" data-go="${k}"><b>${i}</b>${n}${badge[k] ? `<span class="badge">${badge[k]}</span>` : ''}</button>`).join(''),
     top: `${crest(t, 34)}<div style="min-width:0"><div class="tn">${esc(t.name)}</div><div class="sub">${G.DIVS[t.div]} · ${nx ? nx.round : 'Saisonende'}</div></div>`,
   });
   $('#topR').innerHTML = `<span class="pill y">₵ ${fmt(g.credits)}</span><button class="btn dark menubtn" id="menu"><span class="hb"><i></i><i></i><i></i></span>Menü</button>`;
@@ -233,7 +240,7 @@ function team() {
       <div class="cards scroll" data-drop="bench" style="grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px">${all.map(card).join('')}</div></div>
   </div>`);
   $('#form').onclick = () => {
-    modal(`<div class="between"><h1>Formation</h1><button class="btn blue" id="x">✕</button></div><div class="chips" style="margin-top:14px;gap:10px">${Object.keys(G.FORMATIONS).map(k => `<button class="btn big ${k === g.formation ? 'yel' : ''}" data-f="${k}">${k}</button>`).join('')}</div>`);
+    modal(`<div class="between"><h1>Formation</h1><button class="btn blue xbtn" id="x" aria-label="Schließen">✕</button></div><div class="chips" style="margin-top:14px;gap:10px">${Object.keys(G.FORMATIONS).map(k => `<button class="btn big ${k === g.formation ? 'yel' : ''}" data-f="${k}">${k}</button>`).join('')}</div>`);
     $('#x').onclick = closeModal;
     $('#modal').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { g.formation = b.dataset.f; G.autoLineup(g); save(); closeModal(); team(); });
   };
@@ -323,16 +330,16 @@ function playerCard(id, fromMarket = false) {
   const attr = (n, v) => `<div class="attr"><span style="font-size:22px">${n}</span>${bar(v, valCol(v))}<b class="pix" style="font-size:12px;color:${valCol(v)}">${v}</b></div>`;
   modal(`<div class="row" style="align-items:stretch;gap:14px">
     <div class="box flat" style="text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:150px">
-      <img src="${spriteURL(lookOf(p, kit), p.pos === 'TW' ? 'gk' : 'idle')}" style="width:176px;height:168px;image-rendering:pixelated;margin:-40px 0 -26px">
+      <img src="${spriteURL(lookOf(p, kit), p.pos === 'TW' ? 'gk' : 'idle')}" style="width:150px;height:142px;image-rendering:pixelated;margin:-24px 0 -6px">
       <div><span class="pos ${p.pos}">${p.pos}</span></div><div style="margin-top:6px">${starsHtml(o)}</div><div class="pix muted" style="margin-top:4px">LEVEL ${p.lvl}</div></div>
     <div style="flex:1;min-width:0">
-      <div class="between"><div class="row">${faceSVG(p, kit, 48)}<div><h1>${esc(p.name)}</h1><div class="muted">${G.POS[p.pos]} · ${p.age} Jahre · Potenzial ${starsHtml(p.pot)}</div></div></div><button class="btn blue" id="x">✕</button></div>
+      <div class="between"><div class="row">${faceSVG(p, kit, 48)}<div><h1>${esc(p.name)}</h1><div class="muted">${G.POS[p.pos]} · ${p.age} Jahre · Potenzial ${starsHtml(p.pot)}</div></div></div><button class="btn blue xbtn" id="x" aria-label="Schließen">✕</button></div>
       ${tr ? `<div style="color:var(--yel);margin-top:4px">✦ ${tr.name}: <span class="muted">${tr.desc}</span></div>` : ''}
       <div class="grid2" style="margin-top:8px;height:auto">
         <div class="box">${G.attrsOf(p).map(([k, n]) => attr(n, p[k])).join('')}</div>
         <div class="box">${!fromMarket ? `<div class="statrow"><span>XP</span><span style="width:55%">${bar(p.xp, 'var(--blu)')}</span></div>
           <div class="statrow"><span>Kondition</span><span style="width:55%">${bar(p.cond)}</span></div>
-          <div class="statrow"><span>Saison</span><span>${p.s.apps} Sp · ${p.s.gls} T · ${p.s.ast} V · Ø ${G.rating(p)}</span></div>
+          <div class="statrow"><span>Saison</span><span style="font-size:19px;white-space:nowrap">${p.s.apps} Sp · ${p.s.gls} T · ${p.s.ast} V${p.s.apps ? ` · Ø ${G.rating(p)}` : ''}</span></div>
           <div class="statrow"><span>Karriere</span><span>${p.apps} Sp · ${p.goals} Tore</span></div>` : ''}
           <div class="statrow"><span>Gehalt</span><b>${p.salary} ₵/Spiel</b></div>
           ${fromMarket ? `<div class="statrow"><span>Ablöse</span><b style="color:var(--yel)">${fmt(p.price)} ₵</b></div>` : `<div class="statrow"><span>Marktwert</span><b>${fmt(G.sellPrice(p))} ₵</b></div>`}</div>
@@ -353,7 +360,7 @@ function market() {
   const kit = G.myTeam(g).kit;
   frame('market', 'Transfermarkt', `<div class="box col" style="height:100%"><h3>Transferliste · Kader ${g.squad.length}/${G.SQUAD_MAX} · neue Spieler alle 2 Spieltage</h3>
     <div class="cards scroll" style="grid-template-columns:repeat(auto-fill,minmax(270px,1fr))">${g.market.map(p => `<button class="pcard" data-m="${p.id}" style="cursor:pointer">
-      <img src="${spriteURL(lookOf(p, kit), p.pos === 'TW' ? 'gk' : 'idle')}" style="width:58px;height:55px;image-rendering:pixelated;margin:-6px -4px -6px -6px">
+      <span class="av" style="width:52px;height:auto">${faceSVG(p, kit, 52)}</span>
       <span style="min-width:0;flex:1"><span class="row" style="gap:6px"><span class="pos ${p.pos}">${p.pos}</span><span class="nm">${esc(p.name)}${p.trait ? ' ✦' : ''}</span></span>
       ${av4(p)}<span class="between" style="margin-top:2px"><span class="muted">${p.age} J. ${starsHtml(G.overall(p))}</span><b style="color:var(--yel)">${fmt(p.price)} ₵</b></span></span></button>`).join('') || '<div class="muted">Keine Spieler verfügbar.</div>'}</div></div>`);
   app.querySelectorAll('[data-m]').forEach(el => el.onclick = () => playerCard(el.dataset.m, true));
@@ -369,7 +376,7 @@ function league() {
     body = `<div class="grid2" style="grid-template-columns:1.5fr 1fr"><div class="box scroll"><h3>${G.DIVS[d]}</h3><div class="chips" style="margin-bottom:6px">${G.DIVS.map((n, i) => `<button class="chip ${i === d ? 'on' : ''}" data-d="${i}">${n}</button>`).join('')}</div>
       <table><thead><tr><th>#</th><th class="l">Verein</th><th>Sp</th><th>S</th><th>U</th><th>N</th><th>Tore</th><th>Pkt</th></tr></thead><tbody>
       ${t.map((r, i) => `<tr class="${r.id === g.teamId ? 'me' : ''} ${d > 0 && i < 2 ? 'up' : ''} ${d < 3 && i >= t.length - 2 ? 'down' : ''}"><td>${i + 1}</td><td class="l">${crestSVG(r.team.kit, 15)} ${esc(r.team.name)}</td><td>${r.p}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td><td>${r.gf}:${r.ga}</td><td><b>${r.pts}</b></td></tr>`).join('')}</tbody></table></div>
-      <div class="box scroll"><h3>Letzter Spieltag</h3>${lastW.map(r => `<div class="statrow"><span>${esc(teamById(r.h).name)} – ${esc(teamById(r.a).name)}</span><b>${r.gh}:${r.ga}</b></div>`).join('') || '<span class="muted">–</span>'}</div></div>`;
+      <div class="box scroll"><h3>Letzter Spieltag</h3>${lastW.map(r => `<div class="statrow"><span>${esc(teamById(r.h).name)} – ${esc(teamById(r.a).name)}</span><b>${r.gh}:${r.ga}</b></div>`).join('') || '<span class="muted">Noch keine Spiele in dieser Saison.</span>'}</div></div>`;
   } else if (leagueTab === 'plan') {
     body = `<div class="box scroll" style="height:100%"><h3>Spielplan</h3><div class="timeline">${G.calendar(g).map(c => `<div class="tl ${c.type} ${c.next ? 'next' : ''}">${c.opp ? crest(c.opp, 22) : '?'}
       <div><span class="lbl">${c.type === 'cup' ? '🏆 POKAL · ' : ''}${c.round} · ${c.home ? 'HEIM' : 'AUSWÄRTS'}</span> ${c.opp ? esc(c.opp.name) : 'Auslosung folgt'}</div>
@@ -383,9 +390,10 @@ function league() {
       <p>Prämien: ${G.CUP_ROUNDS.map((r, i) => `${r} ${G.CUP_PRIZE[i]} ₵`).join(' · ')}</p>
       <p>${c.winner ? (c.winner === g.teamId ? '<b style="color:var(--yel)">🥇 Du hast den Pokal gewonnen!</b>' : `Ausgeschieden. Pokalsieger: ${esc(teamById(c.winner).name)}`) : c.alive ? '<b class="plus">Noch im Wettbewerb!</b>' : ''}</p></div></div>`;
   } else {
-    const top = k => [...g.squad].sort((a, b) => b.s[k] - a.s[k]).slice(0, 6).map(p => `<div class="statrow"><span>${esc(p.name)}</span><b>${p.s[k]}</b></div>`).join('');
+    const top = k => [...g.squad].filter(p => p.s[k] > 0).sort((a, b) => b.s[k] - a.s[k]).slice(0, 6).map(p => `<div class="statrow"><span>${esc(p.name)}</span><b>${p.s[k]}</b></div>`).join('');
+    const none = '<span class="muted">Noch keine Einträge.</span>';
     const rt = [...g.squad].filter(p => p.s.apps).sort((a, b) => b.s.rsum / b.s.apps - a.s.rsum / a.s.apps).slice(0, 6).map(p => `<div class="statrow"><span>${esc(p.name)}</span><b>${G.rating(p)}</b></div>`).join('');
-    body = `<div class="grid3" style="grid-template-columns:1fr 1fr 1fr"><div class="box"><h3>Tore</h3>${top('gls')}</div><div class="box"><h3>Vorlagen</h3>${top('ast')}</div><div class="box"><h3>Ø Note</h3>${rt || '–'}</div></div>`;
+    body = `<div class="grid3" style="grid-template-columns:1fr 1fr 1fr"><div class="box"><h3>Tore</h3>${top('gls') || none}</div><div class="box"><h3>Vorlagen</h3>${top('ast') || none}</div><div class="box"><h3>Ø Note</h3>${rt || none}</div></div>`;
   }
   frame('league', 'Liga & Pokal', `<div class="col" style="height:100%"><div class="chips" style="justify-content:center">${tabs.map(([k, n]) => `<button class="btn ${leagueTab === k ? 'yel' : 'dark'}" data-lt="${k}" style="min-height:38px">${n}</button>`).join('')}</div><div style="flex:1;min-height:0">${body}</div></div>`);
   app.querySelectorAll('[data-lt]').forEach(b => b.onclick = () => { leagueTab = b.dataset.lt; league(); });
@@ -459,6 +467,9 @@ async function matchDay() {
   const info = { scorers: [], assists: [], tackles: {}, saves: 0 };
   const showScore = () => ov.setScore(home ? my : their, home ? their : my);
   const atk = $('#atk');
+  setTimeout(() => { try { buildStadium(stadium); } catch {} }, 60);   // Stadion vorab rendern, damit der Angriff sofort startet
+  if (localStorage.getItem('pixelkicker.fast') === '1') ov.setFast(true);
+  ov.onFast = on => localStorage.setItem('pixelkicker.fast', on ? '1' : '0');
   ov.say(`Anpfiff! ${esc(H.name)} gegen ${esc(A.name)}.`);
   await ov.big('ANPFIFF', '', 1000);
   let minute = 0, half = false;
@@ -475,8 +486,8 @@ async function matchDay() {
       if (play) {
         $('#ov').classList.add('hidden'); atk.classList.remove('hidden');
         const res = await playAttack(atk, { players: lineup.map((p, i) => ({ p, slot: slots[i] })), kit: H === t ? hk : ak, oppKit, home, opp: { str: opp.str }, minute: ev.min,
-          scoreText: `${H.short} ${home ? my : their}-${home ? their : my} ${A.short}`, firstTime: !g.playedAttack, stadium, onHelp: help });
-        g.playedAttack = true;
+          scoreText: `${H.short} ${home ? my : their}-${home ? their : my} ${A.short}`, tutorial: !g.playedAttack ? 0 : (g.attacksPlayed || 0) < 4 ? 1 : 2, stadium, onHelp: help });
+        g.playedAttack = true; g.attacksPlayed = (g.attacksPlayed || 0) + 1;
         atk.innerHTML = ''; atk.classList.add('hidden'); $('#ov').classList.remove('hidden');
         (res.stats.tacklers || []).forEach(id => info.tackles[id] = (info.tackles[id] || 0) + 1);
         if (res.goal) {
@@ -518,7 +529,7 @@ function results(rep) {
   if (r.won) sfx('win');
   const motmP = rep.motm && g.squad.find(p => p.id === rep.motm.id);
   shell(r.won ? 'Sieg!' : r.draw ? 'Unentschieden' : 'Niederlage', `<div class="grid3" style="grid-template-columns:1.1fr 1fr 1fr">
-      <div class="col"><div class="box vs" style="padding:16px">${crestSVG(H.kit, 54, H.short[0])}<span class="pix" style="font-size:24px;white-space:nowrap;text-shadow:3px 3px 0 #000">${hs}:${as}</span>${crestSVG(A.kit, 54, A.short[0])}</div>
+      <div class="col"><div class="box vs" style="padding:12px 10px"><div style="text-align:center">${crestSVG(H.kit, 48, H.short[0])}<div class="pix" style="font-size:9px;margin-top:4px">${esc(H.short)}</div></div><span class="pix" style="font-size:24px;white-space:nowrap;text-shadow:3px 3px 0 #000">${hs}:${as}</span><div style="text-align:center">${crestSVG(A.kit, 48, A.short[0])}<div class="pix" style="font-size:9px;margin-top:4px">${esc(A.short)}</div></div></div>
         ${rep.pens ? `<div class="box" style="text-align:center">Elfmeterschießen: <b>${rep.pens[0]}:${rep.pens[1]}</b></div>` : ''}
         <div class="box scroll"><h3>Torschützen</h3>${rep.ratings.filter(x => x.gl).map(x => `<div>⚽ ${esc(x.name)}${x.gl > 1 ? ` (${x.gl})` : ''}</div>`).join('') || '<span class="muted">–</span>'}
           ${motmP ? `<h3 style="margin-top:10px;color:var(--yel)">Spieler des Spiels</h3><div class="row"><img src="${spriteURL(lookOf(motmP), 'cheer')}" style="width:56px;height:53px;image-rendering:pixelated"><b>${esc(rep.motm.name)}</b><span class="pix" style="color:var(--yel)">${rep.motm.r.toFixed(1)}</span></div>` : ''}</div></div>
@@ -594,7 +605,7 @@ function menu() {
   $('#help').onclick = help;
 }
 function help() {
-  modal(`<div class="between"><h1>Steuerung</h1><button class="btn blue" id="x">✕</button></div>
+  modal(`<div class="between"><h1>Steuerung</h1><button class="btn blue xbtn" id="x" aria-label="Schließen">✕</button></div>
     <div class="grid2" style="height:auto;margin-top:10px">
       <div class="box"><h3>Laufen</h3>
         <p><b>Wischen</b>: Spieler läuft in diese Richtung weiter.<br><b>Tippen</b>: anhalten.<br><b>Lang wischen</b> in Laufrichtung: Ball vorlegen, <b>nochmal wischen</b> = Sprint.</p></div>
