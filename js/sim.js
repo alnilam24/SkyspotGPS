@@ -3,18 +3,21 @@
 import { clamp, rand, pick } from './util.js';
 import { sfx } from './audio.js';
 
-const W = 400, H = 225, PL = 105, PW = 68;
-const MX = 18, MY = 14, SX = (W - 2 * MX) / PL, SY = (H - 2 * MY - 18) / PW;
-const toS = (x, y) => [MX + x * SX, MY + y * SY];
+const H = 225, PL = 105, PW = 68;
+const MY = 14, SX = (400 - 36) / PL, SY = (H - 2 * MY - 18) / PW;
 
 const OPP_F = [['TW', .5, .03], ['AB', .15, .25], ['AB', .38, .22], ['AB', .62, .22], ['AB', .85, .25], ['MF', .15, .5], ['MF', .38, .47], ['MF', .62, .47], ['MF', .85, .5], ['ST', .38, .75], ['ST', .62, .75]];
 
 export function createOverview(host, o) {
+  // Breite passend zum Bildschirm, Spielfeld mittig
+  const asp = Math.min(2.4, Math.max(1.4, (host.clientWidth || innerWidth) / Math.max(1, host.clientHeight || innerHeight)));
+  const W = Math.round(H * asp / 2) * 2, MX = (W - PL * SX) / 2;
+  const toS = (x, y) => [MX + x * SX, MY + y * SY];
   host.innerHTML = `<div class="stage ov">
     <canvas width="${W}" height="${H}" class="pitch"></canvas>
     <div class="ov-top"><span class="ov-t">${o.homeCrest} <b>${o.homeName}</b></span><span class="ov-sc"><i class="ov-min">0'</i> <b class="ov-score">0 - 0</b></span><span class="ov-t"><b>${o.awayName}</b> ${o.awayCrest}</span></div>
     <div class="ov-com"></div>
-    <button class="ov-fast btn">▶▶</button>
+    <button class="ov-fast" aria-label="Schneller">▶▶</button>
     <div class="hud-big hidden"></div>
     <div class="ov-prompt hidden"></div>
   </div>`;
@@ -54,7 +57,8 @@ export function createOverview(host, o) {
     if (holder && holder.pos !== 'TW') { holder.x += (ball.x + (holder.team ? -1 : 1) - holder.x) * .2; holder.y += (ball.y - holder.y) * .2; }
 
     // Zeichnen
-    ctx.fillStyle = '#245f24'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#1d4f1d'; ctx.fillRect(0, 0, W, H);
+    { const [a0, b0] = toS(-4, -4), [a1, b1] = toS(PL + 4, PW + 4); ctx.fillStyle = '#245f24'; ctx.fillRect(Math.round(a0), Math.round(b0), Math.round(a1 - a0), Math.round(b1 - b0)); }
     for (let i = 0; i < 14; i++) { ctx.fillStyle = i % 2 ? '#2b6e2b' : '#286828'; const [x0] = toS(i * PL / 14, 0); ctx.fillRect(Math.round(x0), MY, Math.ceil(SX * PL / 14), Math.round(PW * SY)); }
     ctx.strokeStyle = '#d8f0d8'; ctx.lineWidth = 1;
     const rect = (x, y, w, h) => { const [a, b] = toS(x, y); ctx.strokeRect(Math.round(a) + .5, Math.round(b) + .5, Math.round(w * SX), Math.round(h * SY)); };

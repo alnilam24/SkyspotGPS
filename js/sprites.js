@@ -1,7 +1,8 @@
 // Prozedurale Pixel-Spieler: Skelett + dicke Pixel-Gliedmaßen, Trikotmuster, Schattierung, Kontur.
 import { appearance } from './portrait.js';
 
-export const SW = 44, SH = 42, OX = 22, OY = 39;    // Spritegröße, Bodenpunkt (Füße)
+export const SC = 1.22;                              // Skalierung des Skeletts (mehr Pixel = mehr Details)
+export const SW = 54, SH = 51, OX = 27, OY = 48;    // Spritegröße, Bodenpunkt (Füße)
 const cache = new Map();
 
 const hex = c => [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)];
@@ -93,17 +94,18 @@ function pose(name, f) {
 function render(look, name, f) {
   const W = SW, H = SH, buf = new Uint8ClampedArray(W * H * 4);
   const put = (x, y, c) => { if (x < 0 || y < 0 || x >= W || y >= H) return; const i = (y * W + x) * 4; buf[i] = c[0]; buf[i + 1] = c[1]; buf[i + 2] = c[2]; buf[i + 3] = 255; };
-  const P = j => [OX + j[0], OY + j[1]];
+  const P = j => [OX + j[0] * SC, OY + j[1] * SC];
   const seg = (a, b, w, col) => {
     a = P(a); b = P(b);
     const x0 = Math.floor(Math.min(a[0], b[0]) - w), x1 = Math.ceil(Math.max(a[0], b[0]) + w);
     const y0 = Math.floor(Math.min(a[1], b[1]) - w), y1 = Math.ceil(Math.max(a[1], b[1]) + w);
+    w *= SC;
     const dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy || 1, L = Math.sqrt(L2), r = w / 2;
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
       const px = x + .5 - a[0], py = y + .5 - a[1];
       const t = Math.max(0, Math.min(1, (px * dx + py * dy) / L2));
       const cx = px - t * dx, cy = py - t * dy;
-      if (cx * cx + cy * cy <= r * r) { const c = col(t, (px * dy - py * dx) / L); if (c) put(x, y, c); }
+      if (cx * cx + cy * cy <= r * r) { const c = col(t, (px * dy - py * dx) / L / SC); if (c) put(x, y, c); }
     }
   };
   const J = pose(name, f);
@@ -112,21 +114,22 @@ function render(look, name, f) {
 
   const arm = (A, far) => {
     const sl = far ? shirtD : L.shirt, sk = far ? skinD : L.skin;
-    seg(J.sh, A.elbow, 2.6, t => L.gk ? sl : t < .62 ? sl : (t < .78 && L.pat === 'c' ? (far ? shade(L.trim, dk) : L.trim) : sk));
+    const cuff = far ? shade(L.trim, dk) : L.trim;
+    seg(J.sh, A.elbow, 2.6, (t, u) => L.gk ? (u > .6 ? shade(sl, 1.1) : sl) : t < .52 ? (u > .7 && !far ? shade(sl, 1.12) : sl) : t < .64 ? cuff : sk);
     seg(A.elbow, A.hand, 2.1, t => L.gk ? (t > .62 ? (far ? shade(L.glove, .85) : L.glove) : sl) : sk);
     if (L.gk) seg(A.hand, A.hand, 3, () => far ? shade(L.glove, .85) : L.glove);
   };
   const leg = (G, far) => {
     const f2 = far ? dk : 1;
-    seg(J.hip, G.knee, 3.1, t => t < .42 ? shade(L.shorts, f2 * .95) : shade(L.skin, far ? .8 : 1));
-    seg(G.knee, G.ankle, 2.5, t => t < .1 ? shade(L.skin, far ? .8 : 1) : t > .84 ? shade(L.boots, f2) : shade(L.socks, f2));
-    seg(G.ankle, G.toe, 2.2, () => shade(L.boots, f2));
+    seg(J.hip, G.knee, 3.1, (t, u) => t < .42 ? shade(L.shorts, f2 * (u > .8 ? 1.06 : .95)) : shade(L.skin, (far ? .8 : 1) * (u < -.7 ? .9 : 1)));
+    seg(G.knee, G.ankle, 2.5, (t, u) => t < .1 ? shade(L.skin, far ? .8 : 1) : t > .84 ? shade(L.boots, f2) : t < .24 ? shade(L.trim, f2 * .95) : shade(L.socks, f2 * (u < -.6 ? .86 : 1)));
+    seg(G.ankle, G.toe, 2.2, (t, u) => u > .5 && t > .3 ? shade(L.boots, f2 * 1.35 + .1) : shade(L.boots, f2));
   };
   const torso = (t, u) => {
     const tr = L.trim, back = u < -1.7;
     let c = L.shirt;
     switch (L.pat) {
-      case 's': c = (Math.floor(u + 10) % 2 === 0) ? tr : L.shirt; break;
+      case 's': c = (Math.floor((u + 10) / 1.7) % 2 === 0) ? tr : L.shirt; break;
       case 'h': c = Math.floor(t * 6) % 2 ? tr : L.shirt; break;
       case 'v': c = u < 0 ? tr : L.shirt; break;
       case 'x': c = Math.abs(t * 5.6 - (u + 2.8)) < 1 ? tr : L.shirt; break;
@@ -134,7 +137,8 @@ function render(look, name, f) {
       case 'g': c = t < .13 ? tr : L.shirt; break;
       default: c = t < .1 ? tr : L.shirt;
     }
-    return back ? shade(c, .8) : u > 1.9 ? shade(c, 1.08) : c;
+    if (t > .9) c = shade(c, .82);                                   // Saum
+    return back ? shade(c, .78) : u > 1.9 ? shade(c, 1.12) : u > .9 ? shade(c, 1.04) : c;
   };
 
   arm(J.fa, true);
@@ -151,8 +155,8 @@ function render(look, name, f) {
   // Kopf
   const [hx, hy] = P(J.head);
   const st = L.style;
-  for (let y = Math.floor(hy - 5); y <= hy + 4; y++) for (let x = Math.floor(hx - 5); x <= hx + 5; x++) {
-    const dx = x + .5 - hx, dy = y + .5 - hy;
+  for (let y = Math.floor(hy - 7); y <= hy + 6; y++) for (let x = Math.floor(hx - 7); x <= hx + 7; x++) {
+    const dx = (x + .5 - hx) / SC, dy = (y + .5 - hy) / SC;
     const inHead = (dx * dx) / 7.3 + (dy * dy) / 9.6 <= 1;
     let hairPx = false;
     if (st === 3) hairPx = (dx * dx) / 12 + ((dy + .8) * (dy + .8)) / 11 <= 1 && (dy < -.6 || dx < -.9);
@@ -164,7 +168,7 @@ function render(look, name, f) {
       if (st === 5) hairPx = dy < -1.1 || (dx < -1.2 && dy < 1) || (dy < -.4 && dx > 1.2);
     }
     if (st === 4 && dy < -2.6 && dy > -4 && Math.abs(dx) < .9) hairPx = true;
-    if (hairPx) put(x, y, L.hair);
+    if (hairPx) put(x, y, dy < -2.6 && dx > -.4 && dx < 1.4 ? shade(L.hair, 1.35) : dx < -1.6 ? shade(L.hair, .8) : L.hair);
     else if (inHead) {
       let c = L.skin;
       if (dx < -1.4) c = skinD;
@@ -173,9 +177,12 @@ function render(look, name, f) {
     }
   }
   // Auge & Ohr
-  put(Math.round(hx + 1.2), Math.round(hy - .3), [25, 20, 20]);
-  put(Math.round(hx - .6), Math.round(hy + .2), skinD);
-  if (lum(L.skin) > 120) put(Math.round(hx + 2), Math.round(hy + .9), shade(L.skin, .88));
+  const ex = Math.round(hx + 1.3 * SC), ey = Math.round(hy - .4 * SC);
+  put(ex, ey, [25, 20, 20]); put(ex - 1, ey, [235, 235, 235]);                 // Auge
+  if (st !== 2 || L.beard) put(ex, ey - 1, shade(L.hair, .9)); else put(ex, ey - 1, skinD); // Braue
+  put(Math.round(hx - .7 * SC), Math.round(hy + .2 * SC), skinD); put(Math.round(hx - .7 * SC), Math.round(hy + .2 * SC) + 1, skinD); // Ohr
+  put(Math.round(hx + 2.3 * SC), Math.round(hy + .5 * SC), shade(L.skin, .82));  // Nase
+  if (!L.beard) put(Math.round(hx + 1.5 * SC), Math.round(hy + 1.9 * SC), shade(L.skin, .7));  // Mund
 
   // Kontur
   const out = new Uint8ClampedArray(buf);
@@ -184,7 +191,7 @@ function render(look, name, f) {
     if (buf[i + 3]) continue;
     let n = false;
     for (const [ox, oy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const xx = x + ox, yy = y + oy; if (xx >= 0 && yy >= 0 && xx < W && yy < H && buf[(yy * W + xx) * 4 + 3]) { n = true; break; } }
-    if (n) { out[i] = 12; out[i + 1] = 22; out[i + 2] = 14; out[i + 3] = 150; }
+    if (n) { out[i] = 14; out[i + 1] = 16; out[i + 2] = 22; out[i + 3] = 235; }
   }
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   cv.getContext('2d').putImageData(new ImageData(out, W, H), 0, 0);

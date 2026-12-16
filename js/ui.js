@@ -14,7 +14,7 @@ const app = $('#app');
 let leagueTab = 'table', leagueDiv = null;
 
 function toast(msg, ms = 2400) { const t = $('#toast'); t.innerHTML = msg; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), ms); }
-function modal(html) { const m = $('#modal'); m.querySelector('.inner').innerHTML = html; m.classList.remove('hidden'); m.querySelector('.inner').scrollTop = 0; return m; }
+function modal(html) { const m = $('#modal'); m.classList.remove('narrow'); m.querySelector('.inner').innerHTML = html; m.classList.remove('hidden'); m.querySelector('.inner').scrollTop = 0; return m; }
 function closeModal() { $('#modal').classList.add('hidden'); }
 function confirmBox(txt, yes = 'Ja', no = 'Nein') {
   return new Promise(res => {
@@ -89,7 +89,7 @@ function chooseTeam(world, div = 3) {
       <input class="field" id="mgr" placeholder="Dein Name (Trainer)" maxlength="18" style="width:280px" value="${esc(localStorage.getItem('pixelkicker.mgr') || '')}"></div>
       <div class="cards scroll" style="grid-template-columns:repeat(auto-fill,minmax(250px,1fr))">${teams.map(t => `<button class="pcard" data-t="${t.id}" style="cursor:pointer">${crestSVG(t.kit, 40, t.short[0])}
       <span style="min-width:0;flex:1"><span class="nm" style="display:block">${esc(t.name)}</span>${starsHtml(t.str + 2)}</span>
-      <img src="${spriteURL(makeLook({ face: t.name.length * 977 }, t.kit))}" style="width:46px;height:44px;image-rendering:pixelated"></button>`).join('')}</div></div>`, { back: chooseCountry });
+      <img src="${spriteURL(makeLook({ face: t.name.length * 977 }, t.kit))}" style="width:48px;height:45px;image-rendering:pixelated"></button>`).join('')}</div></div>`, { back: chooseCountry });
   app.querySelectorAll('[data-d]').forEach(b => b.onclick = () => chooseTeam(world, +b.dataset.d));
   app.querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
     const mgr = $('#mgr').value.trim() || 'Trainer';
@@ -117,7 +117,7 @@ function frame(active, titleTxt, body) {
     center: navs.map(([k, i, n]) => `<button class="btn nav ${active === k ? 'on' : 'dark'}" data-go="${k}"><b>${i}</b>${n}</button>`).join(''),
     top: `${crest(t, 34)}<div style="min-width:0"><div class="tn">${esc(t.name)}</div><div class="sub">${G.DIVS[t.div]} · ${nx ? nx.round : 'Saisonende'}</div></div>`,
   });
-  $('#topR').innerHTML = `<span class="pill y">₵ ${fmt(g.credits)}</span><button class="btn blue" id="menu" style="min-height:40px">☰</button>`;
+  $('#topR').innerHTML = `<span class="pill y">₵ ${fmt(g.credits)}</span><button class="btn dark menubtn" id="menu"><span class="hb"><i></i><i></i><i></i></span>Menü</button>`;
   app.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { sfx('click'); SCREENS[b.dataset.go](); });
   $('#menu').onclick = menu;
 }
@@ -201,6 +201,7 @@ function office() {
 
 // ───────── Team (Drag & Drop) ─────────
 function team() {
+  dndSel = null;
   const f = G.FORMATIONS[g.formation].slots, lu = G.lineupPlayers(g), kit = G.myTeam(g).kit;
   const xi = new Map(g.lineup.map((id, i) => [id, i]));
   const order = p => 'TWABMFST'.indexOf(p.pos);
@@ -228,7 +229,7 @@ function team() {
       <div class="ln" style="right:0;top:22%;bottom:22%;width:15%;border-right:0"></div>
       ${slots}
     </div></div>
-    <div class="box col" style="padding-bottom:8px"><h3>Kader ${g.squad.length}/${G.SQUAD_MAX} · Ziehen = Tauschen</h3>
+    <div class="box col" style="padding-bottom:8px"><h3>Kader ${g.squad.length}/${G.SQUAD_MAX} · Ziehen oder 2 antippen = Tauschen</h3>
       <div class="cards scroll" data-drop="bench" style="grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px">${all.map(card).join('')}</div></div>
   </div>`);
   $('#form').onclick = () => {
@@ -254,32 +255,66 @@ function putIn(pid, slot) {
   if (cur >= 0) [g.lineup[cur], g.lineup[slot]] = [g.lineup[slot], g.lineup[cur]];
   else g.lineup[slot] = pid;
 }
-// Ziehen & Ablegen mit Pointer-Events (Maus und Touch)
+// Ziehen & Ablegen mit Pointer-Events (Maus und Touch).
+// Karten in der scrollbaren Liste: seitlich ziehen oder kurz halten = Ziehen, hoch/runter = Liste scrollen.
+// Antippen = auswählen, zweiten Spieler antippen = tauschen, ausgewählten nochmal antippen = Spielerkarte.
+let dndSel = null;
 function dnd(root, onDrop, onTap) {
-  root.querySelectorAll('[data-drag]').forEach(el => el.addEventListener('pointerdown', ev => {
-    if (ev.button > 0) return;
-    const sx = ev.clientX, sy = ev.clientY, isCard = el.classList.contains('pcard');
-    let ghost = null, hi = null, cancelled = false;
-    const move = e => {
-      if (cancelled) return;
-      const dx = e.clientX - sx, dy = e.clientY - sy;
-      if (!ghost) {
-        if (Math.hypot(dx, dy) < 9) return;
-        if (isCard && Math.abs(dy) > Math.abs(dx) * 1.2 && e.pointerType === 'touch') { cancelled = true; return; }
-        ghost = el.cloneNode(true); ghost.classList.add('ghost'); ghost.style.width = el.offsetWidth + 'px'; document.body.appendChild(ghost); el.classList.add('dragging');
-      }
-      ghost.style.left = e.clientX + 'px'; ghost.style.top = e.clientY + 'px';
-      const t = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-drop]');
-      if (t !== hi) { hi?.classList.remove('drop-hi'); hi = t && t !== el ? t : null; hi?.classList.add('drop-hi'); }
-    };
-    const up = e => {
-      window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
-      hi?.classList.remove('drop-hi');
-      if (ghost) { ghost.remove(); el.classList.remove('dragging'); const t = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-drop]'); if (t && t !== el && e.type === 'pointerup') onDrop(el.dataset.drag, t.dataset.drop); }
-      else if (!cancelled && e.type === 'pointerup') onTap(el.dataset.drag);
-    };
-    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
-  }));
+  const mark = () => root.querySelectorAll('[data-drag]').forEach(x => x.classList.toggle('sel', x.dataset.drag === dndSel));
+  mark();
+  root.querySelectorAll('[data-drag]').forEach(el => {
+    el.style.touchAction = 'none';
+    el.addEventListener('pointerdown', ev => {
+      if (ev.button > 0) return;
+      ev.preventDefault();
+      const sx = ev.clientX, sy = ev.clientY, isCard = el.classList.contains('pcard');
+      const scroller = isCard ? el.closest('.scroll') : null, st0 = scroller ? scroller.scrollTop : 0;
+      let ghost = null, hi = null, mode = null, lx = sx, ly = sy;
+      const startDrag = () => {
+        mode = 'drag';
+        ghost = el.cloneNode(true); ghost.classList.add('ghost'); ghost.classList.remove('sel'); ghost.style.width = el.offsetWidth + 'px';
+        ghost.style.left = lx + 'px'; ghost.style.top = ly + 'px';
+        document.body.appendChild(ghost); el.classList.add('dragging');
+        try { navigator.vibrate?.(15); } catch {}
+      };
+      const hold = isCard ? setTimeout(() => { if (!mode) startDrag(); }, 230) : null;
+      const move = e => {
+        lx = e.clientX; ly = e.clientY;
+        const dx = lx - sx, dy = ly - sy;
+        if (!mode) {
+          if (Math.hypot(dx, dy) < 8) return;
+          clearTimeout(hold);
+          if (isCard && scroller && Math.abs(dy) > Math.abs(dx)) mode = 'scroll'; else startDrag();
+        }
+        if (mode === 'scroll') { scroller.scrollTop = st0 - dy; return; }
+        ghost.style.left = lx + 'px'; ghost.style.top = ly + 'px';
+        const t = document.elementFromPoint(lx, ly)?.closest('[data-drop]');
+        if (t !== hi) { hi?.classList.remove('drop-hi'); hi = t && t !== el ? t : null; hi?.classList.add('drop-hi'); }
+        // Liste beim Ziehen am Rand automatisch scrollen
+        const sc = document.elementFromPoint(lx, ly)?.closest('.scroll');
+        if (sc) { const r = sc.getBoundingClientRect(); if (ly < r.top + 30) sc.scrollTop -= 8; else if (ly > r.bottom - 30) sc.scrollTop += 8; }
+      };
+      const up = e => {
+        clearTimeout(hold);
+        window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+        hi?.classList.remove('drop-hi');
+        if (mode === 'drag') {
+          ghost.remove(); el.classList.remove('dragging');
+          const moved = Math.hypot(e.clientX - sx, e.clientY - sy) > 12;
+          const t = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-drop]');
+          if (t && t !== el && e.type === 'pointerup') { dndSel = null; return onDrop(el.dataset.drag, t.dataset.drop); }
+          if (moved) return;
+        }
+        if (mode === 'scroll' || e.type !== 'pointerup') return;
+        // Antippen
+        const me = el.dataset.drag;
+        if (dndSel === me) { dndSel = null; mark(); return onTap(me); }
+        if (dndSel && root.querySelector(`[data-drop="${dndSel}"]`)) { const a = dndSel; dndSel = null; return onDrop(a, el.dataset.drop || me); }
+        dndSel = me; mark(); sfx('click');
+      };
+      window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+    });
+  });
 }
 
 function playerCard(id, fromMarket = false) {
@@ -434,13 +469,13 @@ async function matchDay() {
     if (ev.type === 'chance') {
       await ov.buildUp();
       const play = !g.autoAttacks && await new Promise(r => {
-        const p = ov.prompt(`<h1 style="color:var(--yel);font-size:24px">${ev.min}' ANGRIFF!</h1><div class="row"><button class="btn big" id="pl">▶ Spielen</button><button class="btn blue big" id="au">Simulieren</button></div>`);
+        const p = ov.prompt(`<h1 style="color:var(--yel);font-size:clamp(13px,2.2vw,20px)">${ev.min}' ANGRIFF!</h1><button class="btn blue" id="au">Simulieren</button><button class="btn big cont" id="pl">Spielen <span class="arr">▶</span></button>`);
         p.querySelector('#pl').onclick = () => { ov.hidePrompt(); r(true); }; p.querySelector('#au').onclick = () => { ov.hidePrompt(); r(false); };
       });
       if (play) {
         $('#ov').classList.add('hidden'); atk.classList.remove('hidden');
         const res = await playAttack(atk, { players: lineup.map((p, i) => ({ p, slot: slots[i] })), kit: H === t ? hk : ak, oppKit, home, opp: { str: opp.str }, minute: ev.min,
-          scoreText: `${H.short} ${home ? my : their}-${home ? their : my} ${A.short}`, firstTime: !g.playedAttack, stadium });
+          scoreText: `${H.short} ${home ? my : their}-${home ? their : my} ${A.short}`, firstTime: !g.playedAttack, stadium, onHelp: help });
         g.playedAttack = true;
         atk.innerHTML = ''; atk.classList.add('hidden'); $('#ov').classList.remove('hidden');
         (res.stats.tacklers || []).forEach(id => info.tackles[id] = (info.tackles[id] || 0) + 1);
@@ -544,12 +579,14 @@ function fired() {
 }
 
 function menu() {
-  modal(`<div class="between"><h1>Menü</h1><button class="btn blue" id="x">✕</button></div>
-    <div class="row" style="margin-top:16px;flex-wrap:wrap;justify-content:center">
-      <button class="btn big blue" id="mute">${isMuted() ? '🔇 Ton aus' : '🔊 Ton an'}</button>
-      <button class="btn big blue" id="help">❓ Steuerung</button>
-      <button class="btn big blue" id="title">🏠 Titel</button>
-      <button class="btn big" id="reset">Spielstand löschen</button></div>`);
+  modal(`<div class="box menu"><h3>Menü</h3>
+    <div class="col">
+      <button class="btn big block" id="x">▶ Zurück zum Spiel</button>
+      <button class="btn big blue block" id="help">❓ Steuerung</button>
+      <button class="btn big blue block" id="mute">${isMuted() ? '🔇 Ton: aus' : '🔊 Ton: an'}</button>
+      <button class="btn big dark block" id="title">🏠 Titelbild</button>
+      <button class="btn dark block" id="reset" style="margin-top:6px">Spielstand löschen</button></div></div>`);
+  $('#modal').classList.add('narrow');
   $('#x').onclick = closeModal;
   $('#mute').onclick = () => { toggleMute(); menu(); };
   $('#title').onclick = () => { closeModal(); title(); };
@@ -560,11 +597,11 @@ function help() {
   modal(`<div class="between"><h1>Steuerung</h1><button class="btn blue" id="x">✕</button></div>
     <div class="grid2" style="height:auto;margin-top:10px">
       <div class="box"><h3>Laufen</h3>
-        <p><b>Wischen</b>: Spieler läuft in diese Richtung – automatisch weiter.<br><b>Tippen</b>: anhalten.<br><b>Lang wischen</b> in Laufrichtung: Ball vorlegen.<br><b>Nochmal wischen</b> beim Hinterherlaufen: Sprint (Pfeil über dem Kopf).</p></div>
+        <p><b>Wischen</b>: Spieler läuft in diese Richtung weiter.<br><b>Tippen</b>: anhalten.<br><b>Lang wischen</b> in Laufrichtung: Ball vorlegen, <b>nochmal wischen</b> = Sprint.</p></div>
       <div class="box"><h3>Passen & Schießen</h3>
-        <p><b>Ziehen & halten</b>: Zeitlupe, Flugbahn sichtbar. Kurz = flach, länger = höher & weiter. Loslassen = schießen.<br><b>Zweiter Finger tippen</b>: Umschalten HOCH ↔ FLACH.</p></div>
-      <div class="box"><h3>Kopfball</h3><p><b>Gelber Kreis</b>: Dort kommt der Ball auf Kopfhöhe herunter. Steht ein Mitspieler dort: Zeitlupe – <b>tippe das Ziel</b>.</p></div>
-      <div class="box"><h3>„!“ – Attacke</h3><p><b>Doppeltippen</b>: Mitspieler gehen sofort auf den Ball – Volley, Kopfball oder Grätsche.</p></div>
+        <p><b>Finger halten und nach hinten ziehen</b> wie eine Schleuder: Zeitlupe, der Pfeil zeigt nach vorne. Weiter ziehen = fester. Loslassen = Schuss.<br><b>Zweiter Finger</b>: HOCH ↔ FLACH.</p></div>
+      <div class="box"><h3>Verteidigen</h3><p>Gegner hat den Ball (roter Kreis): <b>zu ihm wischen</b> = Grätsche. <b>Direkt daneben tippen</b> = Zweikampf.</p></div>
+      <div class="box"><h3>Kopfball & „!“</h3><p><b>Gelber Kreis</b>: dort kommt der Ball runter – <b>tippe das Ziel</b>.<br><b>Doppeltippen</b>: der nächste Mitspieler sprintet auf den Ball (Volley / Direktkopfball).</p></div>
     </div>`);
   $('#x').onclick = closeModal;
 }

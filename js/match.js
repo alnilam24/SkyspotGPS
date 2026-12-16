@@ -4,18 +4,19 @@
 //  • Kurz wischen ............ Spieler läuft in diese Richtung (läuft automatisch weiter)
 //  • Tippen .................. anhalten
 //  • Lang wischen in Laufrichtung: Ball vorlegen; erneut wischen = Sprint zum Ball (Pfeil über dem Kopf)
-//  • Ziehen & halten ......... Zeitlupe + Zielen. Startet als hoher Ball/Flanke: kurz = flach, länger = höher & weiter
+//  • Ziehen & halten ......... Zeitlupe + Zielen wie eine Schleuder: nach HINTEN ziehen, der Ball geht nach VORNE.
+//                               Kurz = sanft, weiter ziehen = fester (Reichweite ist begrenzt)
 //      ↳ zweiter Finger tippen  Umschalten Flach ↔ Hoch
 //  • Gelber Kreis ............ dort kommt der Ball auf Kopfhöhe herunter. Landet er bei einem Mitspieler:
 //      Zeitlupe → Tippen bestimmt das Kopfballziel
-//  • Doppeltippen ............ „!“ – Mitspieler gehen sofort auf den Ball: Volley, Kopfball, Grätsche
+//  • Doppeltippen ............ „!“ – EIN Mitspieler sprintet auf den Ball: Volley oder Kopfball
+//  • Gegner am Ball .......... zu ihm wischen = Grätsche, nah dran tippen = Zweikampf
 import { clamp, rand, gauss } from './util.js';
 import { kitsForMatch } from './kits.js';
 import { sfx } from './audio.js';
 import { S, K as SHEAR, Q as DEPTH, ZS, buildStadium, WOX, WOY } from './stadium.js';
 import { makeLook, getSprite, OX as SOX, OY as SOY } from './sprites.js';
 
-const W = 480, H = 270;                  // logische Auflösung (Querformat)
 const PL = 105, PW = 68, GW = 7.32, GH = 2.44;
 const G0 = PW / 2 - GW / 2, G1 = PW / 2 + GW / 2;
 const HALF = PL / 2;
@@ -26,18 +27,36 @@ const len = (x, y) => Math.hypot(x, y);
 const norm = (x, y) => { const l = Math.hypot(x, y) || 1; return [x / l, y / l]; };
 const dist2 = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
+// Tempo: Spieler bewegen sich in m/s, die ganze Szene läuft etwas ruhiger als Echtzeit
+const PACE = .86;
+
 export function playAttack(host, o) {
   return new Promise(resolve => {
+    // logische Auflösung: feste Höhe, Breite passend zum Bildschirm (kein schwarzer Rand)
+    const H = 236, asp = clamp((host.clientWidth || innerWidth) / Math.max(1, host.clientHeight || innerHeight), 1.4, 2.4);
+    const W = Math.round(H * asp / 2) * 2;
     host.innerHTML = `<div class="stage">
       <canvas width="${W}" height="${H}" class="pitch"></canvas>
       <div class="hud-tl"><span class="hud-min">${o.minute}'</span><span class="hud-score">${o.scoreText}</span></div>
+      <button class="hud-pause" aria-label="Pause">II</button>
+      <div class="hud-pausemenu hidden"><div class="box"><h3>Pause</h3><div class="col">
+        <button class="btn big block" data-pm="go">▶ Weiter</button>
+        <button class="btn big blue block" data-pm="help">❓ Steuerung</button>
+        <button class="btn big dark block" data-pm="end">Angriff beenden</button></div></div></div>
       <div class="hud-bl"><div class="hud-name">–</div><div class="hud-cond"><i></i></div></div>
       <canvas class="hud-map" width="105" height="68"></canvas>
       <div class="hud-mode hidden"></div>
-      <div class="hud-hint">${o.firstTime ? 'Wischen = laufen · Tippen = stopp · Ziehen & halten = Pass/Schuss · Doppeltipp = „!“' : ''}</div>
+      <div class="hud-hint">${o.firstTime ? 'Wischen = laufen · Tippen = stopp<br>Ziehen & halten, nach HINTEN ziehen = Pass/Schuss nach vorne<br>Gegner am Ball: zu ihm wischen = Grätsche' : ''}</div>
       <div class="hud-big hidden"></div>
     </div>`;
     const cv = host.querySelector('canvas.pitch'), ctx = cv.getContext('2d');
+    host.querySelector('.hud-pause').onclick = () => { paused = true; host.querySelector('.hud-pausemenu').classList.remove('hidden'); sfx('click'); };
+    host.querySelectorAll('[data-pm]').forEach(b => b.onclick = () => {
+      const k = b.dataset.pm; sfx('click');
+      if (k === 'help') { o.onHelp?.(); return; }
+      host.querySelector('.hud-pausemenu').classList.add('hidden'); paused = false;
+      if (k === 'end') end('time');
+    });
     const mapCv = host.querySelector('.hud-map'), mctx = mapCv.getContext('2d');
     const $h = s => host.querySelector(s);
     const [myKit, oppKit] = o.home ? kitsForMatch(o.kit, o.oppKit) : kitsForMatch(o.oppKit, o.kit).reverse();
@@ -60,7 +79,7 @@ export function playAttack(host, o) {
       ents.push(e);
     }
     function mkEnt(team, pos, x, y, p, kit) {
-      return { team, pos, x, y, vx: 0, vy: 0, tx: x, ty: y, p, kit, hx: x, hy: y, spd: (pos === 'TW' ? 4.2 : 4.8) + p.spd / 24 + (p.trait === 'speed' ? .6 : 0),
+      return { team, pos, x, y, vx: 0, vy: 0, tx: x, ty: y, p, kit, hx: x, hy: y, spd: (pos === 'TW' ? 3.1 : 3.5) + p.spd / 38 + (p.trait === 'speed' ? .45 : 0),
         frame: Math.random() * 8, face: team === 0 ? -1 : 1, state: 'run', st: 0, z: 0, retarget: rand(0, 1.5), tried: 0, kickT: 0, ph: Math.random() * 2,
         look: makeLook(p, kit, pos === 'TW', team === 0 ? '#2fc49a' : '#f0a020') };
     }
@@ -73,9 +92,9 @@ export function playAttack(host, o) {
     let oppCarrier = null;
     let ctl = carrier;               // gesteuerter Spieler
     ctl.runDir = norm(-1, (PW / 2 - ctl.y) / 60);
-    let chasing = false, sprint = false, knockDir = null;
+    let chasing = false, sprint = false, knockDir = null, alertRunner = null;
     let aim = null, flatMode = false, header = null, ring = null, alertT = 0;
-    let overHow = null, over = false, overT = 0, gameT = 0, maxT = 32, ts = 1, overHalfT = 0, flash = 0, shake = 0;
+    let overHow = null, over = false, overT = 0, gameT = 0, maxT = 38, ts = 1, paused = false, overHalfT = 0, flash = 0, shake = 0;
     const stats = { passes: 0, shots: 0, tackles: 0, tacklers: [] };
     const cam = { x: ballX - 8, y: ballY };
     sfx('whistle');
@@ -91,7 +110,7 @@ export function playAttack(host, o) {
     const toL = ev => { const r = cv.getBoundingClientRect(); return [(ev.clientX - r.left) / r.width * W, (ev.clientY - r.top) / r.height * H]; };
     cv.addEventListener('pointerdown', ev => {
       ev.preventDefault();
-      if (over) return;
+      if (over || paused) return;
       const [x, y] = toL(ev);
       if (header && !header.target) { header.target = unP(x, y); sfx('click'); return; }
       if (aim) { flatMode = !flatMode; sfx('click'); showMode(); return; }      // zweiter Finger: Modus umschalten
@@ -113,8 +132,9 @@ export function playAttack(host, o) {
       if (aim && aim.id === ev.pointerId) { releaseAim(); return; }
       const dx = g.x - g.x0, dy = g.y - g.y0, l = len(dx, dy), dt = performance.now() - g.t0;
       if (l < 7 && dt < 300) {                       // Tippen
+        if (oppCarrier && ctl && ctl.state === 'run' && dist2(ctl, oppCarrier) < 2.2) { standTackle(ctl, oppCarrier); return; }
         const now = performance.now();
-        if (now - lastTap < 320) { alertT = 4; sfx('alert'); lastTap = 0; if (ctl) ctl.runDir = ctl._prevDir || ctl.runDir; return; }
+        if (now - lastTap < 320) { startAlert(); lastTap = 0; if (ctl) ctl.runDir = ctl._prevDir || ctl.runDir; return; }
         lastTap = now;
         if (ctl) { ctl._prevDir = ctl.runDir; ctl.runDir = null; ctl.userT = 1.2; }
         sprint = false;
@@ -123,6 +143,11 @@ export function playAttack(host, o) {
       // Wischen
       const [wx, wy] = screenDirToWorld(dx, dy);
       if (!ctl) return;
+      // Gegner hat den Ball: Wischen in seine Richtung = Grätsche
+      if (oppCarrier && ctl.state === 'run' && ctl.pos !== 'TW') {
+        const dd = dist2(ctl, oppCarrier), [tx2, ty2] = norm(oppCarrier.x - ctl.x, oppCarrier.y - ctl.y);
+        if (dd < 5.5 && (wx * tx2 + wy * ty2 > .35 || dd < 1.6)) { slide(ctl, [wx, wy]); return; }
+      }
       if (chasing && ctl === ball.last) { sprint = true; ctl.runDir = norm(ball.x - ctl.x, ball.y - ctl.y); sfx('click'); return; }
       const cur = ctl.runDir;
       const same = cur && (cur[0] * wx + cur[1] * wy) > .85;
@@ -139,15 +164,16 @@ export function playAttack(host, o) {
     function startAim(id, g) { aim = { id, x0: g.x0, y0: g.y0, x: g.x, y: g.y }; flatMode = false; showMode(); }
     function showMode() { const m = $h('.hud-mode'); m.classList.toggle('hidden', !aim); m.textContent = flatMode ? 'FLACH' : 'HOCH'; m.classList.toggle('flat', flatMode); }
     function aimParams() {
-      const dx = aim.x - aim.x0, dy = aim.y - aim.y0, l = len(dx, dy);
+      // Schleuder: Ziehrichtung umgekehrt = Schussrichtung
+      const dx = aim.x0 - aim.x, dy = aim.y0 - aim.y, l = len(dx, dy);
       const [ux, uy] = screenDirToWorld(dx, dy);
-      const t = clamp(l / 115, .06, 1);
+      const t = clamp(l / 95, .08, 1);
       return { ux, uy, t };
     }
     function kickVel(ux, uy, t, flat, p) {
       let ang, v;
-      if (flat) { ang = .025 + t * .03; v = 8 + t * (20 + p.tec / 12); }
-      else { ang = (2 + Math.pow(t, 1.25) * 50) * Math.PI / 180; v = 8.5 + t * (17 + p.tec / 25); }
+      if (flat) { ang = .03 + t * .035; v = 7 + t * (13 + p.tec / 14); }
+      else { ang = (8 + Math.pow(t, 1.1) * 40) * Math.PI / 180; v = 7.5 + t * (10 + p.tec / 30); }
       return { vx: ux * v * Math.cos(ang), vy: uy * v * Math.cos(ang), vz: v * Math.sin(ang), v };
     }
     function releaseAim() {
@@ -197,7 +223,7 @@ export function playAttack(host, o) {
     function stepBall(b, dt) {
       if (b.z > 0 || b.vz > 0) {
         b.vz -= GRAV * dt;
-        const drag = 1 - .045 * dt; b.vx *= drag; b.vy *= drag;
+        const drag = 1 - .12 * dt; b.vx *= drag; b.vy *= drag;
         b.z += b.vz * dt;
         if (b.z <= 0) {
           b.z = 0;
@@ -205,7 +231,7 @@ export function playAttack(host, o) {
           else b.vz = 0;
         }
       } else {
-        const sp = len(b.vx, b.vy), ns = Math.max(0, sp - 3.4 * dt);
+        const sp = len(b.vx, b.vy), ns = Math.max(0, sp - (3.2 + .16 * sp) * dt);
         if (sp > 0) { b.vx *= ns / sp; b.vy *= ns / sp; }
       }
       b.x += b.vx * dt; b.y += b.vy * dt;
@@ -259,10 +285,10 @@ export function playAttack(host, o) {
       const p1 = presserO[0], p2 = presserO[1];
 
       for (const e of ents) {
-        e.frame += dt * len(e.vx, e.vy) * 1.9; if (e.kickT > 0) e.kickT -= dt;
+        e.frame += dt * len(e.vx, e.vy) * 2.3; if (e.kickT > 0) e.kickT -= dt;
         if (e.state !== 'run') {
           e.st -= dt;
-          if (e.state === 'slide') { e.x += e.vx * dt; e.y += e.vy * dt; e.vx *= .9; e.vy *= .9; }
+          if (e.state === 'slide') { e.x += e.vx * dt; e.y += e.vy * dt; const f = Math.exp(-3.2 * dt); e.vx *= f; e.vy *= f; if (e.team === 0) slideHit(e); }
           if (e.state === 'jump') e.z = Math.max(0, Math.sin((.45 - e.st) / .45 * Math.PI) * .5);
           if (e.state === 'dive') { e.x += e.vx * dt; e.y += e.vy * dt; }
           if (e.st <= 0) { e.state = e.state === 'slide' || e.state === 'dive' ? 'down' : 'run'; e.st = e.state === 'down' ? .8 : 0; e.z = 0; }
@@ -273,14 +299,18 @@ export function playAttack(host, o) {
           if (e === ctl) {
             e.userT = (e.userT || 0) - dt;
             if (e === carrier) {
-              if (e.runDir) { tx = e.x + e.runDir[0] * 5; ty = e.y + e.runDir[1] * 5; sp = 4.4 + e.p.spd / 26 + e.p.drb / 70; }
+              if (e.runDir) { tx = e.x + e.runDir[0] * 5; ty = e.y + e.runDir[1] * 5; sp = 3.1 + e.p.spd / 45 + e.p.drb / 85; }
               else { tx = e.x; ty = e.y; }
             } else if (header) { tx = ring ? ring[0] : bx; ty = ring ? ring[1] : by; sp = e.spd; }
             else if (chasing && e === ball.last) { const d = norm(bx - e.x, by - e.y); tx = e.x + d[0] * 5; ty = e.y + d[1] * 5; sp = e.spd * (sprint ? 1.32 : .95); }
             else if (e.runDir && e.userT > 0) { tx = e.x + e.runDir[0] * 5; ty = e.y + e.runDir[1] * 5; sp = e.spd; }
             else if (e.runDir === null && e.userT > 0) { tx = e.x; ty = e.y; }
             else { const t = ring && ball.owner === null ? ring : [bx, by]; tx = t[0]; ty = t[1]; sp = e.spd * .95; }
-          } else if (alertT > 0 && e.pos !== 'TW' && dist2(e, ball) < 16) { tx = bx; ty = by; sp = e.spd * 1.15; }
+          } else if (alertT > 0 && e === alertRunner) {
+            if (carrier) { tx = clamp(Math.min(carrier.x - 10, e.x - 4), 6, PL); ty = PW / 2 + (e.y - PW / 2) * .5; }
+            else { const t = ring && ball.owner === null ? ring : [bx, by]; tx = t[0]; ty = t[1]; }
+            sp = e.spd * 1.12;
+          }
           else {
             e.retarget -= dt;
             if (e.retarget <= 0) {
@@ -330,7 +360,7 @@ export function playAttack(host, o) {
           const rate = 1.25 * o2.p.tck / (o2.p.tck + carrier.p.spd * .35 + carrier.p.drb * .65);
           if (Math.random() < rate * dt) {
             sfx('tackle');
-            if (Math.random() < .5) { winOpp(o2); }
+            if (Math.random() < .5) { const lost = carrier; winOpp(o2); lost.state = 'down'; lost.st = .55; }
             else { const [ux, uy] = norm(rand(-1, 1), rand(-1, 1)); ball.vx = ux * 6; ball.vy = uy * 6; ball.vz = 1.5; ball.owner = null; ball.last = o2; ball.ignore = o2; ball.noCtl = .2; carrier = null; ring = null; }
             break;
           }
@@ -350,8 +380,8 @@ export function playAttack(host, o) {
         if (oppCarrier) for (const m of mine) {
           if (m.state !== 'run' || m.pos === 'TW') continue;
           const d = dist2(m, oppCarrier);
-          if (alertT > 0 && d < 2.3 && d > .6) { slide(m, oppCarrier); break; }
-          if (d < .95 && Math.random() < dt * 1.2 * m.p.tck / (m.p.tck + o.opp.str)) { regain(m); break; }
+          if (alertT > 0 && m === alertRunner && d < 2.3 && d > .6) { slide(m, norm(oppCarrier.x - m.x, oppCarrier.y - m.y)); break; }
+          if (m !== ctl && d < .95 && Math.random() < dt * .9 * m.p.tck / (m.p.tck + o.opp.str)) { regain(m); break; }
         }
       } else {
         stepBall(ball, dt);
@@ -365,9 +395,9 @@ export function playAttack(host, o) {
           if (e === ball.ignore && ball.noCtl > 0) continue;
           if (e.team === 0) {
             if (header && header.who === e && d < 1.4 && ball.z > 1.2 && ball.z < 2.9) { doHeader(e); break; }
-            if (d < 1.25 && ball.z > 1.3 && ball.z < 2.7 && alertT > 0) { doHeader(e, true); break; }
+            if (d < 1.25 && ball.z > 1.3 && ball.z < 2.7 && alertT > 0 && e === alertRunner) { doHeader(e, true); break; }
             if (d < .95 && ball.z < 1.3) {
-              if (alertT > 0 && sp > 4 && e !== ball.last) { volley(e); break; }
+              if (alertT > 0 && e === alertRunner && sp > 4 && e !== ball.last) { volley(e); break; }
               if (sp < 25) { trap(e); break; }
             }
           } else {
@@ -453,22 +483,41 @@ export function playAttack(host, o) {
       sfx('tackle'); stats.tackles++; stats.tacklers.push(m.p.id);
       oppCarrier = null; trap(m);
     }
-    function slide(m, target) {
-      m.state = 'slide'; m.st = .45;
-      const [ux, uy] = norm(target.x - m.x, target.y - m.y);
-      m.vx = ux * 9; m.vy = uy * 9; m.face = ux < 0 ? -1 : 1;
+    // Grätsche in Richtung dir; getroffen wird, was in den ersten 0,45 s im Weg liegt
+    function slide(m, dir) {
+      m.state = 'slide'; m.st = .5; m.slideDone = false;
+      m.vx = dir[0] * 8.5; m.vy = dir[1] * 8.5; m.face = dir[0] < 0 ? -1 : 1; m.runDir = null;
       sfx('slide');
-      const p = clamp(.45 + (m.p.tck - o.opp.str) / 120 + (m.p.trait === 'wall' ? .15 : 0), .15, .85);
-      setTimeout(() => {
-        if (over || oppCarrier !== target) return;
-        if (dist2(m, target) < 1.8 && Math.random() < p) {
-          stats.tackles++; stats.tacklers.push(m.p.id);
-          oppCarrier = null; target.state = 'down'; target.st = .9;
-          const [vx, vy] = norm(-1 + rand(-.3, .3), rand(-.6, .6));
-          ball.vx = vx * 5; ball.vy = vy * 5; ball.vz = .8; ball.owner = null; ball.last = m; ball.ignore = target; ball.noCtl = .4;
-          sfx('tackle');
-        }
-      }, 260);
+    }
+    function slideHit(m) {
+      if (m.slideDone || m.st < .08) return;
+      if (dist2(m, ball) > 1.15 || ball.z > .9) return;
+      m.slideDone = true;
+      const [ux, uy] = norm(m.vx, m.vy);
+      if (oppCarrier) {
+        const tgt = oppCarrier;
+        const p = clamp(.55 + (m.p.tck - (tgt.p.drb + tgt.p.spd) / 2) / 110 + (m.p.trait === 'wall' ? .12 : 0), .25, .88);
+        if (Math.random() > p) { sfx('miss'); return; }           // daneben – Gegner läuft weiter
+        stats.tackles++; stats.tacklers.push(m.p.id);
+        oppCarrier = null; tgt.state = 'down'; tgt.st = .8;
+        ball.ignore = tgt;
+      } else if (carrier) return;
+      else ball.ignore = m;
+      ball.vx = ux * 5.5 + rand(-1, 1); ball.vy = uy * 5.5 + rand(-1, 1); ball.vz = .6; ball.z = .1;
+      ball.owner = null; ball.last = m; ball.noCtl = .25; ring = null;
+      sfx('tackle');
+    }
+    function standTackle(m, tgt) {
+      m.kickT = .3; m.face = tgt.x < m.x ? -1 : 1;
+      const p = clamp(.42 + (m.p.tck - (tgt.p.drb + tgt.p.spd) / 2) / 120, .18, .75);
+      if (Math.random() < p) { stats.tackles++; stats.tacklers.push(m.p.id); tgt.state = 'down'; tgt.st = .5; oppCarrier = null; trap(m); sfx('tackle'); }
+      else { sfx('miss'); m.state = 'down'; m.st = .35; }
+    }
+    function startAlert() {
+      const tgt = ring && ball.owner === null ? { x: ring[0], y: ring[1] } : carrier ? { x: carrier.x - 10, y: PW / 2 } : ball;
+      alertRunner = mine.filter(e => e.pos !== 'TW' && e !== ctl && e !== carrier && e.state === 'run').sort((a, b) => dist2(a, tgt) - dist2(b, tgt))[0] || null;
+      if (!alertRunner) return;
+      alertT = 2.6; sfx('alert');
     }
 
     // Torwart
@@ -597,7 +646,7 @@ export function playAttack(host, o) {
       const spin = Math.floor((ball.x + ball.y) * 3) & 3;
       px(x + 1 + (spin & 1) * 2, y + 1 + (spin >> 1) * 2, 1, 1, '#333');
     }
-    function marker(e, txt, col) { const [x, y] = P(e.x, e.y, e.z); ctx.fillStyle = '#000'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center'; ctx.fillText(txt, Math.round(x) + 1, Math.round(y) - 33); ctx.fillStyle = col; ctx.fillText(txt, Math.round(x), Math.round(y) - 34); }
+    function marker(e, txt, col) { const [x, y] = P(e.x, e.y, e.z); ctx.fillStyle = '#000'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center'; ctx.fillText(txt, Math.round(x) + 1, Math.round(y) - 41); ctx.fillStyle = col; ctx.fillText(txt, Math.round(x), Math.round(y) - 42); }
     function ellipse(wx, wy, r, col, w = 1) { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); for (let i = 0; i <= 24; i++) { const a = i / 24 * Math.PI * 2; const [x, y] = P(wx + Math.cos(a) * r, wy + Math.sin(a) * r); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke(); ctx.lineWidth = 1; }
 
     const camV = { x: 0, y: 0 };
@@ -632,21 +681,27 @@ export function playAttack(host, o) {
       if (aim && canKick()) {
         const { ux, uy, t } = aimParams();
         const v = kickVel(ux, uy, t, flatMode, ctl.p);
-        let hit = null, apex = 0;
+        // kurze Vorschau: nur der Anfang der Flugbahn, Länge wächst mit der Kraft
         const q = { x: ball.x, y: ball.y, z: .11, vx: v.vx, vy: v.vy, vz: v.vz };
-        for (let i = 0; i < 200; i++) {
-          stepBall(q, 1 / 60); apex = Math.max(apex, q.z);
-          if (i % 5 === 0) { const [a, b] = P(q.x, q.y, q.z + .11); px(a - 1, b - 1, 2, 2, flatMode ? '#8fd0ff' : '#ffffff'); }
-          if (!hit && apex > 2.3 && q.vz < 0 && q.z <= 1.9) hit = [q.x, q.y];
-          if (q.x < -1 || (flatMode && i > 90) || (!flatMode && q.z === 0 && i > 20)) break;
+        const steps = Math.round(12 + t * 22), col = flatMode ? '#8fd0ff' : '#ffffff';
+        let prev = null;
+        for (let i = 0; i < steps; i++) {
+          stepBall(q, 1 / 60);
+          if (i % 3 === 0 && i < steps - 3) { const [a, b] = P(q.x, q.y, q.z + .11); px(a - 1, b - 1, 2, 2, '#000'); px(a - 1, b - 2, 2, 2, col); }
+          if (i === steps - 4) prev = P(q.x, q.y, q.z + .11);
         }
-        if (hit) ellipse(hit[0], hit[1], 1.1, '#ffd23f', 2);
+        const tip = P(q.x, q.y, q.z + .11);
+        if (prev) { const [dx, dy] = norm(tip[0] - prev[0], tip[1] - prev[1]); const bx2 = tip[0] - dx * 6, by2 = tip[1] - dy * 6;
+          pline([bx2 - dy * 4, by2 + dx * 4], tip, col, 2); pline([bx2 + dy * 4, by2 - dx * 4], tip, col, 2); }
+        // Kraftbalken über dem Schützen
+        const [kx, ky] = P(ctl.x, ctl.y, ctl.z); px(kx - 12, ky - 50, 24, 4, '#000'); px(kx - 11, ky - 49, Math.round(22 * t), 2, t > .8 ? '#ff4f5e' : t > .5 ? '#ffd23f' : '#46e07e');
       }
       // Symbole über Köpfen
       if (!over) {
-        if (alertT > 0) for (const e of mine) if (e.pos !== 'TW' && dist2(e, ball) < 16) marker(e, '!', Math.floor(gameT * 8) % 2 ? '#ff4f5e' : '#ffd23f');
-        if (ctl && sprint) { const [x, y] = P(ctl.x, ctl.y, ctl.z); const d = ctl.runDir || [-1, 0]; const l = d[0] < 0; const ax = Math.round(x), ay = Math.round(y) - 36; px(ax - 5, ay, 10, 3, '#000'); px(ax - 4, ay + 1, 8, 1, '#ffd23f'); for (let i = 0; i < 4; i++) px(l ? ax - 5 + i : ax + 4 - i, ay + 1 - i, 1, 1 + i * 2, '#ffd23f'); }
-        else if (ctl) { const [x, y] = P(ctl.x, ctl.y, ctl.z); const ax = Math.round(x), ay = Math.round(y) - 36; px(ax - 3, ay, 7, 1, '#fff'); px(ax - 2, ay + 1, 5, 1, '#fff'); px(ax - 1, ay + 2, 3, 1, '#fff'); px(ax, ay + 3, 1, 1, '#fff'); }
+        if (alertT > 0 && alertRunner) marker(alertRunner, '!', Math.floor(gameT * 8) % 2 ? '#ff4f5e' : '#ffd23f');
+        if (oppCarrier && !over) { const [x, y] = P(oppCarrier.x, oppCarrier.y); ellipse(oppCarrier.x, oppCarrier.y, .9, '#ff4f5e', 1); }
+        if (ctl && sprint) { const [x, y] = P(ctl.x, ctl.y, ctl.z); const d = ctl.runDir || [-1, 0]; const l = d[0] < 0; const ax = Math.round(x), ay = Math.round(y) - 44; px(ax - 5, ay, 10, 3, '#000'); px(ax - 4, ay + 1, 8, 1, '#ffd23f'); for (let i = 0; i < 4; i++) px(l ? ax - 5 + i : ax + 4 - i, ay + 1 - i, 1, 1 + i * 2, '#ffd23f'); }
+        else if (ctl) { const [x, y] = P(ctl.x, ctl.y, ctl.z); const ax = Math.round(x), ay = Math.round(y) - 44; px(ax - 3, ay, 7, 1, '#fff'); px(ax - 2, ay + 1, 5, 1, '#fff'); px(ax - 1, ay + 2, 3, 1, '#fff'); px(ax, ay + 3, 1, 1, '#fff'); }
       }
       ctx.restore();
       if (flash > 0) { ctx.fillStyle = `rgba(255,210,63,${Math.max(0, Math.sin(flash * 12)) * .18})`; ctx.fillRect(0, 0, W, H); }
@@ -663,9 +718,10 @@ export function playAttack(host, o) {
     function loop(now) {
       const real = Math.min(.05, (now - last) / 1000); last = now;
       ts = header ? .14 : aim ? .25 : 1;
-      if (!over) update(real * ts);
+      if (paused) { last = now; raf = requestAnimationFrame(loop); return; }
+      if (!over) update(real * ts * PACE);
       if (flash > 0) flash -= real; if (shake > 0) shake -= real;
-      if (over) { stepBall(ball, real * .7); }
+      if (over) { stepBall(ball, real * .6); }
       draw(real);
       raf = requestAnimationFrame(loop);
     }
