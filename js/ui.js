@@ -50,6 +50,9 @@ function setBackdrop(team) {
 }
 
 // ───────── Titel & neues Spiel ─────────
+const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+// Android/Desktop: beim ersten Tippen in den Vollbildmodus (iOS kann das im Browser nicht)
+document.addEventListener('pointerdown', () => { if (!standalone && document.documentElement.requestFullscreen && !document.fullscreenElement && matchMedia('(pointer:coarse)').matches) document.documentElement.requestFullscreen().catch(() => {}); }, { once: true });
 function title() {
   closeModal();
   const k1 = g ? G.myTeam(g).kit : { shirt: '#d9323b', trim: '#ffffff', pat: 's', shorts: '#ffffff', socks: '#d9323b' };
@@ -64,7 +67,8 @@ function title() {
       <button class="btn ${g ? 'blue' : ''} big" id="newg">Neues Spiel</button>
       <button class="btn blue big" id="mute">${isMuted() ? '🔇' : '🔊'}</button>
     </div>
-    <p class="pix blink" style="color:var(--yel);margin-top:20px;text-shadow:2px 2px 0 #000">PRESS START</p></div>`;
+    <p class="pix blink" style="color:var(--yel);margin-top:20px;text-shadow:2px 2px 0 #000">PRESS START</p>
+    ${standalone ? '' : `<p class="a2hs">📲 Tipp: ${/iPhone|iPad/.test(navigator.userAgent) ? 'Teilen → „Zum Home-Bildschirm“' : 'Menü → „Zum Startbildschirm hinzufügen“'} – dann läuft Pixel Kicker im Vollbild.</p>`}</div>`;
   $('#cont')?.addEventListener('click', () => { sfx('click'); hub(); });
   $('#newg').onclick = async () => { if (g && !(await confirmBox('Neues Spiel starten? Der aktuelle Spielstand wird überschrieben.'))) return; sfx('click'); chooseCountry(); };
   $('#mute').onclick = () => { toggleMute(); title(); };
@@ -236,7 +240,7 @@ function team() {
       <div class="ln" style="right:0;top:22%;bottom:22%;width:15%;border-right:0"></div>
       ${slots}
     </div></div>
-    <div class="box col" style="padding-bottom:8px"><h3>Kader ${g.squad.length}/${G.SQUAD_MAX} · Ziehen oder 2 antippen = Tauschen</h3>
+    <div class="box col" style="padding-bottom:8px"><h3>Kader ${g.squad.length}/${G.SQUAD_MAX} <span style="float:right;opacity:.85">Ziehen = tauschen</span></h3>
       <div class="cards scroll" data-drop="bench" style="grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px">${all.map(card).join('')}</div></div>
   </div>`);
   $('#form').onclick = () => {
@@ -437,17 +441,17 @@ function preMatch() {
   const ha = fx.home ? me : op, aa = fx.home ? op : me;
   const cmp = (n, a, b) => `<div class="statrow"><span style="width:32%">${starsHtml(a)}</span><span class="pix" style="font-size:9px">${n}</span><span style="width:32%;text-align:right">${starsHtml(b)}</span></div>`;
   const side = (T, k) => `<div style="text-align:center">${crestSVG(T.kit, 96, T.short[0])}<h2 style="margin-top:8px">${esc(T.name)}</h2>
-    <img src="${spriteURL(makeLook({ face: T.name.length * 977 }, k), 'idle', 0, T === A)}" style="width:88px;height:84px;image-rendering:pixelated"><div class="muted">${T === t ? 'Dein Team' : G.DIVS[T.div]}</div></div>`;
+    <img src="${spriteURL(makeLook({ face: T.name.length * 977 }, k), 'idle', 0, T === A)}" style="width:108px;height:102px;image-rendering:pixelated;margin:-8px 0 -10px"><div class="muted">${T === t ? 'Dein Team' : G.DIVS[T.div]}</div></div>`;
   shell(`${fx.type === 'cup' ? '🏆 ' : ''}${fx.round}`, `<div style="display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:10px;align-items:center;height:100%">
       ${side(H, hk)}
       <div class="box"><h3>${esc(stadium.name)} · ${STADIUM_NAMES[stadium.type]}${stadium.night ? ' · Flutlicht' : ''}</h3>${cmp('ABWEHR', ha.def, aa.def)}${cmp('ANGRIFF', ha.att, aa.att)}${cmp('TORWART', ha.gk, aa.gk)}${cmp('GESAMT', ha.ovr, aa.ovr)}
         <div class="statrow" style="margin-top:8px"><span>Moral</span><span style="width:55%">${bar(g.morale)}</span></div>
         ${tired ? `<p class="minus" style="margin:6px 0 0">⚠ ${tired} Spieler mit wenig Kondition in der Startelf</p>` : ''}
-        <label class="row" style="margin-top:8px;font-size:20px"><input type="checkbox" id="auto" ${g.autoAttacks ? 'checked' : ''} style="width:22px;height:22px"> Angriffe automatisch simulieren</label></div>
+        <button class="btn ${g.autoAttacks ? 'yel' : 'dark'} block" id="auto" style="margin-top:8px;min-height:38px;font-size:9px"><span class="cbx ${g.autoAttacks ? 'on' : ''}"></span> Angriffe automatisch simulieren</button></div>
       ${side(A, ak)}</div>`,
     { back: hub, cont: () => { sfx('whistle'); matchDay(); }, contLabel: 'Anpfiff', center: '<button class="btn dark nav" id="lu"><b>👕</b>Team</button>' });
   $('#lu').onclick = team;
-  $('#auto').onchange = e => { g.autoAttacks = e.target.checked; save(); };
+  $('#auto').onclick = () => { g.autoAttacks = !g.autoAttacks; save(); sfx('click'); preMatch(); };
 }
 
 // ───────── Spiel ─────────

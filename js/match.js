@@ -244,7 +244,9 @@ export function playAttack(host, o) {
       sfx('kick');
     }
 
-    // ───── Hinweise / Tutorial (o.tutorial: 0 = erstes Mal, 1 = kurz, 2 = aus)
+    // Testzugang (nur lesend): Zustand und Projektion für automatische Tests
+    host._dbg = () => ({ W, H, over, overHow, carrier: carrier && { x: carrier.x, y: carrier.y }, ctl: ctl && { x: ctl.x, y: ctl.y }, opp: !!oppCarrier, ball: { x: ball.x, y: ball.y, z: ball.z }, scr: (x, y) => P(x, y), rect: cv.getBoundingClientRect() });
+        // ───── Hinweise / Tutorial (o.tutorial: 0 = erstes Mal, 1 = kurz, 2 = aus)
     const tutLvl = o.tutorial ?? 2;
     let tutStep = tutLvl < 2 ? 'start' : 'done', hintT = 0, tackleHinted = tutLvl >= 2;
     function setHint(html, secs = 0) { const h = $h('.hud-hint'); h.innerHTML = html; hintT = secs; }
@@ -414,7 +416,7 @@ export function playAttack(host, o) {
         // Zweikampf
         for (const o2 of [p1, p2]) {
           if (!o2 || gameT < 1.4 || dist2(o2, carrier) > 1.05) continue;   // kurze Schonfrist zum Orientieren
-          const rate = (aim ? .45 : 1.1) * o2.p.tck / (o2.p.tck + carrier.p.spd * .35 + carrier.p.drb * .65);
+          const rate = (aim ? .4 : .9) * o2.p.tck / (o2.p.tck + carrier.p.spd * .35 + carrier.p.drb * .65);
           if (Math.random() < rate * dt) {
             sfx('tackle');
             if (Math.random() < .5) { const lost = carrier; winOpp(o2); lost.state = 'down'; lost.st = .55; }
@@ -461,7 +463,7 @@ export function playAttack(host, o) {
             if (e.tried > 0) continue;
             if (d < 1.0 && ball.z < 1.0) {
               e.tried = 1;
-              const p = clamp(.7 - (sp - 8) * .03, .12, .85) * (e.p.tck / 70);
+              const p = clamp(.62 - (sp - 8) * .045, .07, .8) * (e.p.tck / 70) * (ball.shot ? .7 : 1);
               if (Math.random() < p) { sfx('tackle'); if (Math.random() < .65) winOpp(e); else deflect(e); break; }
             } else if (d < 1.3 && ball.z >= 1.3 && ball.z < 2.7) {
               e.tried = 1;
@@ -601,7 +603,8 @@ export function playAttack(host, o) {
       const sp = len(ball.vx, ball.vy, ball.vz), lat = Math.abs(ball.y - oppGK.y);
       const reach = .8 + oppGK.p.agi / 110 + (oppGK.state === 'dive' ? 1.1 : 0);
       if (lat > reach + .3) return false;
-      const pSave = clamp(.97 - (sp - 12) * .028 - lat * .22 + (oppGK.p.ref - 60) / 140 - (ball.z > 1.9 ? .12 : 0), .04, .96);
+      const corner = Math.abs(ball.y - PW / 2) > 2.3 ? .14 : 0;      // platziert = schwerer zu halten
+      const pSave = clamp(.92 - (sp - 10) * .045 - lat * .3 - corner + (oppGK.p.ref - 60) / 150 - (ball.z > 1.9 ? .12 : 0), .05, .92);
       if (Math.random() > pSave) return false;
       sfx('save');
       if (sp < 18 && ball.z < 1.7 && Math.random() <   .55 + (oppGK.p.han - 50) / 120) { ball.vx = ball.vy = ball.vz = 0; ball.x = oppGK.x + .3; end('saved'); return true; }
