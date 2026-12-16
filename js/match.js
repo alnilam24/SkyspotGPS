@@ -37,7 +37,7 @@ export function playAttack(host, o) {
     const W = Math.round(H * asp / 2) * 2;
     host.innerHTML = `<div class="stage">
       <canvas width="${W}" height="${H}" class="pitch"></canvas>
-      <div class="hud-tl"><span class="hud-min">${o.minute}'</span><span class="hud-score">${o.scoreText}</span></div>
+      <div class="hud-tl"><span class="hud-min">${o.minute}'</span><span class="hud-score">${o.scoreText}</span><i class="hud-time"></i></div>
       <button class="hud-pause" aria-label="Pause">II</button>
       <div class="hud-pausemenu hidden"><div class="box"><h3>Pause</h3><div class="col">
         <button class="btn big block" data-pm="go">▶ Weiter</button>
@@ -303,7 +303,7 @@ export function playAttack(host, o) {
       over = true; overHow = how; aim = null; header = null; ring = null; showMode();
       const txt = { goal: 'TOR!', saved: 'GEHALTEN', goalkick: 'ABSTOSS', out: 'AUS', lost: 'BALLVERLUST', cleared: 'GEKLÄRT', time: 'ANGRIFF VORBEI' }[how];
       const big = $h('.hud-big'); big.textContent = txt; big.classList.remove('hidden'); big.classList.toggle('goal', how === 'goal');
-      if (how === 'goal') { flash = 2; shake = .5; sfx('goal'); } else sfx('miss');
+      if (how === 'goal') { flash = 2; shake = .5; sfx('goal'); if (o.scoreTextGoal) $h('.hud-score').textContent = o.scoreTextGoal; } else sfx('miss');
       const scorer = how === 'goal' && ball.last?.team === 0 ? ball.last.p.id : null;
       const assist = how === 'goal' && ball.prev && ball.prev !== ball.last ? ball.prev.p.id : null;
       let done = false;
@@ -311,7 +311,11 @@ export function playAttack(host, o) {
       const t0 = performance.now(), skip = () => { if (performance.now() - t0 > 600) finish(); };
       cv.addEventListener('pointerdown', skip);
       setHint('<span style="opacity:.8">Tippen = weiter</span>');
-      setTimeout(finish, how === 'goal' ? 2800 : 1700);
+      if (how === 'goal' && hist.length > 30) {
+        // Wiederholung: die letzten ~2,5 s in halber Geschwindigkeit
+        setTimeout(() => { if (done) return; big.classList.add('hidden'); replay = { i: Math.max(0, hist.length - 150), sub: 0, end: finish }; const m = $h('.hud-mode'); m.textContent = '● WIEDERHOLUNG'; m.classList.remove('hidden', 'flat'); m.classList.add('replay'); }, 1500);
+        setTimeout(finish, 1500 + 150 * 2 * 17 + 2000);
+      } else setTimeout(finish, how === 'goal' ? 2800 : 1700);
     }
 
     // ───── Update
@@ -674,7 +678,7 @@ export function playAttack(host, o) {
       ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 1; ctx.stroke();
     }
     function poseFor(e) {
-      if (over && overHow === 'goal' && e.team === 0) return ['cheer', Math.floor(gameT * 4 + e.ph) % 2];
+      if (over && !replay && overHow === 'goal' && e.team === 0) return ['cheer', Math.floor(gameT * 4 + e.ph) % 2];
       if (e.state === 'slide') return ['slide', 0];
       if (e.state === 'down') return ['down', 0];
       if (e.state === 'dive') return ['dive', 0];
@@ -773,6 +777,7 @@ export function playAttack(host, o) {
         else if (ctl) { const [x, y] = P(ctl.x, ctl.y, ctl.z); const ax = Math.round(x), ay = Math.round(y) - 44; px(ax - 3, ay, 7, 1, '#fff'); px(ax - 2, ay + 1, 5, 1, '#fff'); px(ax - 1, ay + 2, 3, 1, '#fff'); px(ax, ay + 3, 1, 1, '#fff'); }
       }
       ctx.restore();
+      if (replay) { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, 12); ctx.fillRect(0, H - 12, W, 12); }
       if (flash > 0) { ctx.fillStyle = `rgba(255,210,63,${Math.max(0, Math.sin(flash * 12)) * .18})`; ctx.fillRect(0, 0, W, H); }
       if (ts < 1 && !over) { ctx.fillStyle = '#00000018'; ctx.fillRect(0, 0, W, H); }
       // Minikarte
@@ -780,17 +785,32 @@ export function playAttack(host, o) {
       mctx.beginPath(); mctx.moveTo(52.5, 0); mctx.lineTo(52.5, 68); mctx.stroke(); mctx.strokeRect(.5, 13.8, 16, 40.4);
       for (const e of ents) { mctx.fillStyle = e.team === 0 ? myKit.shirt : oppKit.shirt; mctx.fillRect(Math.round(e.x) - 1, Math.round(e.y) - 1, 3, 3); }
       mctx.fillStyle = '#fff'; mctx.fillRect(Math.round(ball.x) - 1, Math.round(ball.y) - 1, 2, 2);
+      $h('.hud-time').style.width = clamp(100 - gameT / maxT * 100, 0, 100) + '%';
       if (ctl) { $h('.hud-name').textContent = ctl.p.name?.split(' ').pop()?.toUpperCase() || ''; $h('.hud-cond i').style.width = (ctl.p.cond ?? 100) + '%'; }
     }
 
+    // Verlauf für die Tor-Wiederholung
+    const hist = []; let replay = null;
+    function snap() {
+      hist.push({ b: [ball.x, ball.y, ball.z], e: ents.map(e => [e.x, e.y, e.z, e.vx, e.vy, e.state, e.kickT, e.frame, e.face]) });
+      if (hist.length > 260) hist.shift();
+    }
+    function restore(h) {
+      [ball.x, ball.y, ball.z] = h.b;
+      h.e.forEach((v, i) => { const e = ents[i]; [e.x, e.y, e.z, e.vx, e.vy, e.state, e.kickT, e.frame, e.face] = v; });
+    }
     let raf, last = performance.now();
     function loop(now) {
       const real = Math.min(.05, (now - last) / 1000); last = now;
       ts = header ? .14 : aim ? .25 : 1;
       if (paused) { last = now; raf = requestAnimationFrame(loop); return; }
-      if (!over) update(real * ts * PACE);
+      if (!over) { update(real * ts * PACE); if (!over) snap(); }
       if (flash > 0) flash -= real; if (shake > 0) shake -= real;
-      if (over) { stepBall(ball, real * .6); }
+      if (replay) {
+        restore(hist[replay.i]);
+        if (++replay.sub % 2 === 0) replay.i++;
+        if (replay.i >= hist.length) { const f = replay.end; replay = null; ball.vx = ball.vy = ball.vz = 0; setTimeout(f, 900); }
+      } else if (over) { stepBall(ball, real * .6); }
       draw(real);
       raf = requestAnimationFrame(loop);
     }

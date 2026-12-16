@@ -490,7 +490,7 @@ async function matchDay() {
       if (play) {
         $('#ov').classList.add('hidden'); atk.classList.remove('hidden');
         const res = await playAttack(atk, { players: lineup.map((p, i) => ({ p, slot: slots[i] })), kit: H === t ? hk : ak, oppKit, home, opp: { str: opp.str }, minute: ev.min,
-          scoreText: `${H.short} ${home ? my : their}-${home ? their : my} ${A.short}`, tutorial: !g.playedAttack ? 0 : (g.attacksPlayed || 0) < 4 ? 1 : 2, stadium, onHelp: help });
+          scoreText: `${H.short} ${home ? my : their}-${home ? their : my} ${A.short}`, scoreTextGoal: `${H.short} ${home ? my + 1 : their}-${home ? their : my + 1} ${A.short}`, tutorial: !g.playedAttack ? 0 : (g.attacksPlayed || 0) < 4 ? 1 : 2, stadium, onHelp: help });
         g.playedAttack = true; g.attacksPlayed = (g.attacksPlayed || 0) + 1;
         atk.innerHTML = ''; atk.classList.add('hidden'); $('#ov').classList.remove('hidden');
         (res.stats.tacklers || []).forEach(id => info.tackles[id] = (info.tackles[id] || 0) + 1);
@@ -554,7 +554,7 @@ function press(rep) {
   shell('Pressekonferenz', `<div style="display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;max-width:900px;margin:0 auto;height:100%">
       <div style="text-align:center">${mic}<div class="pix" style="margin-top:6px">REPORTER</div></div>
       <div class="col"><div class="speech">${esc(q.q)}</div>
-        ${q.a.map((a, i) => `<button class="btn big block" data-a="${i}" style="justify-content:space-between;text-transform:none;font-family:VT323;font-size:24px;text-shadow:2px 2px 0 #5a0a12">„${esc(a.t)}“ <span style="font-size:18px;opacity:.85">${G.fxText(a.fx) || 'XP für Spieler'}</span></button>`).join('')}</div></div>`);
+        ${q.a.map((a, i) => `<button class="btn big block" data-a="${i}" style="justify-content:space-between;text-transform:none;font-family:VT323;font-size:24px;text-shadow:2px 2px 0 #5a0a12">„${esc(a.t)}“ <span style="font-size:18px;opacity:.85">${G.fxText(a.fx) || 'XP für Spieler'}</span></button>`).join('')}</div></div>`, { cont: () => newspaper(rep), contLabel: 'Überspringen' });
   app.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { const a = q.a[+b.dataset.a]; G.applyFx(g, a.fx); save(); sfx('click'); newspaper(rep); });
 }
 
