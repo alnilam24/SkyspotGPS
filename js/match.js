@@ -50,7 +50,11 @@ export function playAttack(host, o) {
       <div class="hud-big hidden"></div>
     </div>`;
     const cv = host.querySelector('canvas.pitch'), ctx = cv.getContext('2d');
-    host.querySelector('.hud-pause').onclick = () => { paused = true; host.querySelector('.hud-pausemenu').classList.remove('hidden'); sfx('click'); };
+    const pause = () => { if (over || paused) return; paused = true; aim = null; pts.clear(); host.querySelector('.hud-pausemenu').classList.remove('hidden'); };
+    host.querySelector('.hud-pause').onclick = () => { pause(); sfx('click'); };
+    // App im Hintergrund (Anruf, App-Wechsel): automatisch pausieren
+    const onHide = () => { if (document.hidden) pause(); };
+    document.addEventListener('visibilitychange', onHide);
     host.querySelectorAll('[data-pm]').forEach(b => b.onclick = () => {
       const k = b.dataset.pm; sfx('click');
       if (k === 'help') { o.onHelp?.(); return; }
@@ -307,7 +311,7 @@ export function playAttack(host, o) {
       const scorer = how === 'goal' && ball.last?.team === 0 ? ball.last.p.id : null;
       const assist = how === 'goal' && ball.prev && ball.prev !== ball.last ? ball.prev.p.id : null;
       let done = false;
-      const finish = () => { if (done) return; done = true; cancelAnimationFrame(raf); cv.removeEventListener('pointerdown', skip); resolve({ goal: how === 'goal', how, scorer, assist, stats }); };
+      const finish = () => { if (done) return; done = true; cancelAnimationFrame(raf); document.removeEventListener('visibilitychange', onHide); cv.removeEventListener('pointerdown', skip); resolve({ goal: how === 'goal', how, scorer, assist, stats }); };
       const t0 = performance.now(), skip = () => { if (performance.now() - t0 > 600) finish(); };
       cv.addEventListener('pointerdown', skip);
       setHint('<span style="opacity:.8">Tippen = weiter</span>');

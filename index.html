@@ -19,9 +19,12 @@
   --pix:'Press Start 2P', monospace; --sl:env(safe-area-inset-left); --sr:env(safe-area-inset-right); --st:env(safe-area-inset-top); --sb:env(safe-area-inset-bottom);
   --cut: polygon(0 4px,4px 4px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px)); }
 * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html { touch-action:manipulation; -webkit-text-size-adjust:100%; }
+html,body { -webkit-touch-callout:none; }
+img { -webkit-user-drag:none; user-drag:none; }
 html,body { margin:0; height:100%; background:#000; color:var(--text); font:22px/1.1 'VT323', monospace; overscroll-behavior:none; user-select:none; -webkit-user-select:none; overflow:hidden; }
 button { font:inherit; color:inherit; border:0; background:none; cursor:pointer; padding:0; }
-input, select { font:inherit; color:var(--text); }
+input, select { font:inherit; color:var(--text); -webkit-user-select:text; user-select:text; }
 h1,h2,h3 { font-family:var(--pix); font-weight:400; margin:0; line-height:1.35; }
 h1 { font-size:17px; text-shadow:3px 3px 0 #000; } h2 { font-size:12px; text-shadow:2px 2px 0 #000; } h3 { font-size:10px; }
 .hidden { display:none !important; }

@@ -34,6 +34,11 @@ const lookOf = (p, kit) => makeLook(p, kit || G.myTeam(g).kit, p.pos === 'TW');
 const ABBR = { spd: 'TEM', tck: 'TCK', tec: 'TEC', drb: 'DRI', agi: 'AGI', ref: 'REF', han: 'HAN' };
 const av4 = p => `<div class="av4">${G.attrsOf(p).map(([k]) => `<span>${ABBR[k]}<b style="color:${valCol(p[k])}">${p[k]}</b></span>`).join('')}</div>`;
 document.addEventListener('pointerdown', unlockAudio);
+// iOS: Pinch-Zoom und Kontextmenü unterbinden, beim Verlassen speichern
+['gesturestart', 'gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
+document.addEventListener('contextmenu', e => e.preventDefault());
+addEventListener('pagehide', () => { if (g) G.save(g); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && g) G.save(g); });
 $('#modal').addEventListener('click', e => { if (e.target.id === 'modal' && !$('#modal').dataset.lock) closeModal(); });
 
 // Stadion als Menü-Hintergrund
