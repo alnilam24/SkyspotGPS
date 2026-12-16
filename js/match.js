@@ -177,6 +177,12 @@ export function playAttack(host, o) {
     function showMode() { if (!header) $h('.hud-mode').classList.add('hidden'); }
     const aimLen = () => aim ? len(aim.x0 - aim.x, aim.y0 - aim.y) : 0;
     const CANCEL = 10;
+    // Wo kommt der Ball an? Hoch: erster Aufsetzer · Flach: wo er langsam genug zum Annehmen ist
+    function reachOf(ux, uy, t, p) {
+      const v = kickVel(ux, uy, t, flatMode, p), q = { x: ball.x, y: ball.y, z: .11, vx: v.vx, vy: v.vy, vz: v.vz };
+      for (let i = 0; i < 400; i++) { stepBall(q, 1 / 60); if (flatMode ? len(q.vx, q.vy) < 9 : (i > 3 && q.z <= 0)) break; }
+      return len(q.x - ball.x, q.y - ball.y);
+    }
     // Passhilfe: Mitspieler grob in Schussrichtung finden
     function passTarget(ux, uy, t) {
       if (!ctl) return null;
@@ -220,7 +226,12 @@ export function playAttack(host, o) {
       const toGoal = kicker.x < 36 && ux < -.2;
       if (!toGoal) {                                   // Passhilfe: auf den Laufweg des Mitspielers
         const r = passTarget(ux, uy, t);
-        if (r) { const d = dist2(r, ball), lead = d / (12 + t * 8); [ux, uy] = norm(r.x + r.vx * lead - ball.x, r.y + r.vy * lead - ball.y); }
+        if (r) {
+          const d = dist2(r, ball), lead = d / (12 + t * 8); [ux, uy] = norm(r.x + r.vx * lead - ball.x, r.y + r.vy * lead - ball.y);
+          // zu fest gespielt? Kraft so weit senken, dass der Ball beim Mitspieler ankommt (nie erhöhen)
+          const want = len(r.x + r.vx * lead - ball.x, r.y + r.vy * lead - ball.y) * (flatMode ? 1.15 : 1);
+          if (reachOf(ux, uy, t, kicker.p) > want * 1.25) { let lo = .08, hi = t; for (let i = 0; i < 12; i++) { const m = (lo + hi) / 2; if (reachOf(ux, uy, m, kicker.p) > want) hi = m; else lo = m; } t = Math.max(lo, .08); }
+        }
       }
       tut('kicked');
       const rating = kicker.p.tec, trait = toGoal ? kicker.p.trait === 'sniper' : kicker.p.trait === 'maestro';
@@ -249,7 +260,7 @@ export function playAttack(host, o) {
     }
 
     // Testzugang (nur lesend): Zustand und Projektion für automatische Tests
-    host._dbg = () => ({ W, H, over, overHow, carrier: carrier && { x: carrier.x, y: carrier.y }, ctl: ctl && { x: ctl.x, y: ctl.y }, opp: !!oppCarrier, ball: { x: ball.x, y: ball.y, z: ball.z }, scr: (x, y) => P(x, y), rect: cv.getBoundingClientRect() });
+    host._dbg = () => ({ W, H, over, overHow, carrier: carrier && { x: carrier.x, y: carrier.y }, ctl: ctl && { x: ctl.x, y: ctl.y }, opp: !!oppCarrier, ball: { x: ball.x, y: ball.y, z: ball.z }, mates: mine.filter(e => e.pos !== 'TW' && e !== ctl).map(e => ({ x: e.x, y: e.y })), ring, last: ball.last && { x: ball.last.x, team: ball.last.team }, vz: ball.vz, flat: flatMode, scr: (x, y) => P(x, y), rect: cv.getBoundingClientRect() });
         // ───── Hinweise / Tutorial (o.tutorial: 0 = erstes Mal, 1 = kurz, 2 = aus)
     const tutLvl = o.tutorial ?? 2;
     let tutStep = tutLvl < 2 ? 'start' : 'done', hintT = 0, tackleHinted = tutLvl >= 2;
@@ -345,7 +356,8 @@ export function playAttack(host, o) {
       if (!header && ring && ball.owner === null && ball.vz < 0 && ball.z > 1.4) {
         const recv = mine.filter(e => e.pos !== 'TW' && e !== ball.ignore).sort((a, b) => len(a.x - ring[0], a.y - ring[1]) - len(b.x - ring[0], b.y - ring[1]))[0];
         const tRem = (ball.z - 1.9) / Math.max(1, -ball.vz);
-        if (recv && len(recv.x - ring[0], recv.y - ring[1]) < 3.2 && tRem < .55) { header = { who: recv, target: null }; ctl = recv; showHeaderHint(true); }
+        if (recv && recv.x < 30 && len(recv.x - ring[0], recv.y - ring[1]) < 3.2 && tRem < .55) {   // Kopfball nur im Angriffsdrittel, sonst Brust-/Ballannahme
+          header = { who: recv, target: null }; ctl = recv; showHeaderHint(true); }
       }
 
       const presserO = theirs.filter(e => e.pos !== 'TW' && e.state === 'run').sort((a, b) => len(a.x - bx, a.y - by) - len(b.x - bx, b.y - by));
@@ -463,7 +475,7 @@ export function playAttack(host, o) {
           if (e.team === 0) {
             if (header && header.who === e && d < 1.4 && ball.z > 1.2 && ball.z < 2.9) { doHeader(e); break; }
             if (d < 1.25 && ball.z > 1.3 && ball.z < 2.7 && alertT > 0 && e === alertRunner) { doHeader(e, true); break; }
-            if (d < .95 && ball.z < 1.3) {
+            if (d < .95 && (ball.z < 1.3 || (ball.z < 1.75 && ball.vz < 0 && !header && !ball.shot))) {   // flach oder mit der Brust
               if (alertT > 0 && e === alertRunner && sp > 4 && e !== ball.last) { volley(e); break; }
               if (sp < 25) { trap(e); break; }
             }

@@ -70,13 +70,15 @@ function title() {
     <div class="row" style="margin-top:22px;flex-wrap:wrap;justify-content:center">
       ${g ? `<button class="btn big" id="cont">▶ Weiter: ${esc(G.myTeam(g).name)}</button>` : ''}
       <button class="btn ${g ? 'blue' : ''} big" id="newg">Neues Spiel</button>
-      <button class="btn blue big" id="mute">${isMuted() ? '🔇' : '🔊'}</button>
+      <button class="btn blue big ico" id="hlp" aria-label="Steuerung">❓</button>
+      <button class="btn blue big ico" id="mute" aria-label="Ton">${isMuted() ? '🔇' : '🔊'}</button>
     </div>
     <p class="pix blink" style="color:var(--yel);margin-top:20px;text-shadow:2px 2px 0 #000">PRESS START</p>
     ${standalone ? '' : `<p class="a2hs">📲 Tipp: ${/iPhone|iPad/.test(navigator.userAgent) ? 'Teilen → „Zum Home-Bildschirm“' : 'Menü → „Zum Startbildschirm hinzufügen“'} – dann läuft Pixel Kicker im Vollbild.</p>`}</div>`;
   $('#cont')?.addEventListener('click', () => { sfx('click'); hub(); });
   $('#newg').onclick = async () => { if (g && !(await confirmBox('Neues Spiel starten? Der aktuelle Spielstand wird überschrieben.'))) return; sfx('click'); chooseCountry(); };
   $('#mute').onclick = () => { toggleMute(); title(); };
+  $('#hlp').onclick = help;
 }
 
 function shell(titleTxt, body, { back, cont, contLabel = 'Weiter', center = '', top = '' } = {}) {
