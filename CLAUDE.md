@@ -29,6 +29,10 @@ Alles ist eigenständig: keine Assets, Namen oder UI-Elemente aus anderen Spiele
 tools/run_tests.sh            # alle Tests (headless, --fixed-fps 60)
 tools/run_tests.sh flight     # nur Tests, deren Datei/Name "flight" enthält
 tools/build_web.sh            # Web-Export ins Repo-Root
+# Screenshots ohne Browser (Xvfb + OpenGL), z. B. Hangar öffnen und nach 8 s knipsen:
+cd game && xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --rendering-driver opengl3 \
+  --resolution 1280x720 res://tools/shot.tscn -- out=/tmp/x secs=9 shots=8 \
+  "do=start_new:campaign@0.5,go_hangar@3" [press=throttle_up@1-9] [move=700,330]
 ```
 
 Godot 4.7.2 liegt als `godot` im PATH; Web-Templates unter
@@ -55,3 +59,6 @@ Godot 4.7.2 liegt als `godot` im PATH; Web-Templates unter
   die bei 30 m/s wie 1500 N Luftwiderstand wirkt.
 - y = 0 ist Meeresspiegel: Testpisten müssen darüber liegen, sonst gelten die Räder als im Wasser.
 - Form-Änderungen während der Physik nur per `call_deferred`.
+- `MeshGen.part_mesh(p)` enthält schon Drehung + Spiegelung des Teils: Knoten nur verschieben.
+- Licht im Compatibility-Renderer ist sehr empfindlich: Sonnenenergie um 0.06–0.08 wirkt „normal“.
+- Touch erzeugt zusätzlich emulierte Mausereignisse (`DEVICE_ID_EMULATION`); 3D-Eingaben ignorieren diese.

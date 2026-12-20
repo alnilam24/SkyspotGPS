@@ -111,6 +111,10 @@ func _ready() -> void:
 ## Build everything from a design. Call before adding forces.
 func setup(d: AircraftDesign, cargo_hold: Array) -> void:
 	design = AircraftBuilder.normalized(d)
+	if not test_flight:
+		# parts broken off earlier stay missing until repaired at a station
+		for q in GameState.lost_parts:
+			design.remove(int(q.uid))
 	hold = cargo_hold
 	_adj = AircraftBuilder.adjacency(design)
 	_rebuild()
@@ -727,14 +731,15 @@ func break_part(uid: int) -> void:
 func _spawn_debris(p: Dictionary) -> void:
 	var rb := RigidBody3D.new()
 	var mi := MeshInstance3D.new()
-	mi.mesh = MeshGen.part_mesh(p)
+	mi.mesh = MeshGen.part_mesh(p)      # already rotated/mirrored into aircraft orientation
+	mi.transform = Transform3D(PartGeo.rot_basis(p).inverse(), Vector3.ZERO)
 	rb.add_child(mi)
 	var cs := CollisionShape3D.new()
 	var bs := BoxShape3D.new()
 	var bx: Array = PartGeo.box(p)
 	bs.size = ((bx[1] as Vector3) * 2.0).max(Vector3.ONE * 0.1)
 	cs.shape = bs
-	var t := PartGeo.xform(p)
+	var t := Transform3D(PartGeo.rot_basis(p), PartGeo.xform(p).origin)
 	cs.transform = t.affine_inverse() * (bx[0] as Transform3D)
 	cs.transform.basis = cs.transform.basis.orthonormalized()
 	rb.add_child(cs)

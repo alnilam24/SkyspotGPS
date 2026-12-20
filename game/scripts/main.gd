@@ -1,13 +1,308 @@
 extends Node
-## Temporary bootstrap for milestone 1: world + flight.
+## App controller: main menu, flights, hangar, and the overlays between them
+## (pause, crash, research …). Owns the one persistent World.
+
+const Flight := preload("res://scripts/flight/flight.gd")
+const Hangar := preload("res://scripts/editor/hangar.gd")
+const EditorUI := preload("res://scripts/editor/editor_ui.gd")
+const ResearchUI := preload("res://scripts/ui/research_ui.gd")
+const Toasts := preload("res://scripts/ui/toasts.gd")
 
 var world: World
 var flight: Node3D
+var hangar: Node3D
+var editor_ui: Control
+var editor_model: EditorModel
+var ui_layer: CanvasLayer          # menus and overlays
+var overlay: Control               # the one open overlay (pause, crash, …) or null
+var menu_cam: Camera3D
+var state := "menu"                # menu / flight / hangar
+var overlay_kind := ""
+var _menu_angle := 0.0
+var _autosave_timer := 0.0
 
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	world = World.new()
+	world.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(world)
-	flight = preload("res://scripts/flight/flight.gd").new()
+	menu_cam = Camera3D.new()
+	menu_cam.far = 9000.0
+	add_child(menu_cam)
+	ui_layer = CanvasLayer.new()
+	ui_layer.layer = 10
+	add_child(ui_layer)
+	var tl := CanvasLayer.new()
+	tl.layer = 20
+	add_child(tl)
+	tl.add_child(Toasts.new())
+	EventBus.toast.connect(func(_t, k): if k == "bad": Sfx.play("warn"))
+	show_menu()
+
+
+func _process(delta: float) -> void:
+	if state == "menu":
+		_menu_angle += delta * 0.04
+		var c := Vector3(0, 0, 120)
+		menu_cam.position = c + Vector3(cos(_menu_angle) * 900.0, 260.0, sin(_menu_angle) * 900.0)
+		menu_cam.look_at(c + Vector3(0, 40, 0), Vector3.UP)
+		world.ensure_around(menu_cam.position, 900.0)
+	elif state == "hangar":
+		_autosave_timer += delta
+		if _autosave_timer > 60.0:
+			_autosave_timer = 0.0
+			SaveSystem.save_game()
+
+
+# ============================================================ helpers
+func _unhandled_input(event: InputEvent) -> void:
+	if overlay and overlay_kind == "pause" and event.is_action_pressed("pause"):
+		_close_overlay()
+		get_viewport().set_input_as_handled()
+
+
+func _close_overlay() -> void:
+	overlay_kind = ""
+	if overlay:
+		overlay.queue_free()
+		overlay = null
+	get_tree().paused = false
+
+
+func _overlay(width: int, title: String) -> VBoxContainer:
+	_close_overlay()
+	var r := UI.modal(ui_layer, width, title)
+	overlay = r[0]
+	overlay.process_mode = Node.PROCESS_MODE_ALWAYS
+	return r[1]
+
+
+func _end_flight() -> void:
+	if flight:
+		flight.cleanup()
+		flight.queue_free()
+		flight = null
+
+
+func _end_hangar() -> void:
+	if hangar:
+		hangar.queue_free()
+		hangar = null
+	if editor_ui:
+		editor_ui.queue_free()
+		editor_ui = null
+	world.visible = true
+
+
+# ============================================================ main menu
+func show_menu() -> void:
+	_close_overlay()
+	_end_flight()
+	_end_hangar()
+	state = "menu"
+	menu_cam.make_current()
+	var v := _overlay(420, "")
+	overlay.get_child(0).color = Color(0, 0, 0, 0.0)
+	var t := UI.label("Wolkenwerkstatt", 40, Pal.INK)
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(t)
+	var st := UI.label(tr("Flugzeuge bauen · Fracht fliegen · Inseln versorgen"), 16, Pal.SLATE)
+	st.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(st)
+	v.add_child(UI.spacer(false))
+	if SaveSystem.has_save():
+		v.add_child(UI.accent(UI.button(tr("Weiter"), _continue, 20), Pal.MOSS))
+	v.add_child(UI.button(tr("Neues Spiel"), _confirm_new, 20))
+	v.add_child(UI.button(tr("Kreativmodus"), func(): start_new("creative"), 20))
+	v.add_child(UI.button(tr("Spielstand importieren"), _import_save, 17))
+
+
+func _confirm_new() -> void:
+	if not SaveSystem.has_save():
+		start_new("campaign")
+		return
+	var v := _overlay(480, tr("Neues Spiel?"))
+	v.add_child(UI.label(tr("Der bisherige Spielstand wird überschrieben. Tipp: Du kannst ihn vorher im Pausemenü exportieren."), 16, Pal.INK, true))
+	var h := UI.hbox(8)
+	h.add_child(UI.accent(UI.button(tr("Ja, neu beginnen"), func(): start_new("campaign"), 17), Pal.CORAL))
+	h.add_child(UI.button(tr("Zurück"), show_menu, 17))
+	v.add_child(h)
+
+
+func _import_save() -> void:
+	SaveSystem.import_file()
+	if not SaveSystem.imported.is_connected(_on_imported):
+		SaveSystem.imported.connect(_on_imported)
+
+
+func _on_imported(ok: bool) -> void:
+	if ok:
+		EventBus.toast.emit(tr("Spielstand importiert"), "good")
+		SaveSystem.save_game()
+		show_menu()
+	else:
+		EventBus.toast.emit(tr("Datei konnte nicht gelesen werden"), "bad")
+
+
+func start_new(mode: String) -> void:
+	GameState.new_game(mode)
+	SaveSystem.save_game()
+	go_flight(GameState.current_airport)
+
+
+func _continue() -> void:
+	if SaveSystem.load_game():
+		go_flight(GameState.current_airport)
+	else:
+		EventBus.toast.emit(tr("Spielstand konnte nicht geladen werden"), "bad")
+
+
+# ============================================================ flight
+func go_flight(airport_id: String, opts := {}) -> void:
+	_close_overlay()
+	_end_flight()
+	_end_hangar()
+	state = "flight"
+	world.generate_weather()
+	flight = Flight.new()
+	flight.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(flight)
-	flight.start(world, "ap_home")
+	flight.start(world, airport_id, opts)
+	flight.open_pause.connect(show_pause)
+	flight.crashed.connect(_on_crash)
+	flight.open_station.connect(_on_station)
+	flight.open_map.connect(func(): EventBus.toast.emit(tr("Die Karte kommt mit der Navigation-Forschung."), "info"))
+
+
+func show_pause() -> void:
+	if flight == null:
+		return
+	var test: bool = flight.test_flight
+	var v := _overlay(420, tr("Pause"))
+	overlay_kind = "pause"
+	get_tree().paused = true
+	v.add_child(UI.accent(UI.button(tr("Weiter"), _close_overlay, 18), Pal.MOSS))
+	if test:
+		v.add_child(UI.button(tr("Zurück zum Hangar"), go_hangar, 18))
+		v.add_child(UI.button(tr("Testflug neu starten"), func(): go_flight(GameState.current_airport, {"test_flight": true}), 18))
+	else:
+		var a: Aircraft = flight.aircraft
+		var ap := world.airport_at(a.global_position)
+		if a.on_ground and a.ground_speed < 2.5 and not ap.is_empty() and ap.get("hangar", false):
+			v.add_child(UI.button(tr("In den Hangar"), go_hangar, 18))
+		v.add_child(UI.button(tr("Zum letzten Flugplatz zurück"), _confirm_return, 18))
+		v.add_child(UI.button(tr("Spielstand exportieren"), func():
+			SaveSystem.save_game()
+			var f := SaveSystem.export_file()
+			EventBus.toast.emit(tr("Gespeichert als %s") % f, "good"), 16))
+	v.add_child(UI.button(tr("Hauptmenü"), func():
+		SaveSystem.save_game()
+		show_menu(), 18))
+
+
+func _confirm_return() -> void:
+	var cost := mini(Economy.salvage_cost(GameState.design) / 2, GameState.money)
+	var v := _overlay(460, tr("Zurückschleppen?"))
+	v.add_child(UI.label(tr("Ein Schlepper bringt dein Flugzeug zurück nach %s. Kosten: %s. Fracht bleibt an Bord.") % [tr(DB.airport(GameState.current_airport).name), Economy.format_money(cost)], 16, Pal.INK, true))
+	var h := UI.hbox(8)
+	h.add_child(UI.accent(UI.button(tr("Zurückschleppen"), func():
+		GameState.add_money(-cost)
+		go_flight(GameState.current_airport), 17), Pal.CORAL))
+	h.add_child(UI.button(tr("Abbrechen"), show_pause, 17))
+	v.add_child(h)
+
+
+func _on_crash(reason: String) -> void:
+	await get_tree().create_timer(2.2).timeout
+	if flight == null:
+		return
+	var test: bool = flight.test_flight
+	var v := _overlay(480, tr("Bruchlandung"))
+	get_tree().paused = true
+	v.add_child(UI.label(reason, 18, Pal.BAD, true))
+	if test:
+		v.add_child(UI.label(tr("Beim Testflug kostet das nichts. Schau dir die Hinweise im Statistik-Panel an."), 15, Pal.SLATE, true))
+		v.add_child(UI.accent(UI.button(tr("Zurück zum Hangar"), go_hangar, 18), Pal.MOSS))
+		v.add_child(UI.button(tr("Nochmal versuchen"), func(): go_flight(GameState.current_airport, {"test_flight": true}), 18))
+		return
+	var cost := mini(Economy.salvage_cost(GameState.design), GameState.money)
+	v.add_child(UI.label(tr("Das Flugzeug wird geborgen und repariert. Geladene Fracht ist verloren."), 15, Pal.INK, true))
+	v.add_child(UI.accent(UI.button(tr("Bergen und reparieren (%s)") % Economy.format_money(cost), func():
+		GameState.add_money(-cost)
+		_salvage(reason), 18), Pal.CORAL))
+
+
+func _salvage(reason: String) -> void:
+	GameState.lost_parts.clear()
+	for m in GameState.missions_active.duplicate():
+		if GameState.cargo_hold.any(func(it): return int(it.mission) == int(m.uid)):
+			MissionManager.fail(m, reason)
+	GameState.cargo_hold.clear()
+	GameState.fuel = maxf(GameState.fuel, GameState.fuel_capacity() * 0.3)
+	GameState.clamp_fuel()
+	SaveSystem.save_game()
+	go_flight(GameState.current_airport)
+
+
+func _on_station(ap_id: String) -> void:
+	# The full station panel (missions, loading, fuel, trader) arrives with milestone 4.
+	if DB.airport(ap_id).get("hangar", false):
+		go_hangar()
+	else:
+		EventBus.toast.emit(tr("Hier gibt es keinen Hangar."), "info")
+
+
+# ============================================================ hangar
+func go_hangar() -> void:
+	_close_overlay()
+	_end_flight()
+	_end_hangar()
+	state = "hangar"
+	world.visible = false
+	if not GameState.lost_parts.is_empty() and not GameState.is_creative():
+		var c := mini(Economy.repair_cost(), GameState.money)
+		GameState.add_money(-c)
+		GameState.lost_parts.clear()
+		EventBus.toast.emit(tr("Abgebrochene Teile ersetzt (%s)") % Economy.format_money(c), "info")
+	editor_model = EditorModel.new(GameState.design)
+	editor_model.free_build = GameState.is_creative()
+	hangar = Hangar.new()
+	add_child(hangar)
+	hangar.setup(editor_model)
+	editor_ui = EditorUI.new()
+	ui_layer.add_child(editor_ui)
+	editor_ui.setup(editor_model, hangar)
+	editor_ui.done.connect(_leave_hangar)
+	editor_ui.test_flight.connect(func():
+		GameState.clamp_fuel()
+		SaveSystem.save_game()
+		go_flight(GameState.current_airport, {"test_flight": true}))
+	editor_ui.open_research.connect(show_research)
+	EventBus.tutorial_event.emit("hangar_opened")
+
+
+func _leave_hangar() -> void:
+	GameState.clamp_fuel()
+	if GameState.is_creative():
+		GameState.refuel_free()
+	SaveSystem.save_game()
+	go_flight(GameState.current_airport)
+
+
+func show_research() -> void:
+	_close_overlay()
+	var r := ResearchUI.new()
+	r.process_mode = Node.PROCESS_MODE_ALWAYS
+	ui_layer.add_child(r)
+	overlay = r
+	r.closed.connect(func():
+		_close_overlay()
+		if editor_ui:
+			editor_ui.call("_show_cat", editor_ui.get("_cat")))
+
+
+## Developer helper (screenshot tool): start building a part in the hangar.
+func dev_build(id: String) -> void:
+	if hangar:
+		hangar.set_build(EditorModel.single_group(id, "fff8ec"))

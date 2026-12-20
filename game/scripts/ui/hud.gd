@@ -18,7 +18,6 @@ var _arrow: Control
 var _mission: Label
 var _gmeter: Label
 var _prompt: Label
-var _toasts: VBoxContainer
 var _blink := 0.0
 var heading := 0.0
 var target_bearing := INF
@@ -103,14 +102,6 @@ func _ready() -> void:
 	_prompt.add_theme_color_override("font_outline_color", Pal.CREAM)
 	_prompt.add_theme_constant_override("outline_size", 7)
 	add_child(_prompt)
-	# --- toasts
-	_toasts = UI.vbox(6)
-	UI.place(_toasts, Vector2(0.5, 1), Vector2(-260, -170), Vector2(520, 0))
-	_toasts.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_toasts.custom_minimum_size.x = 520
-	_toasts.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_toasts)
-	EventBus.toast.connect(toast)
 
 
 func _bar(col: Color) -> ProgressBar:
@@ -229,16 +220,3 @@ func _draw_arrow() -> void:
 	_arrow.draw_polyline(PackedVector2Array([pts[0], pts[1], pts[2], pts[3], pts[0]]), Pal.INK, 2)
 
 
-func toast(text: String, kind := "info") -> void:
-	var p := UI.panel(Color(Pal.CREAM, 0.94) if kind != "bad" else Color("ffe1d6"))
-	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var l := UI.label(text, 17, Pal.INK, true)
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	p.add_child(l)
-	_toasts.add_child(p)
-	while _toasts.get_child_count() > 4:
-		_toasts.get_child(0).queue_free()
-	var tw := create_tween()
-	tw.tween_interval(4.0)
-	tw.tween_property(p, "modulate:a", 0.0, 0.6)
-	tw.tween_callback(p.queue_free)
