@@ -7,6 +7,7 @@ const Hangar := preload("res://scripts/editor/hangar.gd")
 const EditorUI := preload("res://scripts/editor/editor_ui.gd")
 const ResearchUI := preload("res://scripts/ui/research_ui.gd")
 const Toasts := preload("res://scripts/ui/toasts.gd")
+const StationUI := preload("res://scripts/ui/station_ui.gd")
 
 var world: World
 var flight: Node3D
@@ -38,6 +39,10 @@ func _ready() -> void:
 	add_child(tl)
 	tl.add_child(Toasts.new())
 	EventBus.toast.connect(func(_t, k): if k == "bad": Sfx.play("warn"))
+	EventBus.landed.connect(_on_landed)
+	EventBus.mission_failed.connect(func(m, why):
+		if why != "abgebrochen":
+			EventBus.toast.emit(tr("Auftrag gescheitert: %s – %s") % [tr(m.name), tr(why)], "bad"))
 	show_menu()
 
 
@@ -245,12 +250,68 @@ func _salvage(reason: String) -> void:
 	go_flight(GameState.current_airport)
 
 
-func _on_station(ap_id: String) -> void:
-	# The full station panel (missions, loading, fuel, trader) arrives with milestone 4.
-	if DB.airport(ap_id).get("hangar", false):
-		go_hangar()
-	else:
-		EventBus.toast.emit(tr("Hier gibt es keinen Hangar."), "info")
+func _on_station(ap_id: String, tab := "missions") -> void:
+	_close_overlay()
+	var st := StationUI.new()
+	st.setup(ap_id, tab)
+	st.process_mode = Node.PROCESS_MODE_ALWAYS
+	ui_layer.add_child(st)
+	overlay = st
+	overlay_kind = "station"
+	get_tree().paused = true
+	st.closed.connect(func():
+		SaveSystem.save_game()
+		go_flight(ap_id))
+	st.open_hangar.connect(go_hangar)
+	st.open_research.connect(func(): show_research(func(): _on_station(ap_id, "missions")))
+	st.open_map.connect(func(): EventBus.toast.emit(tr("Die Karte kommt mit der Navigation-Forschung."), "info"))
+
+
+## Landing at an airport delivers everything destined for it and shows the rating.
+func _on_landed(ap_id: String, sink: float) -> void:
+	if flight == null or flight.test_flight:
+		return
+	var results := MissionManager.deliver_at(ap_id, sink)
+	if results.is_empty():
+		return
+	flight.refresh()
+	Sfx.play("jingle")
+	var v := _overlay(520, tr("Lieferung in %s") % tr(DB.airport(ap_id).name))
+	get_tree().paused = true
+	for r in results:
+		var m: Dictionary = r.mission
+		var p := UI.panel(Color(Pal.SAND_LIGHT, 0.9))
+		var b := UI.vbox(2)
+		p.add_child(b)
+		b.add_child(UI.label("%s: %d × %s" % [tr(m.name), int(r.units), tr(DB.cargo[m.cargo].name)], 17))
+		if r.failed:
+			b.add_child(UI.label(tr("Gescheitert: ") + tr(r.reason), 16, Pal.BAD, true))
+		elif r.done:
+			var stars := UI.label(UI.stars(int(r.stars)), 34, Pal.WARN)
+			stars.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			b.add_child(stars)
+			b.add_child(UI.label(tr("Auftrag erledigt! +%s · +%d FP") % [Economy.format_money(int(r.money)), int(r.fp)], 16, Pal.MOSS_DARK))
+			b.add_child(UI.label(_star_text(m, int(r.stars), sink), 14, Pal.SLATE, true))
+		else:
+			b.add_child(UI.label(tr("Teillieferung: +%s. Es fehlen noch %d.") % [Economy.format_money(int(r.money)), int(m.units) - int(m.delivered)], 16, Pal.INK, true))
+			if r.reason != "":
+				b.add_child(UI.label(tr(r.reason), 14, Pal.CORAL_DARK, true))
+		v.add_child(p)
+	var h := UI.hbox(8)
+	h.add_child(UI.accent(UI.button(tr("Station öffnen"), func(): _on_station(ap_id), 17), Pal.MOSS))
+	h.add_child(UI.button(tr("Weiter"), _close_overlay, 17))
+	v.add_child(h)
+	SaveSystem.save_game()
+
+
+func _star_text(m: Dictionary, stars: int, sink: float) -> String:
+	var t := tr("1 Stern für die Lieferung")
+	if stars >= 2:
+		t += ", " + tr("1 für die Zeit")
+	t += ". " + tr("Landung mit %.1f m/s Sinkrate") % sink
+	if sink >= 2.2:
+		t += " – " + tr("unter 2,2 m/s gibt es einen Stern mehr")
+	return t + "."
 
 
 # ============================================================ hangar
@@ -290,15 +351,19 @@ func _leave_hangar() -> void:
 	go_flight(GameState.current_airport)
 
 
-func show_research() -> void:
+func show_research(on_close: Callable = Callable()) -> void:
 	_close_overlay()
 	var r := ResearchUI.new()
 	r.process_mode = Node.PROCESS_MODE_ALWAYS
 	ui_layer.add_child(r)
 	overlay = r
+	if state == "flight":
+		get_tree().paused = true
 	r.closed.connect(func():
 		_close_overlay()
-		if editor_ui:
+		if on_close.is_valid():
+			on_close.call()
+		elif editor_ui:
 			editor_ui.call("_show_cat", editor_ui.get("_cat")))
 
 
@@ -306,3 +371,13 @@ func show_research() -> void:
 func dev_build(id: String) -> void:
 	if hangar:
 		hangar.set_build(EditorModel.single_group(id, "fff8ec"))
+
+
+## Developer helper (screenshot tool): accept the first board mission and open loading.
+func dev_accept_first() -> void:
+	var b := MissionManager.board(GameState.current_airport)
+	for m in b:
+		if m.cargo != "" and DB.cargo[m.cargo].cat != "passenger":
+			MissionManager.accept(m)
+			break
+	_on_station(GameState.current_airport, "load")
