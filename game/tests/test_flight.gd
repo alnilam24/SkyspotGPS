@@ -1,0 +1,98 @@
+extends "res://tests/test_case.gd"
+## Live flight model on a flat test strip (physics runs headless with --fixed-fps).
+## The strip sits well above sea level (y = 0 is water for the wheels).
+
+const GROUND := 20.0
+
+
+func _strip() -> StaticBody3D:
+	var b := StaticBody3D.new()
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = Vector3(400, 2, 4000)
+	cs.shape = bs
+	cs.position = Vector3(0, GROUND - 1.0, 0)
+	b.add_child(cs)
+	b.collision_layer = 1
+	return b
+
+
+func _plane(parent: Node) -> Aircraft:
+	var a := Aircraft.new()
+	parent.add_child(a)
+	a.test_flight = true
+	a.setup(AircraftDesign.from_dict(DB.presets.starter.design), [])
+	var low := a.lowest_point()
+	a.global_position = Vector3(0, GROUND - low + 0.05, 1500)
+	return a
+
+
+func test_starter_takes_off_and_climbs() -> void:
+	fresh_game()
+	GameState.flags["brakes"] = true
+	var holder := Node3D.new()
+	root.add_child(holder)
+	holder.add_child(_strip())
+	var a := _plane(holder)
+	# settle on the gear
+	for i in 60:
+		await tree.physics_frame
+	check(a.on_ground, "steht auf dem Fahrwerk")
+	check(not a.is_crashed, "nicht kaputt beim Abstellen")
+	a.throttle = 1.0
+	var lift_off_dist := -1.0
+	var start_z := a.global_position.z
+	for i in 60 * 40:
+		if a.airspeed > 30.0:
+			a.pitch_in = 0.35
+		await tree.physics_frame
+		if not a.on_ground and lift_off_dist < 0.0 and a.global_position.y > GROUND + 3.0:
+			lift_off_dist = absf(a.global_position.z - start_z)
+		if a.is_crashed or a.global_position.y > GROUND + 60.0:
+			break
+	check(not a.is_crashed, "kein Absturz beim Start")
+	check(lift_off_dist > 0.0, "hebt ab")
+	check(lift_off_dist < 600.0, "Startstrecke %.0f m" % lift_off_dist)
+	check(a.global_position.y > GROUND + 40.0, "steigt (Höhe %.1f)" % (a.global_position.y - GROUND))
+	holder.queue_free()
+	await tree.physics_frame
+
+
+func test_brakes_stop_the_plane() -> void:
+	fresh_game()
+	GameState.flags["brakes"] = true
+	var holder := Node3D.new()
+	root.add_child(holder)
+	holder.add_child(_strip())
+	var a := _plane(holder)
+	for i in 30:
+		await tree.physics_frame
+	a.linear_velocity = Vector3(0, 0, -20)
+	a.has_brakes = true
+	a.brake = true
+	for i in 60 * 8:
+		await tree.physics_frame
+	check(a.ground_speed < 1.0, "bremst ab (%.1f m/s)" % a.ground_speed)
+	check(not a.is_crashed, "nicht kaputt")
+	holder.queue_free()
+	await tree.physics_frame
+
+
+func test_overspeed_breaks_wooden_wing() -> void:
+	fresh_game()
+	var holder := Node3D.new()
+	root.add_child(holder)
+	var a := Aircraft.new()
+	holder.add_child(a)
+	a.test_flight = true
+	a.setup(AircraftDesign.from_dict(DB.presets.starter.design), [])
+	a.global_position = Vector3(0, 800, 0)
+	a.gravity_scale = 0.0
+	var parts_before := a.design.count()
+	for i in 60:
+		a.linear_velocity = Vector3(0, 0, -75)
+		await tree.physics_frame
+	check(a.design.count() < parts_before, "Teil bricht bei 270 km/h ab (%d -> %d)" % [parts_before, a.design.count()])
+	check(not a.is_crashed, "Cockpit hält länger als die Holzflügel")
+	holder.queue_free()
+	await tree.physics_frame

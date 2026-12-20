@@ -1,0 +1,699 @@
+[
+ {
+  "id": "r_basics",
+  "name": "Grundausstattung",
+  "branch": "Struktur",
+  "cost_fp": 0,
+  "cost_money": 0,
+  "requires": [],
+  "desc": "Was in Tante Tillys Hangar herumlag.",
+  "parts": [
+   "ck_open",
+   "ck_nose",
+   "fus_wood",
+   "fus_cargo",
+   "fus_adapter",
+   "fus_tailcone",
+   "tank_s",
+   "tank_m",
+   "w_hl_s",
+   "w_hl_m",
+   "w_hl_l",
+   "t_h_wood",
+   "t_v_wood",
+   "eng_piston",
+   "eng_pusher",
+   "gear_tail",
+   "gear_fixed",
+   "gear_nose",
+   "util_light"
+  ],
+  "flags": [],
+  "islands": [
+   "home",
+   "lighthouse",
+   "fishing"
+  ]
+ },
+ {
+  "id": "r_brakes",
+  "name": "Radbremsen",
+  "branch": "Fahrwerk",
+  "cost_fp": 4,
+  "cost_money": 150,
+  "requires": [],
+  "desc": "Taste B bremst alle Räder. Kurze Pisten werden machbar.",
+  "parts": [],
+  "flags": [
+   "brakes"
+  ],
+  "islands": []
+ },
+ {
+  "id": "r_chute",
+  "name": "Bremsschirm",
+  "branch": "Fahrwerk",
+  "cost_fp": 14,
+  "cost_money": 600,
+  "requires": [
+   "r_brakes"
+  ],
+  "desc": "Ein Schirm, der nach der Landung kräftig bremst.",
+  "parts": [
+   "util_chute"
+  ],
+  "flags": [],
+  "islands": []
+ },
+ {
+  "id": "r_floats",
+  "name": "Schwimmer",
+  "branch": "Fahrwerk",
+  "cost_fp": 12,
+  "cost_money": 600,
+  "requires": [
+   "r_brakes"
+  ],
+  "desc": "Starten und landen auf dem Wasser.",
+  "parts": [
+   "gear_float"
+  ],
+  "flags": [],
+  "islands": []
+ },
+ {
+  "id": "r_skis",
+  "name": "Kufen",
+  "branch": "Fahrwerk",
+  "cost_fp": 18,
+  "cost_money": 800,
+  "requires": [
+   "r_brakes"
+  ],
+  "desc": "Gleiten auf Schneepisten.",
+  "parts": [
+   "gear_ski"
+  ],
+  "flags": [],
+  "islands": []
+ },
+ {
+  "id": "r_retract",
+  "name": "Einziehfahrwerk",
+  "branch": "Fahrwerk",
+  "cost_fp": 20,
+  "cost_money": 1200,
+  "requires": [
+   "r_brakes",
+   "r_alu"
+  ],
+  "desc": "Fahrwerk im Flug einfahren (G): weniger Widerstand.",
+  "parts": [
+   "gear_retract"
+  ],
+  "flags": [],
+  "islands": []
+ },
+ {
+  "id": "r_heavygear",
+  "name": "Schwerlastfahrwerk",
+  "branch": "Fahrwerk",
+  "cost_fp": 45,
+  "cost_money": 3000,
+  "requires": [
+   "r_retract"
+  ],
+  "desc": "Doppelräder für schwere Frachter.",
+  "parts": [
+   "gear_heavy"
+  ],
+  "flags": [],
+  "islands": []
+ },
+ {
+  "id": "r_biplane",
+  "name": "Doppeldecker",
+  "branch": "Aerodynamik",
+  "cost_fp": 6,
+  "cost_money": 300,
+  "requires": [],
+  "desc": "Zwei Flügel übereinander: viel Auftrieb auf kleinem Raum.",
+  "parts": [
+   "w_bi"
+  ],
+  "flags": [],
+  "islands": []
+ },
+ {
+  "id": "r_flaps",
+  "name": "Landeklappen",
+  "branch": "Aerodynamik",
+  "cost_fp": 14,
+  "cost_money": 700,
+  "requires": [
+   "r_biplane"
+  ],
+  "desc": "Mehr Auftrieb bei langsamer Fahrt (F).",
+  "parts": [
+   "util_flaps"
+  ],
+  "flags": [],
+  "islands": []
+ },
+ {
+  "id": "r_tail_alu",
+  "name": "Alu-Leitwerk",
+  "branch": "Aerodynamik",
+  "cost_fp": 10,
+  "cost_money": 500,
+  "requires": [
+   "r_alu"
+  ],
+  "desc": "Robustere Leitwerke.",
+  "parts": [
+   "t_h_alu",
+   "t_v_alu"
+  ],
+  "flags": [],
+  "islands": []
+ },
+ {
+  "id": "r_alu_hl",
+  "name": "Alu-Breitflügel",
+  "branch": "Aerodynamik",
+  "cost_fp": 15,
+  "cost_money": 800,
+  "requires": [
+   "r_alu"
+  ],
+  "desc": "Breitflügel, die schnellere Flüge aushalten.",
+  "parts": [
+   "w_hl_m_alu",
+   "w_hl_l_alu"
+  ],
+  "flags": [],
+  "islands": []
+ },
+ {
+  "id": "r_lowdrag",
+  "name": "Schlankflügel",
+  "branch": "Aerodynamik",
+  "cost_fp": 18,
+  "cost_money": 1000,
+  "requires": [
+   "r_alu"
+  ],
+  "desc": "Wenig Widerstand: schneller und sparsamer.",
+  "parts": [
+   "w_ld_s",
+   "w_ld_m",
+   "w_ld_l"
+  ],
+  "flags": [],
+  "islands": []
+ },
+ {
+  "id": "r_vtail",
+  "name": "V-Leitwerk",
+  "branch": "Aerodynamik",
+  "cost_fp": 20,
+  "cost_money": 900,
+  "requires": [
+   "r_tail_alu"
+  ],
+  "desc": "Höhen- und Seitenruder in einem.",
+  "parts": [
+   "t_vv"
+  ],
+  "flags": [],
+  "islands": []
+ },
+ {
+  "id": "r_canard",
+  "name": "Canards",
+  "branch": "Aerodynamik",
+  "cost_fp": 22,
+  "cost_money": 1000,
+  "requires": [
+   "r_tail_alu"
+  ],
+  "desc": "Kleine Steuerflächen vorne.",
+  "parts": [
+   "t_canard"
+  ],
+  "flags": [],
+  "islands": []
+ },
+ {
+  "id": "r_lowdrag_c",
+  "name": "Verbund-Schlankflügel",
+  "branch": "Aerodynamik",
+  "cost_fp": 40,
+  "cost_money": 2500,
+  "requires": [
+   "r_lowdrag",
+   "r_composite"
+  ],
+  "desc": "Leichte, sehr belastbare Schlankflügel.",
+  "parts": [
+   "w_ld_m_c",
+   "w_ld_l_c"
+  ],
+  "flags": [],
+  "islands": []
+ },
+ {
+  "id": "r_swept",
+  "name": "Pfeilflügel",
+  "branch": "Aerodynamik",
+  "cost_fp": 55,
+  "cost_money": 3500,
+  "requires": [
+   "r_lowdrag_c"
+  ],
+  "desc": "Für Jets: halten hohe Geschwindigkeit aus.",
+  "parts": [
+   "w_sw_m",
+   "t_h_comp",
+   "t_v_comp"
+  ],
+  "flags": [],
+  "islands": []
+ },
+ {
+  "id": "r_swept_exp",
+  "name": "Experimentelle Pfeilflügel",
+  "branch": "Aerodynamik",
+  "cost_fp": 90,
+  "cost_money": 6000,
+  "requires": [
+   "r_swept",
+   "r_exp"
+  ],
+  "desc": "Kaum zu zerbrechen.",
+  "parts": [
+   "w_sw_l"
+  ],
+  "flags": [],
+  "islands": []
+ },
+ {
+  "id": "r_alu",
+  "name": "Aluminiumbau",
+  "branch": "Struktur",
+  "cost_fp": 8,
+  "cost_money": 400,
+  "requires": [],
+  "desc": "Leichtmetall statt Holz: hält mehr aus.",
+  "parts": [
+   "fus_alu",
+   "ck_closed"
+  ],
+  "flags": [],
+  "islands": []
+ },
+ {
+  "id": "r_composite",
+  "name": "Verbundwerkstoffe",
+  "branch": "Struktur",
+  "cost_fp": 35,
+  "cost_money": 2200,
+  "requires": [
+   "r_alu"
+  ],
+  "desc": "Leicht, stabil, teuer.",
+  "parts": [
+   "fus_comp"
+  ],
+  "flags": [],
+  "islands": []
+ },
+ {
+  "id": "r_jetcanopy",
+  "name": "Jet-Kanzel",
+  "branch": "Struktur",
+  "cost_fp": 45,
+  "cost_money": 2600,
+  "requires": [
+   "r_composite"
+  ],
+  "desc": "Spitze Kanzel für hohe Geschwindigkeit.",
+  "parts": [
+   "ck_jet"
+  ],
+  "flags": [],
+  "islands": []
+ },
+ {
+  "id": "r_exp",
+  "name": "Experimentelle Werkstoffe",
+  "branch": "Struktur",
+  "cost_fp": 80,
+  "cost_money": 5000,
+  "requires": [
+   "r_composite",
+   "r_jet"
+  ],
+  "desc": "Material aus der Forschungsstation.",
+  "parts": [],
+  "flags": [],
+  "islands": []
+ },
+ {
+  "id": "r_inline",
+  "name": "Rumpf-Einbaumotor",
+  "branch": "Antrieb",
+  "cost_fp": 10,
+  "cost_money": 600,
+  "requires": [
+   "r_alu"
+  ],
+  "desc": "Motor im Rumpf: weniger Widerstand.",
+  "parts": [
+   "eng_inline"
+  ],
+  "flags": [],
+  "islands": []
+ },
+ {
+  "id": "r_radial",
+  "name": "Sternmotor",
+  "branch": "Antrieb",
+  "cost_fp": 18,
+  "cost_money": 1100,
+  "requires": [],
+  "desc": "Viel Kraft für schwere Lasten.",
+  "parts": [
+   "eng_radial"
+  ],
+  "flags": [],
+  "islands": []
+ },
+ {
+  "id": "r_electric",
+  "name": "Elektroflug",
+  "branch": "Antrieb",
+  "cost_fp": 16,
+  "cost_money": 900,
+  "requires": [
+   "r_alu"
+  ],
+  "desc": "Leise Motoren mit Akku.",
+  "parts": [
+   "eng_electric",
+   "battery"
+  ],
+  "flags": [],
+  "islands": []
+ },
+ {
+  "id": "r_turboprop",
+  "name": "Turboprop",
+  "branch": "Antrieb",
+  "cost_fp": 40,
+  "cost_money": 2800,
+  "requires": [
+   "r_radial",
+   "r_composite"
+  ],
+  "desc": "Schub auch bei hoher Geschwindigkeit.",
+  "parts": [
+   "eng_turboprop"
+  ],
+  "flags": [],
+  "islands": []
+ },
+ {
+  "id": "r_jet",
+  "name": "Strahltriebwerk",
+  "branch": "Antrieb",
+  "cost_fp": 70,
+  "cost_money": 5000,
+  "requires": [
+   "r_turboprop"
+  ],
+  "desc": "Sehr schnell, sehr durstig.",
+  "parts": [
+   "eng_jet"
+  ],
+  "flags": [],
+  "islands": []
+ },
+ {
+  "id": "r_booster",
+  "name": "Raketen-Booster",
+  "branch": "Antrieb",
+  "cost_fp": 50,
+  "cost_money": 3000,
+  "requires": [
+   "r_exp"
+  ],
+  "desc": "Sechs Sekunden Extraschub zum Starten.",
+  "parts": [
+   "eng_booster"
+  ],
+  "flags": [],
+  "islands": []
+ },
+ {
+  "id": "r_tanks",
+  "name": "Größere Tanks",
+  "branch": "Fracht",
+  "cost_fp": 8,
+  "cost_money": 400,
+  "requires": [
+   "r_alu"
+  ],
+  "desc": "Großer Rumpftank und Außentanks.",
+  "parts": [
+   "tank_l",
+   "tank_ext"
+  ],
+  "flags": [],
+  "islands": []
+ },
+ {
+  "id": "r_pods",
+  "name": "Spitzen-Pods",
+  "branch": "Fracht",
+  "cost_fp": 14,
+  "cost_money": 700,
+  "requires": [
+   "r_tanks"
+  ],
+  "desc": "Tank- oder Frachtbehälter an der Flügelspitze.",
+  "parts": [
+   "pod_fuel",
+   "pod_cargo"
+  ],
+  "flags": [],
+  "islands": []
+ },
+ {
+  "id": "r_passenger",
+  "name": "Fahrgast-Cockpit",
+  "branch": "Fracht",
+  "cost_fp": 10,
+  "cost_money": 600,
+  "requires": [
+   "r_alu"
+  ],
+  "desc": "Doppelsitz für Passagierflüge.",
+  "parts": [
+   "ck_double"
+  ],
+  "flags": [],
+  "islands": []
+ },
+ {
+  "id": "r_bigcargo",
+  "name": "Großer Laderaum",
+  "branch": "Fracht",
+  "cost_fp": 25,
+  "cost_money": 1500,
+  "requires": [
+   "r_alu"
+  ],
+  "desc": "Frachtsegment für sperrige Ladung.",
+  "parts": [
+   "fus_cargo_l"
+  ],
+  "flags": [],
+  "islands": []
+ },
+ {
+  "id": "r_cushion",
+  "name": "Fracht-Polster",
+  "branch": "Fracht",
+  "cost_fp": 20,
+  "cost_money": 1000,
+  "requires": [
+   "r_bigcargo"
+  ],
+  "desc": "Zerbrechliche Fracht verträgt 30 % mehr G-Last.",
+  "parts": [],
+  "flags": [
+   "cushion"
+  ],
+  "islands": []
+ },
+ {
+  "id": "r_freighter",
+  "name": "Frachter-Cockpit",
+  "branch": "Fracht",
+  "cost_fp": 45,
+  "cost_money": 3000,
+  "requires": [
+   "r_bigcargo"
+  ],
+  "desc": "Breite Kanzel mit Laderaum.",
+  "parts": [
+   "ck_freighter"
+  ],
+  "flags": [],
+  "islands": []
+ },
+ {
+  "id": "r_drop",
+  "name": "Abwurfluke",
+  "branch": "Fracht",
+  "cost_fp": 35,
+  "cost_money": 2000,
+  "requires": [
+   "r_bigcargo"
+  ],
+  "desc": "Fracht am Fallschirm abwerfen (H).",
+  "parts": [
+   "util_hook"
+  ],
+  "flags": [],
+  "islands": []
+ },
+ {
+  "id": "r_map_range",
+  "name": "Reichweiten-Anzeige",
+  "branch": "Navigation",
+  "cost_fp": 3,
+  "cost_money": 100,
+  "requires": [],
+  "desc": "Zeigt auf der Karte, wie weit dein Flugzeug kommt.",
+  "parts": [],
+  "flags": [
+   "map_range"
+  ],
+  "islands": []
+ },
+ {
+  "id": "r_chart_forest",
+  "name": "Seekarte Tannenkamm",
+  "branch": "Navigation",
+  "cost_fp": 5,
+  "cost_money": 250,
+  "requires": [],
+  "desc": "Der sichere Weg zur Waldinsel.",
+  "parts": [],
+  "flags": [],
+  "islands": [
+   "forest"
+  ]
+ },
+ {
+  "id": "r_weather_inst",
+  "name": "Wetterkunde",
+  "branch": "Navigation",
+  "cost_fp": 10,
+  "cost_money": 400,
+  "requires": [
+   "r_chart_forest"
+  ],
+  "desc": "Wetterinstrument für Messflüge.",
+  "parts": [
+   "util_weather"
+  ],
+  "flags": [
+   "weather_info"
+  ],
+  "islands": []
+ },
+ {
+  "id": "r_chart_desert",
+  "name": "Seekarte Sandglut",
+  "branch": "Navigation",
+  "cost_fp": 14,
+  "cost_money": 700,
+  "requires": [
+   "r_chart_forest"
+  ],
+  "desc": "Route zur Wüsteninsel und zur Ölplattform.",
+  "parts": [],
+  "flags": [],
+  "islands": [
+   "desert",
+   "platform"
+  ]
+ },
+ {
+  "id": "r_radar",
+  "name": "Wetterradar",
+  "branch": "Navigation",
+  "cost_fp": 24,
+  "cost_money": 1500,
+  "requires": [
+   "r_weather_inst"
+  ],
+  "desc": "Zeigt Regen, Nebel und Wind auf der Karte.",
+  "parts": [],
+  "flags": [
+   "radar"
+  ],
+  "islands": []
+ },
+ {
+  "id": "r_chart_snow",
+  "name": "Seekarte Frostzinne",
+  "branch": "Navigation",
+  "cost_fp": 24,
+  "cost_money": 1400,
+  "requires": [
+   "r_chart_desert"
+  ],
+  "desc": "Durch die Sturmzone zur Eisinsel.",
+  "parts": [],
+  "flags": [],
+  "islands": [
+   "snow"
+  ]
+ },
+ {
+  "id": "r_autopilot",
+  "name": "Einfacher Autopilot",
+  "branch": "Navigation",
+  "cost_fp": 30,
+  "cost_money": 1800,
+  "requires": [
+   "r_map_range"
+  ],
+  "desc": "Hält Höhe und Kurs (Taste J).",
+  "parts": [],
+  "flags": [
+   "autopilot"
+  ],
+  "islands": []
+ },
+ {
+  "id": "r_chart_volcano",
+  "name": "Seekarte Glutkrone",
+  "branch": "Navigation",
+  "cost_fp": 45,
+  "cost_money": 3000,
+  "requires": [
+   "r_chart_snow"
+  ],
+  "desc": "Der lange Weg zur Forschungsstation.",
+  "parts": [],
+  "flags": [],
+  "islands": [
+   "volcano"
+  ]
+ }
+]

@@ -1,0 +1,3538 @@
+[
+ {
+  "id": "ck_open",
+  "name": "Offenes Holz-Cockpit",
+  "desc": "Ein Sitz, frische Luft. Billig und leicht, aber nicht für hohe Geschwindigkeit.",
+  "cat": "cockpit",
+  "sub": "Cockpits",
+  "tier": 1,
+  "mat": "wood",
+  "mass": 80,
+  "price": 150,
+  "drag": 0.16,
+  "size": [
+   1.0,
+   0.9,
+   1.8
+  ],
+  "mesh": {
+   "kind": "cockpit",
+   "style": "open"
+  },
+  "attach": [
+   [
+    0,
+    0,
+    0.9,
+    0,
+    0,
+    1
+   ],
+   [
+    0,
+    0,
+    -0.9,
+    0,
+    0,
+    -1
+   ],
+   [
+    0,
+    -0.45,
+    0,
+    0,
+    -1,
+    0
+   ],
+   [
+    0,
+    0.45,
+    0.2,
+    0,
+    1,
+    0
+   ],
+   [
+    0.5,
+    0,
+    0.15,
+    1,
+    0,
+    0
+   ],
+   [
+    -0.5,
+    0,
+    0.15,
+    -1,
+    0,
+    0
+   ]
+  ],
+  "seats": 1,
+  "max_speed": 81,
+  "max_g": 6.3
+ },
+ {
+  "id": "ck_nose",
+  "name": "Nasen-Cockpit mit Frachtfach",
+  "desc": "Kleines Frachtfach unter der Haube.",
+  "cat": "cockpit",
+  "sub": "Cockpits",
+  "tier": 1,
+  "mat": "wood",
+  "mass": 150,
+  "price": 380,
+  "drag": 0.12,
+  "size": [
+   1.1,
+   1.0,
+   2.2
+  ],
+  "mesh": {
+   "kind": "cockpit",
+   "style": "nose"
+  },
+  "attach": [
+   [
+    0,
+    0,
+    1.1,
+    0,
+    0,
+    1
+   ],
+   [
+    0,
+    0,
+    -1.1,
+    0,
+    0,
+    -1
+   ],
+   [
+    0,
+    -0.5,
+    0,
+    0,
+    -1,
+    0
+   ],
+   [
+    0,
+    0.5,
+    0.2,
+    0,
+    1,
+    0
+   ],
+   [
+    0.55,
+    0,
+    0.15,
+    1,
+    0,
+    0
+   ],
+   [
+    -0.55,
+    0,
+    0.15,
+    -1,
+    0,
+    0
+   ]
+  ],
+  "seats": 1,
+  "cargo_vol": 4,
+  "cargo_kg": 120,
+  "max_speed": 81,
+  "max_g": 6.3
+ },
+ {
+  "id": "ck_closed",
+  "name": "Kabinen-Cockpit",
+  "desc": "Geschlossene Kanzel aus Aluminium, deutlich windschnittiger.",
+  "cat": "cockpit",
+  "sub": "Cockpits",
+  "tier": 2,
+  "mat": "alu",
+  "mass": 140,
+  "price": 480,
+  "drag": 0.09,
+  "size": [
+   1.1,
+   1.1,
+   2.0
+  ],
+  "mesh": {
+   "kind": "cockpit",
+   "style": "closed"
+  },
+  "attach": [
+   [
+    0,
+    0,
+    1.0,
+    0,
+    0,
+    1
+   ],
+   [
+    0,
+    0,
+    -1.0,
+    0,
+    0,
+    -1
+   ],
+   [
+    0,
+    -0.55,
+    0,
+    0,
+    -1,
+    0
+   ],
+   [
+    0,
+    0.55,
+    0.2,
+    0,
+    1,
+    0
+   ],
+   [
+    0.55,
+    0,
+    0.15,
+    1,
+    0,
+    0
+   ],
+   [
+    -0.55,
+    0,
+    0.15,
+    -1,
+    0,
+    0
+   ]
+  ],
+  "seats": 1,
+  "max_speed": 175,
+  "max_g": 9.1
+ },
+ {
+  "id": "ck_double",
+  "name": "Doppelsitz-Cockpit",
+  "desc": "Pilot plus ein Fahrgast.",
+  "cat": "cockpit",
+  "sub": "Cockpits",
+  "tier": 2,
+  "mat": "alu",
+  "mass": 200,
+  "price": 650,
+  "drag": 0.13,
+  "size": [
+   1.2,
+   1.2,
+   2.6
+  ],
+  "mesh": {
+   "kind": "cockpit",
+   "style": "double"
+  },
+  "attach": [
+   [
+    0,
+    0,
+    1.3,
+    0,
+    0,
+    1
+   ],
+   [
+    0,
+    0,
+    -1.3,
+    0,
+    0,
+    -1
+   ],
+   [
+    0,
+    -0.6,
+    0,
+    0,
+    -1,
+    0
+   ],
+   [
+    0,
+    0.6,
+    0.2,
+    0,
+    1,
+    0
+   ],
+   [
+    0.6,
+    0,
+    0.15,
+    1,
+    0,
+    0
+   ],
+   [
+    -0.6,
+    0,
+    0.15,
+    -1,
+    0,
+    0
+   ]
+  ],
+  "seats": 2,
+  "passengers": 1,
+  "max_speed": 175,
+  "max_g": 9.1
+ },
+ {
+  "id": "ck_freighter",
+  "name": "Frachter-Cockpit",
+  "desc": "Breite Kanzel mit großem Laderaum dahinter.",
+  "cat": "cockpit",
+  "sub": "Cockpits",
+  "tier": 3,
+  "mat": "alu",
+  "mass": 420,
+  "price": 1500,
+  "drag": 0.26,
+  "size": [
+   2.2,
+   2.0,
+   3.2
+  ],
+  "mesh": {
+   "kind": "cockpit",
+   "style": "freighter"
+  },
+  "attach": [
+   [
+    0,
+    0,
+    1.6,
+    0,
+    0,
+    1
+   ],
+   [
+    0,
+    0,
+    -1.6,
+    0,
+    0,
+    -1
+   ],
+   [
+    0,
+    -1.0,
+    0,
+    0,
+    -1,
+    0
+   ],
+   [
+    0,
+    1.0,
+    0.2,
+    0,
+    1,
+    0
+   ],
+   [
+    1.1,
+    0,
+    0.15,
+    1,
+    0,
+    0
+   ],
+   [
+    -1.1,
+    0,
+    0.15,
+    -1,
+    0,
+    0
+   ]
+  ],
+  "seats": 2,
+  "cargo_vol": 10,
+  "cargo_kg": 600,
+  "max_speed": 140,
+  "max_g": 5.5
+ },
+ {
+  "id": "ck_jet",
+  "name": "Jet-Kanzel",
+  "desc": "Spitze Verbund-Kanzel für hohe Geschwindigkeit.",
+  "cat": "cockpit",
+  "sub": "Cockpits",
+  "tier": 3,
+  "mat": "composite",
+  "mass": 210,
+  "price": 1900,
+  "drag": 0.06,
+  "size": [
+   1.0,
+   1.0,
+   2.6
+  ],
+  "mesh": {
+   "kind": "cockpit",
+   "style": "jet"
+  },
+  "attach": [
+   [
+    0,
+    0,
+    1.3,
+    0,
+    0,
+    1
+   ],
+   [
+    0,
+    0,
+    -1.3,
+    0,
+    0,
+    -1
+   ],
+   [
+    0,
+    -0.5,
+    0,
+    0,
+    -1,
+    0
+   ],
+   [
+    0,
+    0.5,
+    0.2,
+    0,
+    1,
+    0
+   ],
+   [
+    0.5,
+    0,
+    0.15,
+    1,
+    0,
+    0
+   ],
+   [
+    -0.5,
+    0,
+    0.15,
+    -1,
+    0,
+    0
+   ]
+  ],
+  "seats": 1,
+  "max_speed": 336,
+  "max_g": 11.9
+ },
+ {
+  "id": "fus_wood",
+  "name": "Holzrumpf",
+  "desc": "Leichtes Rumpfsegment aus Holz und Stoff. Strecken, verjüngen, abrunden.",
+  "cat": "fuselage",
+  "sub": "Rumpf",
+  "tier": 1,
+  "mat": "wood",
+  "mass": 55,
+  "price": 80,
+  "drag": 0.05,
+  "size": [
+   1.0,
+   1.0,
+   2.0
+  ],
+  "mesh": {
+   "kind": "segment",
+   "style": "plain"
+  },
+  "segment": true,
+  "max_speed": 81,
+  "max_g": 6.3
+ },
+ {
+  "id": "fus_alu",
+  "name": "Alu-Rumpf",
+  "desc": "Belastbares Rumpfsegment.",
+  "cat": "fuselage",
+  "sub": "Rumpf",
+  "tier": 2,
+  "mat": "alu",
+  "mass": 70,
+  "price": 220,
+  "drag": 0.045,
+  "size": [
+   1.0,
+   1.0,
+   2.0
+  ],
+  "mesh": {
+   "kind": "segment",
+   "style": "plain"
+  },
+  "segment": true,
+  "max_speed": 175,
+  "max_g": 9.1
+ },
+ {
+  "id": "fus_comp",
+  "name": "Verbund-Rumpf",
+  "desc": "Leicht, stabil, teuer.",
+  "cat": "fuselage",
+  "sub": "Rumpf",
+  "tier": 3,
+  "mat": "composite",
+  "mass": 50,
+  "price": 480,
+  "drag": 0.035,
+  "size": [
+   1.0,
+   1.0,
+   2.0
+  ],
+  "mesh": {
+   "kind": "segment",
+   "style": "plain"
+  },
+  "segment": true,
+  "max_speed": 336,
+  "max_g": 11.9
+ },
+ {
+  "id": "fus_cargo",
+  "name": "Frachtsegment mit Ladeklappe",
+  "desc": "Laderaum für 8 Einheiten.",
+  "cat": "fuselage",
+  "sub": "Rumpf",
+  "tier": 1,
+  "mat": "wood",
+  "mass": 95,
+  "price": 260,
+  "drag": 0.08,
+  "size": [
+   1.4,
+   1.4,
+   2.4
+  ],
+  "mesh": {
+   "kind": "segment",
+   "style": "cargo"
+  },
+  "segment": true,
+  "cargo_vol": 8,
+  "cargo_kg": 400,
+  "max_speed": 80,
+  "max_g": 6.3
+ },
+ {
+  "id": "fus_cargo_l",
+  "name": "Großes Frachtsegment",
+  "desc": "Riesiger Laderaum für sperrige Fracht.",
+  "cat": "fuselage",
+  "sub": "Rumpf",
+  "tier": 2,
+  "mat": "alu",
+  "mass": 210,
+  "price": 750,
+  "drag": 0.17,
+  "size": [
+   2.2,
+   2.2,
+   3.2
+  ],
+  "mesh": {
+   "kind": "segment",
+   "style": "cargo"
+  },
+  "segment": true,
+  "cargo_vol": 22,
+  "cargo_kg": 1400,
+  "max_speed": 175,
+  "max_g": 9.1
+ },
+ {
+  "id": "fus_adapter",
+  "name": "Übergangsstück",
+  "desc": "Verbindet dicke und dünne Segmente (am Ende verjüngt).",
+  "cat": "fuselage",
+  "sub": "Rumpf",
+  "tier": 1,
+  "mat": "wood",
+  "mass": 25,
+  "price": 60,
+  "drag": 0.03,
+  "size": [
+   1.4,
+   1.4,
+   1.0
+  ],
+  "mesh": {
+   "kind": "segment",
+   "style": "adapter"
+  },
+  "segment": true,
+  "taper_default": 0.7,
+  "max_speed": 81,
+  "max_g": 6.3
+ },
+ {
+  "id": "fus_tailcone",
+  "name": "Heckkonus",
+  "desc": "Spitzes Rumpfende, spart Luftwiderstand.",
+  "cat": "fuselage",
+  "sub": "Rumpf",
+  "tier": 1,
+  "mat": "wood",
+  "mass": 22,
+  "price": 50,
+  "drag": 0.015,
+  "size": [
+   1.0,
+   1.0,
+   1.6
+  ],
+  "mesh": {
+   "kind": "segment",
+   "style": "cone"
+  },
+  "segment": true,
+  "taper_default": 0.25,
+  "drag_reduce": 0.06,
+  "max_speed": 81,
+  "max_g": 6.3
+ },
+ {
+  "id": "tank_s",
+  "name": "Tanksegment S",
+  "desc": "60 l Treibstoff im Rumpf.",
+  "cat": "tank",
+  "sub": "Tanks",
+  "tier": 1,
+  "mat": "wood",
+  "mass": 20,
+  "price": 80,
+  "drag": 0.04,
+  "size": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "mesh": {
+   "kind": "segment",
+   "style": "tank"
+  },
+  "segment": true,
+  "fuel": 60,
+  "max_speed": 81,
+  "max_g": 6.3
+ },
+ {
+  "id": "tank_m",
+  "name": "Tanksegment M",
+  "desc": "150 l Treibstoff im Rumpf.",
+  "cat": "tank",
+  "sub": "Tanks",
+  "tier": 1,
+  "mat": "wood",
+  "mass": 40,
+  "price": 170,
+  "drag": 0.045,
+  "size": [
+   1.0,
+   1.0,
+   2.0
+  ],
+  "mesh": {
+   "kind": "segment",
+   "style": "tank"
+  },
+  "segment": true,
+  "fuel": 150,
+  "max_speed": 81,
+  "max_g": 6.3
+ },
+ {
+  "id": "tank_l",
+  "name": "Tanksegment L",
+  "desc": "320 l Treibstoff im Rumpf.",
+  "cat": "tank",
+  "sub": "Tanks",
+  "tier": 2,
+  "mat": "alu",
+  "mass": 75,
+  "price": 360,
+  "drag": 0.05,
+  "size": [
+   1.2,
+   1.2,
+   3.0
+  ],
+  "mesh": {
+   "kind": "segment",
+   "style": "tank"
+  },
+  "segment": true,
+  "fuel": 320,
+  "max_speed": 175,
+  "max_g": 9.1
+ },
+ {
+  "id": "battery",
+  "name": "Akku-Segment",
+  "desc": "Energie für Elektromotoren (40 kWh). Wird nicht leichter.",
+  "cat": "tank",
+  "sub": "Tanks",
+  "tier": 2,
+  "mat": "alu",
+  "mass": 160,
+  "price": 700,
+  "drag": 0.045,
+  "size": [
+   1.0,
+   1.0,
+   1.6
+  ],
+  "mesh": {
+   "kind": "segment",
+   "style": "battery"
+  },
+  "segment": true,
+  "battery": 40,
+  "max_speed": 175,
+  "max_g": 9.1
+ },
+ {
+  "id": "tank_ext",
+  "name": "Außentank",
+  "desc": "100 l unter Flügel oder Rumpf.",
+  "cat": "tank",
+  "sub": "Tanks",
+  "tier": 2,
+  "mat": "alu",
+  "mass": 25,
+  "price": 130,
+  "drag": 0.06,
+  "size": [
+   0.5,
+   0.5,
+   2.2
+  ],
+  "mesh": {
+   "kind": "droptank"
+  },
+  "attach": [
+   [
+    0,
+    0.25,
+    0,
+    0,
+    1,
+    0
+   ]
+  ],
+  "fuel": 100,
+  "max_speed": 175,
+  "max_g": 9.1
+ },
+ {
+  "id": "pod_fuel",
+  "name": "Spitzen-Pod (Tank)",
+  "desc": "50 l an der Flügelspitze.",
+  "cat": "tank",
+  "sub": "Tanks",
+  "tier": 2,
+  "mat": "alu",
+  "mass": 15,
+  "price": 110,
+  "drag": 0.03,
+  "size": [
+   0.4,
+   0.4,
+   1.8
+  ],
+  "mesh": {
+   "kind": "pod"
+  },
+  "attach": [
+   [
+    0,
+    0,
+    0,
+    -1,
+    0,
+    0
+   ]
+  ],
+  "fuel": 50,
+  "handed": true,
+  "max_speed": 175,
+  "max_g": 9.1
+ },
+ {
+  "id": "pod_cargo",
+  "name": "Spitzen-Pod (Fracht)",
+  "desc": "Kleines Frachtfach an der Flügelspitze.",
+  "cat": "tank",
+  "sub": "Tanks",
+  "tier": 2,
+  "mat": "alu",
+  "mass": 20,
+  "price": 160,
+  "drag": 0.035,
+  "size": [
+   0.5,
+   0.5,
+   1.9
+  ],
+  "mesh": {
+   "kind": "pod"
+  },
+  "attach": [
+   [
+    0,
+    0,
+    0,
+    -1,
+    0,
+    0
+   ]
+  ],
+  "cargo_vol": 2,
+  "cargo_kg": 80,
+  "handed": true,
+  "max_speed": 175,
+  "max_g": 9.1
+ },
+ {
+  "id": "w_hl_s",
+  "name": "Breitflügel S (Holz)",
+  "desc": "Viel Auftrieb, viel Widerstand. Für langsame Flieger.",
+  "cat": "wing",
+  "sub": "Hochauftrieb",
+  "tier": 1,
+  "mat": "wood",
+  "mass": 27.4,
+  "price": 90,
+  "drag": 0.073,
+  "size": [
+   2.6,
+   0.16,
+   1.3
+  ],
+  "mesh": {
+   "kind": "wing"
+  },
+  "wing": {
+   "span": 2.6,
+   "chord": 1.3,
+   "taper": 0.8,
+   "cla": 5.4,
+   "stall": 15,
+   "k": 0.08,
+   "role": "wing",
+   "dihedral": 0,
+   "sweep": 0,
+   "thick": 0.16,
+   "biplane": false,
+   "axis": "x"
+  },
+  "attach": [
+   [
+    0,
+    0,
+    0,
+    -1,
+    0,
+    0
+   ],
+   [
+    2.6,
+    0,
+    0,
+    1,
+    0,
+    0
+   ],
+   [
+    1.04,
+    -0.08,
+    0,
+    0,
+    -1,
+    0
+   ],
+   [
+    1.9500000000000002,
+    -0.08,
+    0,
+    0,
+    -1,
+    0
+   ],
+   [
+    1.04,
+    0,
+    -0.65,
+    0,
+    0,
+    -1
+   ],
+   [
+    1.04,
+    0.08,
+    0,
+    0,
+    1,
+    0
+   ]
+  ],
+  "handed": true,
+  "max_speed": 58,
+  "max_g": 4.5
+ },
+ {
+  "id": "w_hl_m",
+  "name": "Breitflügel M (Holz)",
+  "desc": "Der Allrounder für den Anfang.",
+  "cat": "wing",
+  "sub": "Hochauftrieb",
+  "tier": 1,
+  "mat": "wood",
+  "mass": 42.5,
+  "price": 150,
+  "drag": 0.113,
+  "size": [
+   3.6,
+   0.16,
+   1.5
+  ],
+  "mesh": {
+   "kind": "wing"
+  },
+  "wing": {
+   "span": 3.6,
+   "chord": 1.5,
+   "taper": 0.75,
+   "cla": 5.4,
+   "stall": 15,
+   "k": 0.08,
+   "role": "wing",
+   "dihedral": 0,
+   "sweep": 0,
+   "thick": 0.16,
+   "biplane": false,
+   "axis": "x"
+  },
+  "attach": [
+   [
+    0,
+    0,
+    0,
+    -1,
+    0,
+    0
+   ],
+   [
+    3.6,
+    0,
+    0,
+    1,
+    0,
+    0
+   ],
+   [
+    1.4400000000000002,
+    -0.08,
+    0,
+    0,
+    -1,
+    0
+   ],
+   [
+    2.7,
+    -0.08,
+    0,
+    0,
+    -1,
+    0
+   ],
+   [
+    1.4400000000000002,
+    0,
+    -0.75,
+    0,
+    0,
+    -1
+   ],
+   [
+    1.4400000000000002,
+    0.08,
+    0,
+    0,
+    1,
+    0
+   ]
+  ],
+  "handed": true,
+  "max_speed": 58,
+  "max_g": 4.5
+ },
+ {
+  "id": "w_hl_l",
+  "name": "Breitflügel L (Holz)",
+  "desc": "Trägt schwere Lasten bei wenig Tempo.",
+  "cat": "wing",
+  "sub": "Hochauftrieb",
+  "tier": 1,
+  "mat": "wood",
+  "mass": 65.0,
+  "price": 240,
+  "drag": 0.173,
+  "size": [
+   5.0,
+   0.16,
+   1.7
+  ],
+  "mesh": {
+   "kind": "wing"
+  },
+  "wing": {
+   "span": 5.0,
+   "chord": 1.7,
+   "taper": 0.7,
+   "cla": 5.4,
+   "stall": 15,
+   "k": 0.075,
+   "role": "wing",
+   "dihedral": 0,
+   "sweep": 0,
+   "thick": 0.16,
+   "biplane": false,
+   "axis": "x"
+  },
+  "attach": [
+   [
+    0,
+    0,
+    0,
+    -1,
+    0,
+    0
+   ],
+   [
+    5.0,
+    0,
+    0,
+    1,
+    0,
+    0
+   ],
+   [
+    2.0,
+    -0.08,
+    0,
+    0,
+    -1,
+    0
+   ],
+   [
+    3.75,
+    -0.08,
+    0,
+    0,
+    -1,
+    0
+   ],
+   [
+    2.0,
+    0,
+    -0.85,
+    0,
+    0,
+    -1
+   ],
+   [
+    2.0,
+    0.08,
+    0,
+    0,
+    1,
+    0
+   ]
+  ],
+  "handed": true,
+  "max_speed": 58,
+  "max_g": 4.5
+ },
+ {
+  "id": "w_hl_m_alu",
+  "name": "Breitflügel M (Alu)",
+  "desc": "Viel Auftrieb und deutlich belastbarer.",
+  "cat": "wing",
+  "sub": "Hochauftrieb",
+  "tier": 2,
+  "mat": "alu",
+  "mass": 37.8,
+  "price": 380,
+  "drag": 0.104,
+  "size": [
+   3.6,
+   0.16,
+   1.5
+  ],
+  "mesh": {
+   "kind": "wing"
+  },
+  "wing": {
+   "span": 3.6,
+   "chord": 1.5,
+   "taper": 0.75,
+   "cla": 5.4,
+   "stall": 15,
+   "k": 0.08,
+   "role": "wing",
+   "dihedral": 0,
+   "sweep": 0,
+   "thick": 0.16,
+   "biplane": false,
+   "axis": "x"
+  },
+  "attach": [
+   [
+    0,
+    0,
+    0,
+    -1,
+    0,
+    0
+   ],
+   [
+    3.6,
+    0,
+    0,
+    1,
+    0,
+    0
+   ],
+   [
+    1.4400000000000002,
+    -0.08,
+    0,
+    0,
+    -1,
+    0
+   ],
+   [
+    2.7,
+    -0.08,
+    0,
+    0,
+    -1,
+    0
+   ],
+   [
+    1.4400000000000002,
+    0,
+    -0.75,
+    0,
+    0,
+    -1
+   ],
+   [
+    1.4400000000000002,
+    0.08,
+    0,
+    0,
+    1,
+    0
+   ]
+  ],
+  "handed": true,
+  "max_speed": 125,
+  "max_g": 6.5
+ },
+ {
+  "id": "w_hl_l_alu",
+  "name": "Breitflügel L (Alu)",
+  "desc": "Großer Lastenflügel aus Aluminium.",
+  "cat": "wing",
+  "sub": "Hochauftrieb",
+  "tier": 2,
+  "mat": "alu",
+  "mass": 63.6,
+  "price": 560,
+  "drag": 0.175,
+  "size": [
+   5.2,
+   0.16,
+   1.8
+  ],
+  "mesh": {
+   "kind": "wing"
+  },
+  "wing": {
+   "span": 5.2,
+   "chord": 1.8,
+   "taper": 0.7,
+   "cla": 5.4,
+   "stall": 15,
+   "k": 0.075,
+   "role": "wing",
+   "dihedral": 0,
+   "sweep": 0,
+   "thick": 0.16,
+   "biplane": false,
+   "axis": "x"
+  },
+  "attach": [
+   [
+    0,
+    0,
+    0,
+    -1,
+    0,
+    0
+   ],
+   [
+    5.2,
+    0,
+    0,
+    1,
+    0,
+    0
+   ],
+   [
+    2.08,
+    -0.08,
+    0,
+    0,
+    -1,
+    0
+   ],
+   [
+    3.9000000000000004,
+    -0.08,
+    0,
+    0,
+    -1,
+    0
+   ],
+   [
+    2.08,
+    0,
+    -0.9,
+    0,
+    0,
+    -1
+   ],
+   [
+    2.08,
+    0.08,
+    0,
+    0,
+    1,
+    0
+   ]
+  ],
+  "handed": true,
+  "max_speed": 125,
+  "max_g": 6.5
+ },
+ {
+  "id": "w_bi",
+  "name": "Doppeldecker-Flügelpaar",
+  "desc": "Zwei Flächen übereinander: kompakt und viel Auftrieb.",
+  "cat": "wing",
+  "sub": "Hochauftrieb",
+  "tier": 1,
+  "mat": "wood",
+  "mass": 57.5,
+  "price": 260,
+  "drag": 0.192,
+  "size": [
+   2.8,
+   1.3599999999999999,
+   1.2
+  ],
+  "mesh": {
+   "kind": "wing"
+  },
+  "wing": {
+   "span": 2.8,
+   "chord": 1.2,
+   "taper": 0.9,
+   "cla": 4.8,
+   "stall": 16,
+   "k": 0.09,
+   "role": "wing",
+   "dihedral": 0,
+   "sweep": 0,
+   "thick": 0.16,
+   "biplane": true,
+   "axis": "x"
+  },
+  "attach": [
+   [
+    0,
+    0,
+    0,
+    -1,
+    0,
+    0
+   ],
+   [
+    2.8,
+    0,
+    0,
+    1,
+    0,
+    0
+   ],
+   [
+    1.1199999999999999,
+    -0.08,
+    0,
+    0,
+    -1,
+    0
+   ],
+   [
+    2.0999999999999996,
+    -0.08,
+    0,
+    0,
+    -1,
+    0
+   ],
+   [
+    1.1199999999999999,
+    0,
+    -0.6,
+    0,
+    0,
+    -1
+   ],
+   [
+    1.1199999999999999,
+    0.08,
+    0,
+    0,
+    1,
+    0
+   ]
+  ],
+  "handed": true,
+  "max_speed": 58,
+  "max_g": 4.5
+ },
+ {
+  "id": "w_ld_s",
+  "name": "Schlankflügel S (Alu)",
+  "desc": "Wenig Widerstand, für schnelle Flugzeuge.",
+  "cat": "wing",
+  "sub": "Widerstandsarm",
+  "tier": 2,
+  "mat": "alu",
+  "mass": 16.8,
+  "price": 260,
+  "drag": 0.023,
+  "size": [
+   2.8,
+   0.16,
+   1.0
+  ],
+  "mesh": {
+   "kind": "wing"
+  },
+  "wing": {
+   "span": 2.8,
+   "chord": 1.0,
+   "taper": 0.5,
+   "cla": 4.4,
+   "stall": 13,
+   "k": 0.05,
+   "role": "wing",
+   "dihedral": 0,
+   "sweep": 0,
+   "thick": 0.16,
+   "biplane": false,
+   "axis": "x"
+  },
+  "attach": [
+   [
+    0,
+    0,
+    0,
+    -1,
+    0,
+    0
+   ],
+   [
+    2.8,
+    0,
+    0,
+    1,
+    0,
+    0
+   ],
+   [
+    1.1199999999999999,
+    -0.08,
+    0,
+    0,
+    -1,
+    0
+   ],
+   [
+    2.0999999999999996,
+    -0.08,
+    0,
+    0,
+    -1,
+    0
+   ],
+   [
+    1.1199999999999999,
+    0,
+    -0.5,
+    0,
+    0,
+    -1
+   ],
+   [
+    1.1199999999999999,
+    0.08,
+    0,
+    0,
+    1,
+    0
+   ]
+  ],
+  "handed": true,
+  "max_speed": 125,
+  "max_g": 6.5
+ },
+ {
+  "id": "w_ld_m",
+  "name": "Schlankflügel M (Alu)",
+  "desc": "Schnell und sparsam.",
+  "cat": "wing",
+  "sub": "Widerstandsarm",
+  "tier": 2,
+  "mat": "alu",
+  "mass": 26.4,
+  "price": 420,
+  "drag": 0.036,
+  "size": [
+   4.0,
+   0.16,
+   1.1
+  ],
+  "mesh": {
+   "kind": "wing"
+  },
+  "wing": {
+   "span": 4.0,
+   "chord": 1.1,
+   "taper": 0.5,
+   "cla": 4.4,
+   "stall": 13,
+   "k": 0.05,
+   "role": "wing",
+   "dihedral": 0,
+   "sweep": 0,
+   "thick": 0.16,
+   "biplane": false,
+   "axis": "x"
+  },
+  "attach": [
+   [
+    0,
+    0,
+    0,
+    -1,
+    0,
+    0
+   ],
+   [
+    4.0,
+    0,
+    0,
+    1,
+    0,
+    0
+   ],
+   [
+    1.6,
+    -0.08,
+    0,
+    0,
+    -1,
+    0
+   ],
+   [
+    3.0,
+    -0.08,
+    0,
+    0,
+    -1,
+    0
+   ],
+   [
+    1.6,
+    0,
+    -0.55,
+    0,
+    0,
+    -1
+   ],
+   [
+    1.6,
+    0.08,
+    0,
+    0,
+    1,
+    0
+   ]
+  ],
+  "handed": true,
+  "max_speed": 125,
+  "max_g": 6.5
+ },
+ {
+  "id": "w_ld_l",
+  "name": "Schlankflügel L (Alu)",
+  "desc": "Lange, schlanke Fläche für große Reichweite.",
+  "cat": "wing",
+  "sub": "Widerstandsarm",
+  "tier": 2,
+  "mat": "alu",
+  "mass": 39.0,
+  "price": 620,
+  "drag": 0.054,
+  "size": [
+   5.6,
+   0.16,
+   1.2
+  ],
+  "mesh": {
+   "kind": "wing"
+  },
+  "wing": {
+   "span": 5.6,
+   "chord": 1.2,
+   "taper": 0.45,
+   "cla": 4.6,
+   "stall": 13,
+   "k": 0.045,
+   "role": "wing",
+   "dihedral": 0,
+   "sweep": 0,
+   "thick": 0.16,
+   "biplane": false,
+   "axis": "x"
+  },
+  "attach": [
+   [
+    0,
+    0,
+    0,
+    -1,
+    0,
+    0
+   ],
+   [
+    5.6,
+    0,
+    0,
+    1,
+    0,
+    0
+   ],
+   [
+    2.2399999999999998,
+    -0.08,
+    0,
+    0,
+    -1,
+    0
+   ],
+   [
+    4.199999999999999,
+    -0.08,
+    0,
+    0,
+    -1,
+    0
+   ],
+   [
+    2.2399999999999998,
+    0,
+    -0.6,
+    0,
+    0,
+    -1
+   ],
+   [
+    2.2399999999999998,
+    0.08,
+    0,
+    0,
+    1,
+    0
+   ]
+  ],
+  "handed": true,
+  "max_speed": 125,
+  "max_g": 6.5
+ },
+ {
+  "id": "w_ld_m_c",
+  "name": "Schlankflügel M (Verbund)",
+  "desc": "Leicht, stabil, schnell.",
+  "cat": "wing",
+  "sub": "Widerstandsarm",
+  "tier": 3,
+  "mat": "composite",
+  "mass": 19.8,
+  "price": 900,
+  "drag": 0.03,
+  "size": [
+   4.0,
+   0.16,
+   1.1
+  ],
+  "mesh": {
+   "kind": "wing"
+  },
+  "wing": {
+   "span": 4.0,
+   "chord": 1.1,
+   "taper": 0.5,
+   "cla": 4.4,
+   "stall": 13,
+   "k": 0.05,
+   "role": "wing",
+   "dihedral": 0,
+   "sweep": 0,
+   "thick": 0.16,
+   "biplane": false,
+   "axis": "x"
+  },
+  "attach": [
+   [
+    0,
+    0,
+    0,
+    -1,
+    0,
+    0
+   ],
+   [
+    4.0,
+    0,
+    0,
+    1,
+    0,
+    0
+   ],
+   [
+    1.6,
+    -0.08,
+    0,
+    0,
+    -1,
+    0
+   ],
+   [
+    3.0,
+    -0.08,
+    0,
+    0,
+    -1,
+    0
+   ],
+   [
+    1.6,
+    0,
+    -0.55,
+    0,
+    0,
+    -1
+   ],
+   [
+    1.6,
+    0.08,
+    0,
+    0,
+    1,
+    0
+   ]
+  ],
+  "handed": true,
+  "max_speed": 240,
+  "max_g": 8.5
+ },
+ {
+  "id": "w_ld_l_c",
+  "name": "Schlankflügel L (Verbund)",
+  "desc": "Segelflugzeug-Gene: enorme Reichweite.",
+  "cat": "wing",
+  "sub": "Widerstandsarm",
+  "tier": 3,
+  "mat": "composite",
+  "mass": 30.2,
+  "price": 1300,
+  "drag": 0.045,
+  "size": [
+   6.0,
+   0.16,
+   1.2
+  ],
+  "mesh": {
+   "kind": "wing"
+  },
+  "wing": {
+   "span": 6.0,
+   "chord": 1.2,
+   "taper": 0.4,
+   "cla": 4.7,
+   "stall": 13,
+   "k": 0.04,
+   "role": "wing",
+   "dihedral": 0,
+   "sweep": 0,
+   "thick": 0.16,
+   "biplane": false,
+   "axis": "x"
+  },
+  "attach": [
+   [
+    0,
+    0,
+    0,
+    -1,
+    0,
+    0
+   ],
+   [
+    6.0,
+    0,
+    0,
+    1,
+    0,
+    0
+   ],
+   [
+    2.4000000000000004,
+    -0.08,
+    0,
+    0,
+    -1,
+    0
+   ],
+   [
+    4.5,
+    -0.08,
+    0,
+    0,
+    -1,
+    0
+   ],
+   [
+    2.4000000000000004,
+    0,
+    -0.6,
+    0,
+    0,
+    -1
+   ],
+   [
+    2.4000000000000004,
+    0.08,
+    0,
+    0,
+    1,
+    0
+   ]
+  ],
+  "handed": true,
+  "max_speed": 240,
+  "max_g": 8.5
+ },
+ {
+  "id": "w_sw_m",
+  "name": "Pfeilflügel M (Verbund)",
+  "desc": "Gepfeilt für Jets: hält hohe Geschwindigkeit aus.",
+  "cat": "wing",
+  "sub": "Gepfeilt",
+  "tier": 3,
+  "mat": "composite",
+  "mass": 26.2,
+  "price": 1400,
+  "drag": 0.035,
+  "size": [
+   3.6,
+   0.16,
+   1.8
+  ],
+  "mesh": {
+   "kind": "wing"
+  },
+  "wing": {
+   "span": 3.6,
+   "chord": 1.8,
+   "taper": 0.35,
+   "cla": 3.8,
+   "stall": 17,
+   "k": 0.06,
+   "role": "wing",
+   "dihedral": 0,
+   "sweep": 32,
+   "thick": 0.16,
+   "biplane": false,
+   "axis": "x"
+  },
+  "attach": [
+   [
+    0,
+    0,
+    0,
+    -1,
+    0,
+    0
+   ],
+   [
+    3.6,
+    0,
+    0,
+    1,
+    0,
+    0
+   ],
+   [
+    1.4400000000000002,
+    -0.08,
+    0,
+    0,
+    -1,
+    0
+   ],
+   [
+    2.7,
+    -0.08,
+    0,
+    0,
+    -1,
+    0
+   ],
+   [
+    1.4400000000000002,
+    0,
+    -0.9,
+    0,
+    0,
+    -1
+   ],
+   [
+    1.4400000000000002,
+    0.08,
+    0,
+    0,
+    1,
+    0
+   ]
+  ],
+  "handed": true,
+  "max_speed": 290,
+  "max_g": 8.5
+ },
+ {
+  "id": "w_sw_l",
+  "name": "Pfeilflügel L (Experimentell)",
+  "desc": "Experimentelle Legierung, kaum zu zerbrechen.",
+  "cat": "wing",
+  "sub": "Gepfeilt",
+  "tier": 4,
+  "mat": "exp",
+  "mass": 31.2,
+  "price": 2600,
+  "drag": 0.044,
+  "size": [
+   4.8,
+   0.16,
+   2.0
+  ],
+  "mesh": {
+   "kind": "wing"
+  },
+  "wing": {
+   "span": 4.8,
+   "chord": 2.0,
+   "taper": 0.3,
+   "cla": 3.9,
+   "stall": 17,
+   "k": 0.055,
+   "role": "wing",
+   "dihedral": 0,
+   "sweep": 35,
+   "thick": 0.16,
+   "biplane": false,
+   "axis": "x"
+  },
+  "attach": [
+   [
+    0,
+    0,
+    0,
+    -1,
+    0,
+    0
+   ],
+   [
+    4.8,
+    0,
+    0,
+    1,
+    0,
+    0
+   ],
+   [
+    1.92,
+    -0.08,
+    0,
+    0,
+    -1,
+    0
+   ],
+   [
+    3.5999999999999996,
+    -0.08,
+    0,
+    0,
+    -1,
+    0
+   ],
+   [
+    1.92,
+    0,
+    -1.0,
+    0,
+    0,
+    -1
+   ],
+   [
+    1.92,
+    0.08,
+    0,
+    0,
+    1,
+    0
+   ]
+  ],
+  "handed": true,
+  "max_speed": 330,
+  "max_g": 11.0
+ },
+ {
+  "id": "t_h_wood",
+  "name": "Höhenleitwerk (Holz)",
+  "desc": "Stabilisiert die Längsneigung, mit Höhenruder.",
+  "cat": "tail",
+  "sub": "Leitwerk",
+  "tier": 1,
+  "mat": "wood",
+  "mass": 8.6,
+  "price": 60,
+  "drag": 0.019,
+  "size": [
+   1.4,
+   0.1,
+   0.8
+  ],
+  "mesh": {
+   "kind": "wing"
+  },
+  "wing": {
+   "span": 1.4,
+   "chord": 0.8,
+   "taper": 0.7,
+   "cla": 4.2,
+   "stall": 18,
+   "k": 0.1,
+   "role": "htail",
+   "dihedral": 0,
+   "sweep": 0,
+   "thick": 0.1,
+   "biplane": false,
+   "axis": "x"
+  },
+  "attach": [
+   [
+    0,
+    0,
+    0,
+    -1,
+    0,
+    0
+   ],
+   [
+    1.4,
+    0,
+    0,
+    1,
+    0,
+    0
+   ],
+   [
+    0.5599999999999999,
+    -0.05,
+    0,
+    0,
+    -1,
+    0
+   ],
+   [
+    1.0499999999999998,
+    -0.05,
+    0,
+    0,
+    -1,
+    0
+   ],
+   [
+    0.5599999999999999,
+    0,
+    -0.4,
+    0,
+    0,
+    -1
+   ],
+   [
+    0.5599999999999999,
+    0.05,
+    0,
+    0,
+    1,
+    0
+   ]
+  ],
+  "handed": true,
+  "max_speed": 75,
+  "max_g": 6
+ },
+ {
+  "id": "t_v_wood",
+  "name": "Seitenleitwerk (Holz)",
+  "desc": "Hält das Flugzeug gerade, mit Seitenruder.",
+  "cat": "tail",
+  "sub": "Leitwerk",
+  "tier": 1,
+  "mat": "wood",
+  "mass": 8.6,
+  "price": 60,
+  "drag": 0.019,
+  "size": [
+   0.1,
+   1.2,
+   1.0
+  ],
+  "mesh": {
+   "kind": "wing"
+  },
+  "wing": {
+   "span": 1.2,
+   "chord": 1.0,
+   "taper": 0.6,
+   "cla": 4.2,
+   "stall": 18,
+   "k": 0.1,
+   "role": "vtail",
+   "dihedral": 0,
+   "sweep": 0,
+   "thick": 0.1,
+   "biplane": false,
+   "axis": "y"
+  },
+  "attach": [
+   [
+    0,
+    0,
+    0,
+    0,
+    -1,
+    0
+   ],
+   [
+    0,
+    1.2,
+    0,
+    0,
+    1,
+    0
+   ]
+  ],
+  "handed": false,
+  "max_speed": 75,
+  "max_g": 6
+ },
+ {
+  "id": "t_h_alu",
+  "name": "Höhenleitwerk (Alu)",
+  "desc": "Robustes Höhenleitwerk.",
+  "cat": "tail",
+  "sub": "Leitwerk",
+  "tier": 2,
+  "mat": "alu",
+  "mass": 10.1,
+  "price": 180,
+  "drag": 0.023,
+  "size": [
+   1.7,
+   0.1,
+   0.9
+  ],
+  "mesh": {
+   "kind": "wing"
+  },
+  "wing": {
+   "span": 1.7,
+   "chord": 0.9,
+   "taper": 0.65,
+   "cla": 4.2,
+   "stall": 18,
+   "k": 0.1,
+   "role": "htail",
+   "dihedral": 0,
+   "sweep": 0,
+   "thick": 0.1,
+   "biplane": false,
+   "axis": "x"
+  },
+  "attach": [
+   [
+    0,
+    0,
+    0,
+    -1,
+    0,
+    0
+   ],
+   [
+    1.7,
+    0,
+    0,
+    1,
+    0,
+    0
+   ],
+   [
+    0.68,
+    -0.05,
+    0,
+    0,
+    -1,
+    0
+   ],
+   [
+    1.275,
+    -0.05,
+    0,
+    0,
+    -1,
+    0
+   ],
+   [
+    0.68,
+    0,
+    -0.45,
+    0,
+    0,
+    -1
+   ],
+   [
+    0.68,
+    0.05,
+    0,
+    0,
+    1,
+    0
+   ]
+  ],
+  "handed": true,
+  "max_speed": 170,
+  "max_g": 8
+ },
+ {
+  "id": "t_v_alu",
+  "name": "Seitenleitwerk (Alu)",
+  "desc": "Robustes Seitenleitwerk.",
+  "cat": "tail",
+  "sub": "Leitwerk",
+  "tier": 2,
+  "mat": "alu",
+  "mass": 10.2,
+  "price": 180,
+  "drag": 0.023,
+  "size": [
+   0.1,
+   1.5,
+   1.1
+  ],
+  "mesh": {
+   "kind": "wing"
+  },
+  "wing": {
+   "span": 1.5,
+   "chord": 1.1,
+   "taper": 0.55,
+   "cla": 4.2,
+   "stall": 18,
+   "k": 0.1,
+   "role": "vtail",
+   "dihedral": 0,
+   "sweep": 0,
+   "thick": 0.1,
+   "biplane": false,
+   "axis": "y"
+  },
+  "attach": [
+   [
+    0,
+    0,
+    0,
+    0,
+    -1,
+    0
+   ],
+   [
+    0,
+    1.5,
+    0,
+    0,
+    1,
+    0
+   ]
+  ],
+  "handed": false,
+  "max_speed": 170,
+  "max_g": 8
+ },
+ {
+  "id": "t_vv",
+  "name": "V-Leitwerk",
+  "desc": "Kombiniert Höhen- und Seitenruder, weniger Widerstand.",
+  "cat": "tail",
+  "sub": "Leitwerk",
+  "tier": 2,
+  "mat": "alu",
+  "mass": 10.4,
+  "price": 320,
+  "drag": 0.019,
+  "size": [
+   1.8,
+   0.1,
+   0.9
+  ],
+  "mesh": {
+   "kind": "wing"
+  },
+  "wing": {
+   "span": 1.8,
+   "chord": 0.9,
+   "taper": 0.6,
+   "cla": 4.2,
+   "stall": 18,
+   "k": 0.1,
+   "role": "vee",
+   "dihedral": 38,
+   "sweep": 0,
+   "thick": 0.1,
+   "biplane": false,
+   "axis": "x"
+  },
+  "attach": [
+   [
+    0,
+    0,
+    0,
+    -1,
+    0,
+    0
+   ],
+   [
+    1.8,
+    0,
+    0,
+    1,
+    0,
+    0
+   ],
+   [
+    0.7200000000000001,
+    -0.05,
+    0,
+    0,
+    -1,
+    0
+   ],
+   [
+    1.35,
+    -0.05,
+    0,
+    0,
+    -1,
+    0
+   ],
+   [
+    0.7200000000000001,
+    0,
+    -0.45,
+    0,
+    0,
+    -1
+   ],
+   [
+    0.7200000000000001,
+    0.05,
+    0,
+    0,
+    1,
+    0
+   ]
+  ],
+  "handed": true,
+  "max_speed": 170,
+  "max_g": 8
+ },
+ {
+  "id": "t_h_comp",
+  "name": "Höhenleitwerk (Verbund)",
+  "desc": "Für Jets.",
+  "cat": "tail",
+  "sub": "Leitwerk",
+  "tier": 3,
+  "mat": "composite",
+  "mass": 8.5,
+  "price": 500,
+  "drag": 0.017,
+  "size": [
+   1.9,
+   0.1,
+   1.0
+  ],
+  "mesh": {
+   "kind": "wing"
+  },
+  "wing": {
+   "span": 1.9,
+   "chord": 1.0,
+   "taper": 0.5,
+   "cla": 4.0,
+   "stall": 18,
+   "k": 0.1,
+   "role": "htail",
+   "dihedral": 0,
+   "sweep": 25,
+   "thick": 0.1,
+   "biplane": false,
+   "axis": "x"
+  },
+  "attach": [
+   [
+    0,
+    0,
+    0,
+    -1,
+    0,
+    0
+   ],
+   [
+    1.9,
+    0,
+    0,
+    1,
+    0,
+    0
+   ],
+   [
+    0.76,
+    -0.05,
+    0,
+    0,
+    -1,
+    0
+   ],
+   [
+    1.4249999999999998,
+    -0.05,
+    0,
+    0,
+    -1,
+    0
+   ],
+   [
+    0.76,
+    0,
+    -0.5,
+    0,
+    0,
+    -1
+   ],
+   [
+    0.76,
+    0.05,
+    0,
+    0,
+    1,
+    0
+   ]
+  ],
+  "handed": true,
+  "max_speed": 320,
+  "max_g": 10
+ },
+ {
+  "id": "t_v_comp",
+  "name": "Seitenleitwerk (Verbund)",
+  "desc": "Für Jets.",
+  "cat": "tail",
+  "sub": "Leitwerk",
+  "tier": 3,
+  "mat": "composite",
+  "mass": 10.4,
+  "price": 500,
+  "drag": 0.021,
+  "size": [
+   0.1,
+   1.7,
+   1.4
+  ],
+  "mesh": {
+   "kind": "wing"
+  },
+  "wing": {
+   "span": 1.7,
+   "chord": 1.4,
+   "taper": 0.45,
+   "cla": 4.0,
+   "stall": 18,
+   "k": 0.1,
+   "role": "vtail",
+   "dihedral": 0,
+   "sweep": 30,
+   "thick": 0.1,
+   "biplane": false,
+   "axis": "y"
+  },
+  "attach": [
+   [
+    0,
+    0,
+    0,
+    0,
+    -1,
+    0
+   ],
+   [
+    0,
+    1.7,
+    0,
+    0,
+    1,
+    0
+   ]
+  ],
+  "handed": false,
+  "max_speed": 320,
+  "max_g": 10
+ },
+ {
+  "id": "t_canard",
+  "name": "Canard (Alu)",
+  "desc": "Kleine Entenflügel vor dem Hauptflügel.",
+  "cat": "tail",
+  "sub": "Canards",
+  "tier": 2,
+  "mat": "alu",
+  "mass": 6.2,
+  "price": 240,
+  "drag": 0.014,
+  "size": [
+   1.3,
+   0.1,
+   0.7
+  ],
+  "mesh": {
+   "kind": "wing"
+  },
+  "wing": {
+   "span": 1.3,
+   "chord": 0.7,
+   "taper": 0.7,
+   "cla": 4.6,
+   "stall": 14,
+   "k": 0.09,
+   "role": "canard",
+   "dihedral": 0,
+   "sweep": 0,
+   "thick": 0.1,
+   "biplane": false,
+   "axis": "x"
+  },
+  "attach": [
+   [
+    0,
+    0,
+    0,
+    -1,
+    0,
+    0
+   ],
+   [
+    1.3,
+    0,
+    0,
+    1,
+    0,
+    0
+   ],
+   [
+    0.52,
+    -0.05,
+    0,
+    0,
+    -1,
+    0
+   ],
+   [
+    0.9750000000000001,
+    -0.05,
+    0,
+    0,
+    -1,
+    0
+   ],
+   [
+    0.52,
+    0,
+    -0.35,
+    0,
+    0,
+    -1
+   ],
+   [
+    0.52,
+    0.05,
+    0,
+    0,
+    1,
+    0
+   ]
+  ],
+  "handed": true,
+  "max_speed": 170,
+  "max_g": 8
+ },
+ {
+  "id": "eng_piston",
+  "name": "Holzpropeller-Kolbenmotor",
+  "desc": "Bestes Schub-Preis-Verhältnis, aber durstig.",
+  "cat": "engine",
+  "sub": "Kolben",
+  "tier": 1,
+  "mat": "wood",
+  "mass": 110,
+  "price": 400,
+  "drag": 0.07,
+  "size": [
+   0.9,
+   0.9,
+   1.0
+  ],
+  "mesh": {
+   "kind": "prop"
+  },
+  "attach": [
+   [
+    0,
+    0,
+    0.5,
+    0,
+    0,
+    1
+   ],
+   [
+    0,
+    0.45,
+    0,
+    0,
+    1,
+    0
+   ],
+   [
+    0,
+    -0.45,
+    0,
+    0,
+    -1,
+    0
+   ]
+  ],
+  "engine": {
+   "thrust": 2600,
+   "vmax": 72,
+   "fuel_use": 0.336,
+   "jet": false,
+   "electric": false,
+   "booster": 0
+  },
+  "max_speed": 95,
+  "max_g": 6.3
+ },
+ {
+  "id": "eng_pusher",
+  "name": "Druckpropeller-Motor",
+  "desc": "Propeller hinten: schiebt statt zieht.",
+  "cat": "engine",
+  "sub": "Kolben",
+  "tier": 1,
+  "mat": "wood",
+  "mass": 115,
+  "price": 420,
+  "drag": 0.07,
+  "size": [
+   0.9,
+   0.9,
+   1.0
+  ],
+  "mesh": {
+   "kind": "pusher"
+  },
+  "attach": [
+   [
+    0,
+    0,
+    -0.5,
+    0,
+    0,
+    -1
+   ],
+   [
+    0,
+    0.45,
+    0,
+    0,
+    1,
+    0
+   ],
+   [
+    0,
+    -0.45,
+    0,
+    0,
+    -1,
+    0
+   ]
+  ],
+  "engine": {
+   "thrust": 2600,
+   "vmax": 72,
+   "fuel_use": 0.336,
+   "jet": false,
+   "electric": false,
+   "booster": 0
+  },
+  "max_speed": 95,
+  "max_g": 6.3
+ },
+ {
+  "id": "eng_inline",
+  "name": "Rumpf-Einbaumotor",
+  "desc": "Motor im Rumpf verbaut: weniger Widerstand.",
+  "cat": "engine",
+  "sub": "Kolben",
+  "tier": 2,
+  "mat": "alu",
+  "mass": 135,
+  "price": 750,
+  "drag": 0.025,
+  "size": [
+   1.0,
+   1.0,
+   1.3
+  ],
+  "mesh": {
+   "kind": "inline"
+  },
+  "attach": [
+   [
+    0,
+    0,
+    0.65,
+    0,
+    0,
+    1
+   ],
+   [
+    0,
+    -0.5,
+    0,
+    0,
+    -1,
+    0
+   ]
+  ],
+  "engine": {
+   "thrust": 2900,
+   "vmax": 78,
+   "fuel_use": 0.364,
+   "jet": false,
+   "electric": false,
+   "booster": 0
+  },
+  "max_speed": 140,
+  "max_g": 9.1
+ },
+ {
+  "id": "eng_radial",
+  "name": "Sternmotor",
+  "desc": "Kräftig und robust, für Lastenflieger.",
+  "cat": "engine",
+  "sub": "Kolben",
+  "tier": 2,
+  "mat": "alu",
+  "mass": 260,
+  "price": 1150,
+  "drag": 0.19,
+  "size": [
+   1.5,
+   1.5,
+   1.2
+  ],
+  "mesh": {
+   "kind": "radial"
+  },
+  "attach": [
+   [
+    0,
+    0,
+    0.6,
+    0,
+    0,
+    1
+   ],
+   [
+    0,
+    0.75,
+    0,
+    0,
+    1,
+    0
+   ],
+   [
+    0,
+    -0.75,
+    0,
+    0,
+    -1,
+    0
+   ]
+  ],
+  "engine": {
+   "thrust": 6600,
+   "vmax": 95,
+   "fuel_use": 0.84,
+   "jet": false,
+   "electric": false,
+   "booster": 0
+  },
+  "max_speed": 150,
+  "max_g": 9.1
+ },
+ {
+  "id": "eng_electric",
+  "name": "Elektromotor",
+  "desc": "Leise und sparsam, braucht Akku-Segmente. Kurze Reichweite.",
+  "cat": "engine",
+  "sub": "Elektro",
+  "tier": 2,
+  "mat": "alu",
+  "mass": 60,
+  "price": 900,
+  "drag": 0.05,
+  "size": [
+   0.7,
+   0.7,
+   0.9
+  ],
+  "mesh": {
+   "kind": "electric"
+  },
+  "attach": [
+   [
+    0,
+    0,
+    0.45,
+    0,
+    0,
+    1
+   ],
+   [
+    0,
+    0.35,
+    0,
+    0,
+    1,
+    0
+   ],
+   [
+    0,
+    -0.35,
+    0,
+    0,
+    -1,
+    0
+   ]
+  ],
+  "engine": {
+   "thrust": 2300,
+   "vmax": 78,
+   "fuel_use": 0.168,
+   "jet": false,
+   "electric": true,
+   "booster": 0
+  },
+  "max_speed": 150,
+  "max_g": 9.1
+ },
+ {
+  "id": "eng_turboprop",
+  "name": "Turboprop",
+  "desc": "Viel Schub, auch bei hoher Geschwindigkeit.",
+  "cat": "engine",
+  "sub": "Turboprop",
+  "tier": 3,
+  "mat": "composite",
+  "mass": 230,
+  "price": 2400,
+  "drag": 0.11,
+  "size": [
+   1.0,
+   1.0,
+   2.0
+  ],
+  "mesh": {
+   "kind": "turboprop"
+  },
+  "attach": [
+   [
+    0,
+    0,
+    1.0,
+    0,
+    0,
+    1
+   ],
+   [
+    0,
+    0.5,
+    0,
+    0,
+    1,
+    0
+   ],
+   [
+    0,
+    -0.5,
+    0,
+    0,
+    -1,
+    0
+   ]
+  ],
+  "engine": {
+   "thrust": 9000,
+   "vmax": 135,
+   "fuel_use": 0.98,
+   "jet": false,
+   "electric": false,
+   "booster": 0
+  },
+  "max_speed": 260,
+  "max_g": 11.9
+ },
+ {
+  "id": "eng_jet",
+  "name": "Strahltriebwerk",
+  "desc": "Enormer Schub bei hoher Geschwindigkeit, sehr durstig.",
+  "cat": "engine",
+  "sub": "Jet",
+  "tier": 3,
+  "mat": "composite",
+  "mass": 360,
+  "price": 4300,
+  "drag": 0.13,
+  "size": [
+   1.0,
+   1.0,
+   2.6
+  ],
+  "mesh": {
+   "kind": "jet"
+  },
+  "attach": [
+   [
+    0,
+    0,
+    1.3,
+    0,
+    0,
+    1
+   ],
+   [
+    0,
+    0.5,
+    0,
+    0,
+    1,
+    0
+   ],
+   [
+    0,
+    -0.5,
+    0,
+    0,
+    -1,
+    0
+   ]
+  ],
+  "engine": {
+   "thrust": 15000,
+   "vmax": 0,
+   "fuel_use": 2.38,
+   "jet": true,
+   "electric": false,
+   "booster": 0
+  },
+  "max_speed": 340,
+  "max_g": 11.9
+ },
+ {
+  "id": "eng_booster",
+  "name": "Mini-Raketen-Booster",
+  "desc": "Sechs Sekunden Extraschub als Starthilfe (Leertaste). Wird am Flugplatz nachgefüllt.",
+  "cat": "engine",
+  "sub": "Booster",
+  "tier": 4,
+  "mat": "exp",
+  "mass": 40,
+  "price": 800,
+  "drag": 0.03,
+  "size": [
+   0.45,
+   0.45,
+   1.4
+  ],
+  "mesh": {
+   "kind": "booster"
+  },
+  "attach": [
+   [
+    0,
+    0.22,
+    0,
+    0,
+    1,
+    0
+   ],
+   [
+    0,
+    -0.22,
+    0,
+    0,
+    -1,
+    0
+   ],
+   [
+    0,
+    0,
+    0.7,
+    0,
+    0,
+    1
+   ]
+  ],
+  "engine": {
+   "thrust": 8000,
+   "vmax": 0,
+   "fuel_use": 0,
+   "jet": false,
+   "electric": false,
+   "booster": 6
+  },
+  "max_speed": 330,
+  "max_g": 15.4
+ },
+ {
+  "id": "gear_tail",
+  "name": "Spornrad",
+  "desc": "Kleines Rad unter dem Heck.",
+  "cat": "gear",
+  "sub": "Fahrwerk",
+  "tier": 1,
+  "mat": "wood",
+  "mass": 8,
+  "price": 40,
+  "drag": 0.02,
+  "size": [
+   0.35,
+   0.45,
+   0.6
+  ],
+  "mesh": {
+   "kind": "tailwheel"
+  },
+  "attach": [
+   [
+    0,
+    0,
+    0,
+    0,
+    1,
+    0
+   ]
+  ],
+  "gear": {
+   "height": 0.45,
+   "max_load": 2500,
+   "max_sink": 3.5,
+   "steer": true,
+   "retract": false,
+   "ski": false,
+   "float": false,
+   "buoy": 0
+  },
+  "max_speed": 81,
+  "max_g": 6.3
+ },
+ {
+  "id": "gear_fixed",
+  "name": "Festes Hauptfahrwerk",
+  "desc": "Robustes Rad mit Federbein.",
+  "cat": "gear",
+  "sub": "Fahrwerk",
+  "tier": 1,
+  "mat": "wood",
+  "mass": 22,
+  "price": 90,
+  "drag": 0.06,
+  "size": [
+   0.35,
+   0.95,
+   0.6
+  ],
+  "mesh": {
+   "kind": "wheel"
+  },
+  "attach": [
+   [
+    0,
+    0,
+    0,
+    0,
+    1,
+    0
+   ]
+  ],
+  "gear": {
+   "height": 0.95,
+   "max_load": 6500,
+   "max_sink": 3.5,
+   "steer": false,
+   "retract": false,
+   "ski": false,
+   "float": false,
+   "buoy": 0
+  },
+  "max_speed": 81,
+  "max_g": 6.3
+ },
+ {
+  "id": "gear_nose",
+  "name": "Festes Bugrad",
+  "desc": "Lenkbares Rad unter der Nase.",
+  "cat": "gear",
+  "sub": "Fahrwerk",
+  "tier": 1,
+  "mat": "wood",
+  "mass": 18,
+  "price": 80,
+  "drag": 0.05,
+  "size": [
+   0.35,
+   0.5,
+   0.6
+  ],
+  "mesh": {
+   "kind": "wheel"
+  },
+  "attach": [
+   [
+    0,
+    0,
+    0,
+    0,
+    1,
+    0
+   ]
+  ],
+  "gear": {
+   "height": 0.5,
+   "max_load": 4500,
+   "max_sink": 3.5,
+   "steer": true,
+   "retract": false,
+   "ski": false,
+   "float": false,
+   "buoy": 0
+  },
+  "max_speed": 81,
+  "max_g": 6.3
+ },
+ {
+  "id": "gear_retract",
+  "name": "Einziehfahrwerk",
+  "desc": "Fährt im Flug ein (G): kein Widerstand mehr.",
+  "cat": "gear",
+  "sub": "Fahrwerk",
+  "tier": 2,
+  "mat": "alu",
+  "mass": 45,
+  "price": 420,
+  "drag": 0.06,
+  "size": [
+   0.35,
+   0.95,
+   0.6
+  ],
+  "mesh": {
+   "kind": "wheel"
+  },
+  "attach": [
+   [
+    0,
+    0,
+    0,
+    0,
+    1,
+    0
+   ]
+  ],
+  "gear": {
+   "height": 0.95,
+   "max_load": 9500,
+   "max_sink": 4.0,
+   "steer": true,
+   "retract": true,
+   "ski": false,
+   "float": false,
+   "buoy": 0
+  },
+  "max_speed": 175,
+  "max_g": 9.1
+ },
+ {
+  "id": "gear_ski",
+  "name": "Kufen",
+  "desc": "Gleiten auf Schnee, bremsen auf Gras.",
+  "cat": "gear",
+  "sub": "Fahrwerk",
+  "tier": 2,
+  "mat": "alu",
+  "mass": 30,
+  "price": 240,
+  "drag": 0.05,
+  "size": [
+   0.35,
+   0.7,
+   2.6
+  ],
+  "mesh": {
+   "kind": "ski"
+  },
+  "attach": [
+   [
+    0,
+    0,
+    0,
+    0,
+    1,
+    0
+   ]
+  ],
+  "gear": {
+   "height": 0.7,
+   "max_load": 8000,
+   "max_sink": 4.0,
+   "steer": false,
+   "retract": false,
+   "ski": true,
+   "float": false,
+   "buoy": 0
+  },
+  "max_speed": 175,
+  "max_g": 9.1
+ },
+ {
+  "id": "gear_float",
+  "name": "Schwimmer",
+  "desc": "Landen und starten auf dem Wasser.",
+  "cat": "gear",
+  "sub": "Fahrwerk",
+  "tier": 2,
+  "mat": "alu",
+  "mass": 70,
+  "price": 520,
+  "drag": 0.12,
+  "size": [
+   0.9,
+   1.1,
+   2.6
+  ],
+  "mesh": {
+   "kind": "float"
+  },
+  "attach": [
+   [
+    0,
+    0,
+    0,
+    0,
+    1,
+    0
+   ]
+  ],
+  "gear": {
+   "height": 1.1,
+   "max_load": 9000,
+   "max_sink": 3.0,
+   "steer": false,
+   "retract": false,
+   "ski": false,
+   "float": true,
+   "buoy": 9500
+  },
+  "max_speed": 175,
+  "max_g": 9.1
+ },
+ {
+  "id": "gear_heavy",
+  "name": "Schwerlastfahrwerk",
+  "desc": "Doppelräder für sehr schwere Frachter.",
+  "cat": "gear",
+  "sub": "Fahrwerk",
+  "tier": 3,
+  "mat": "alu",
+  "mass": 110,
+  "price": 950,
+  "drag": 0.1,
+  "size": [
+   0.35,
+   1.2,
+   0.6
+  ],
+  "mesh": {
+   "kind": "heavywheel"
+  },
+  "attach": [
+   [
+    0,
+    0,
+    0,
+    0,
+    1,
+    0
+   ]
+  ],
+  "gear": {
+   "height": 1.2,
+   "max_load": 32000,
+   "max_sink": 5.0,
+   "steer": true,
+   "retract": true,
+   "ski": false,
+   "float": false,
+   "buoy": 0
+  },
+  "max_speed": 175,
+  "max_g": 9.1
+ },
+ {
+  "id": "util_chute",
+  "name": "Bremsschirm",
+  "desc": "Bremst nach der Landung stark ab (P). Unter 160 km/h öffnen!",
+  "cat": "util",
+  "sub": "Hilfsteile",
+  "tier": 2,
+  "mat": "alu",
+  "mass": 15,
+  "price": 220,
+  "drag": 0.01,
+  "size": [
+   0.5,
+   0.4,
+   0.6
+  ],
+  "mesh": {
+   "kind": "chute"
+  },
+  "attach": [
+   [
+    0,
+    0.18,
+    0,
+    0,
+    1,
+    0
+   ],
+   [
+    0,
+    -0.18,
+    0,
+    0,
+    -1,
+    0
+   ],
+   [
+    0,
+    0,
+    0.3,
+    0,
+    0,
+    1
+   ]
+  ],
+  "util": "chute",
+  "max_speed": 175,
+  "max_g": 9.1
+ },
+ {
+  "id": "util_flaps",
+  "name": "Landeklappen-Satz",
+  "desc": "Mehr Auftrieb beim Starten und Landen (F), aber mehr Widerstand.",
+  "cat": "util",
+  "sub": "Hilfsteile",
+  "tier": 2,
+  "mat": "alu",
+  "mass": 22,
+  "price": 320,
+  "drag": 0.0,
+  "size": [
+   0.6,
+   0.2,
+   0.6
+  ],
+  "mesh": {
+   "kind": "flaps"
+  },
+  "attach": [
+   [
+    0,
+    0.18,
+    0,
+    0,
+    1,
+    0
+   ],
+   [
+    0,
+    -0.18,
+    0,
+    0,
+    -1,
+    0
+   ],
+   [
+    0,
+    0,
+    0.3,
+    0,
+    0,
+    1
+   ]
+  ],
+  "util": "flaps",
+  "max_speed": 175,
+  "max_g": 9.1
+ },
+ {
+  "id": "util_light",
+  "name": "Scheinwerfer",
+  "desc": "Licht für Nachtflüge (L).",
+  "cat": "util",
+  "sub": "Hilfsteile",
+  "tier": 1,
+  "mat": "alu",
+  "mass": 5,
+  "price": 60,
+  "drag": 0.01,
+  "size": [
+   0.35,
+   0.35,
+   0.4
+  ],
+  "mesh": {
+   "kind": "light"
+  },
+  "attach": [
+   [
+    0,
+    0.18,
+    0,
+    0,
+    1,
+    0
+   ],
+   [
+    0,
+    -0.18,
+    0,
+    0,
+    -1,
+    0
+   ],
+   [
+    0,
+    0,
+    0.3,
+    0,
+    0,
+    1
+   ]
+  ],
+  "util": "light",
+  "max_speed": 175,
+  "max_g": 9.1
+ },
+ {
+  "id": "util_hook",
+  "name": "Abwurfluke",
+  "desc": "Lässt Fracht per Fallschirm abwerfen (H).",
+  "cat": "util",
+  "sub": "Hilfsteile",
+  "tier": 3,
+  "mat": "alu",
+  "mass": 30,
+  "price": 650,
+  "drag": 0.03,
+  "size": [
+   0.8,
+   0.3,
+   1.0
+  ],
+  "mesh": {
+   "kind": "hook"
+  },
+  "attach": [
+   [
+    0,
+    0.18,
+    0,
+    0,
+    1,
+    0
+   ],
+   [
+    0,
+    -0.18,
+    0,
+    0,
+    -1,
+    0
+   ],
+   [
+    0,
+    0,
+    0.3,
+    0,
+    0,
+    1
+   ]
+  ],
+  "util": "drop",
+  "max_speed": 175,
+  "max_g": 9.1
+ },
+ {
+  "id": "util_weather",
+  "name": "Wetterinstrument",
+  "desc": "Misst Wind, Druck und Feuchte für Wetterstationen.",
+  "cat": "util",
+  "sub": "Hilfsteile",
+  "tier": 1,
+  "mat": "alu",
+  "mass": 10,
+  "price": 150,
+  "drag": 0.015,
+  "size": [
+   0.3,
+   0.6,
+   0.3
+  ],
+  "mesh": {
+   "kind": "weather"
+  },
+  "attach": [
+   [
+    0,
+    0.18,
+    0,
+    0,
+    1,
+    0
+   ],
+   [
+    0,
+    -0.18,
+    0,
+    0,
+    -1,
+    0
+   ],
+   [
+    0,
+    0,
+    0.3,
+    0,
+    0,
+    1
+   ]
+  ],
+  "util": "weather",
+  "max_speed": 175,
+  "max_g": 9.1
+ }
+]

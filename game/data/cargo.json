@@ -1,0 +1,231 @@
+[
+ {
+  "id": "kisten",
+  "name": "Kisten",
+  "kg": 25,
+  "vol": 1,
+  "value": 18,
+  "cat": "standard",
+  "desc": "Allerlei Vorräte. Unkompliziert."
+ },
+ {
+  "id": "werkzeug",
+  "name": "Werkzeug",
+  "kg": 40,
+  "vol": 1,
+  "value": 30,
+  "cat": "standard",
+  "desc": "Schwer für seine Größe."
+ },
+ {
+  "id": "wasser",
+  "name": "Trinkwasser",
+  "kg": 50,
+  "vol": 1,
+  "value": 14,
+  "cat": "standard",
+  "desc": "In Kanistern."
+ },
+ {
+  "id": "obst",
+  "name": "Obst",
+  "kg": 15,
+  "vol": 1,
+  "value": 22,
+  "cat": "perishable",
+  "desc": "Verdirbt: Zeitlimit ab Beladung.",
+  "perish": 1.0
+ },
+ {
+  "id": "fisch",
+  "name": "Fisch",
+  "kg": 20,
+  "vol": 1,
+  "value": 26,
+  "cat": "perishable",
+  "desc": "Muss schnell gekühlt ankommen.",
+  "perish": 0.9
+ },
+ {
+  "id": "krabben",
+  "name": "Krabben",
+  "kg": 12,
+  "vol": 1,
+  "value": 40,
+  "cat": "perishable",
+  "desc": "Sehr empfindlich: knappes Zeitlimit.",
+  "perish": 0.7
+ },
+ {
+  "id": "pilze",
+  "name": "Waldpilze",
+  "kg": 8,
+  "vol": 1,
+  "value": 30,
+  "cat": "perishable",
+  "desc": "Frisch vom Tannenkamm.",
+  "perish": 1.1
+ },
+ {
+  "id": "eis",
+  "name": "Eisblöcke",
+  "kg": 50,
+  "vol": 1,
+  "value": 20,
+  "cat": "perishable",
+  "desc": "Schmilzt unterwegs.",
+  "perish": 1.2
+ },
+ {
+  "id": "glas",
+  "name": "Glas",
+  "kg": 20,
+  "vol": 1,
+  "value": 34,
+  "cat": "fragile",
+  "desc": "Zerbrechlich: wenig G-Last, sanft landen.",
+  "max_g": 2.3,
+  "max_sink": 2.6
+ },
+ {
+  "id": "instrumente",
+  "name": "Messinstrumente",
+  "kg": 15,
+  "vol": 1,
+  "value": 50,
+  "cat": "fragile",
+  "desc": "Sehr empfindlich.",
+  "max_g": 2.0,
+  "max_sink": 2.0
+ },
+ {
+  "id": "eier",
+  "name": "Eier",
+  "kg": 10,
+  "vol": 1,
+  "value": 24,
+  "cat": "fragile",
+  "desc": "Die empfindlichste Fracht im Archipel.",
+  "max_g": 1.8,
+  "max_sink": 1.8
+ },
+ {
+  "id": "felsen",
+  "name": "Felsbrocken",
+  "kg": 120,
+  "vol": 1,
+  "value": 10,
+  "cat": "heavy",
+  "desc": "Klein, aber schwer: verschiebt den Schwerpunkt."
+ },
+ {
+  "id": "erz",
+  "name": "Erz",
+  "kg": 90,
+  "vol": 1,
+  "value": 22,
+  "cat": "heavy",
+  "desc": "Aus der Kiesel-Mine."
+ },
+ {
+  "id": "maschinen",
+  "name": "Maschinen",
+  "kg": 150,
+  "vol": 1,
+  "value": 60,
+  "cat": "heavy",
+  "desc": "Ersatzmaschinen für die Mine."
+ },
+ {
+  "id": "holz",
+  "name": "Holzstämme",
+  "kg": 60,
+  "vol": 2,
+  "value": 16,
+  "cat": "bulky",
+  "desc": "Sperrig: braucht einen Laderaum ab 8 Einheiten.",
+  "min_bay": 8
+ },
+ {
+  "id": "rotor",
+  "name": "Rotorblätter",
+  "kg": 45,
+  "vol": 3,
+  "value": 70,
+  "cat": "bulky",
+  "desc": "Sehr sperrig: nur in großen Laderäumen.",
+  "min_bay": 20
+ },
+ {
+  "id": "passagier",
+  "name": "Fahrgäste",
+  "kg": 80,
+  "vol": 0,
+  "value": 0,
+  "cat": "passenger",
+  "desc": "Brauchen Sitzplätze. Ruhiger Flug gibt Bonus."
+ },
+ {
+  "id": "medizin",
+  "name": "Medizin",
+  "kg": 8,
+  "vol": 1,
+  "value": 60,
+  "cat": "urgent",
+  "desc": "Eilauftrag mit Bonus."
+ },
+ {
+  "id": "batterien",
+  "name": "Batterien",
+  "kg": 30,
+  "vol": 1,
+  "value": 40,
+  "cat": "urgent",
+  "desc": "Dringend benötigt."
+ },
+ {
+  "id": "ersatzteile",
+  "name": "Ersatzteile",
+  "kg": 25,
+  "vol": 1,
+  "value": 45,
+  "cat": "urgent",
+  "desc": "Dringend benötigt."
+ },
+ {
+  "id": "fass",
+  "name": "Treibstofffässer",
+  "kg": 70,
+  "vol": 1,
+  "value": 18,
+  "cat": "flammable",
+  "desc": "Brennbar: Bruchlandung bedeutet Totalverlust."
+ },
+ {
+  "id": "oel",
+  "name": "Öl",
+  "kg": 60,
+  "vol": 1,
+  "value": 20,
+  "cat": "flammable",
+  "desc": "Brennbar."
+ },
+ {
+  "id": "loeschwasser",
+  "name": "Löschwasser",
+  "kg": 100,
+  "vol": 1,
+  "value": 0,
+  "cat": "drop",
+  "desc": "Wird über Bränden abgeworfen."
+ },
+ {
+  "id": "hilfspaket",
+  "name": "Hilfspaket",
+  "kg": 30,
+  "vol": 1,
+  "value": 0,
+  "cat": "drop",
+  "desc": "Mit Fallschirm abwerfen."
+ }
+]

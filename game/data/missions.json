@@ -1,0 +1,167 @@
+[
+ {
+  "id": "delivery",
+  "name": "Lieferung",
+  "desc": "Bring die Fracht ans Ziel. Teillieferungen erlaubt.",
+  "cargo": [
+   "kisten",
+   "werkzeug",
+   "wasser",
+   "felsen",
+   "erz",
+   "maschinen",
+   "holz",
+   "rotor",
+   "fass"
+  ],
+  "units": [
+   4,
+   24
+  ],
+  "partial": true,
+  "base": 90,
+  "per_unit_km": 4.0,
+  "fp": 1,
+  "weight": 5
+ },
+ {
+  "id": "race",
+  "name": "Zeitrennen",
+  "desc": "Verderbliche Ware: Das Zeitlimit läuft ab der Beladung.",
+  "cargo": [
+   "obst",
+   "fisch",
+   "krabben",
+   "pilze",
+   "eis"
+  ],
+  "units": [
+   2,
+   8
+  ],
+  "partial": false,
+  "base": 140,
+  "per_unit_km": 6.0,
+  "fp": 2,
+  "weight": 3,
+  "timed": true
+ },
+ {
+  "id": "fragile",
+  "name": "Zerbrechliche Lieferung",
+  "desc": "Wenig G-Last und eine sanfte Landung.",
+  "cargo": [
+   "glas",
+   "instrumente",
+   "eier"
+  ],
+  "units": [
+   2,
+   6
+  ],
+  "partial": false,
+  "base": 150,
+  "per_unit_km": 7.0,
+  "fp": 2,
+  "weight": 3
+ },
+ {
+  "id": "hopping",
+  "name": "Insel-Hopping",
+  "desc": "Mehrere Stationen nacheinander beliefern.",
+  "cargo": [
+   "kisten",
+   "medizin",
+   "werkzeug",
+   "ersatzteile"
+  ],
+  "units": [
+   2,
+   4
+  ],
+  "stops": [
+   2,
+   3
+  ],
+  "partial": false,
+  "base": 220,
+  "per_unit_km": 5.0,
+  "fp": 3,
+  "weight": 2
+ },
+ {
+  "id": "urgent",
+  "name": "Eilauftrag",
+  "desc": "Dringende Ware: schnell sein bringt Bonus.",
+  "cargo": [
+   "medizin",
+   "batterien",
+   "ersatzteile"
+  ],
+  "units": [
+   1,
+   4
+  ],
+  "partial": false,
+  "base": 180,
+  "per_unit_km": 8.0,
+  "fp": 2,
+  "weight": 2,
+  "timed": true
+ },
+ {
+  "id": "passenger",
+  "name": "Passagierflug",
+  "desc": "Fahrgäste schätzen einen ruhigen Flug.",
+  "cargo": [
+   "passagier"
+  ],
+  "units": [
+   1,
+   2
+  ],
+  "partial": false,
+  "base": 160,
+  "per_unit_km": 30.0,
+  "fp": 2,
+  "weight": 2,
+  "requires_flag": "",
+  "requires_part": ""
+ },
+ {
+  "id": "weather",
+  "name": "Wetterstation",
+  "desc": "Fliege zum Messpunkt und halte Höhe und Position.",
+  "cargo": [],
+  "units": [
+   0,
+   0
+  ],
+  "partial": false,
+  "base": 260,
+  "per_unit_km": 0,
+  "fp": 4,
+  "weight": 2,
+  "requires_research": "r_weather_inst",
+  "hold": 12
+ },
+ {
+  "id": "drop",
+  "name": "Abwurf",
+  "desc": "Wirf die Fracht über der Zielmarke ab.",
+  "cargo": [
+   "loeschwasser",
+   "hilfspaket"
+  ],
+  "units": [
+   2,
+   5
+  ],
+  "partial": false,
+  "base": 300,
+  "per_unit_km": 6.0,
+  "fp": 4,
+  "weight": 2,
+  "requires_research": "r_drop"
+ }
+]

@@ -1,0 +1,4 @@
+game/.godot/
+*.translation
+*.tmp
+/build/

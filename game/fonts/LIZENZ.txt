@@ -1,0 +1,3 @@
+symbole.ttf ist eine Teilmenge (nur Pfeile, Sterne, Symbole) von "DejaVu Sans Bold".
+DejaVu-Schriften: Bitstream-Vera-Lizenz bzw. gemeinfrei (DejaVu-Änderungen), siehe
+https://dejavu-fonts.github.io/License.html – freie Nutzung und Weitergabe erlaubt.

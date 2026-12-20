@@ -1,0 +1,842 @@
+{
+ "size": 16000,
+ "sea_floor": -30,
+ "islands": [
+  {
+   "id": "home",
+   "name": "Morgenwiese",
+   "biome": "green",
+   "center": [
+    0,
+    0
+   ],
+   "radius": 1350,
+   "height": 110,
+   "seed": 11,
+   "temp": 1.0,
+   "wind": [
+    2,
+    1
+   ],
+   "desc": "Sanfte Hügel, Bauernhöfe und Tante Tillys Frachtstation.",
+   "river": [
+    [
+     -1300,
+     -400
+    ],
+    [
+     -700,
+     -250
+    ],
+    [
+     -300,
+     -520
+    ],
+    [
+     250,
+     -480
+    ],
+    [
+     700,
+     -700
+    ],
+    [
+     1400,
+     -650
+    ]
+   ],
+   "airports": [
+    {
+     "id": "ap_home",
+     "name": "Station Morgenwiese",
+     "pos": [
+      0,
+      120
+     ],
+     "heading": 90,
+     "length": 620,
+     "width": 28,
+     "surface": "grass",
+     "elev": 14,
+     "hangar": true,
+     "fuel_price": 1.4,
+     "goods": {
+      "obst": 0.7,
+      "eier": 0.8,
+      "holz": 1.2,
+      "fisch": 1.3,
+      "erz": 1.5
+     },
+     "hidden": false,
+     "desc": "Heimat-Flugplatz mit Hangar."
+    }
+   ],
+   "features": [
+    {
+     "type": "farm",
+     "pos": [
+      -600,
+      500
+     ]
+    },
+    {
+     "type": "farm",
+     "pos": [
+      650,
+      420
+     ]
+    },
+    {
+     "type": "farm",
+     "pos": [
+      -350,
+      -900
+     ]
+    },
+    {
+     "type": "village",
+     "pos": [
+      420,
+      -180
+     ],
+     "count": 9
+    },
+    {
+     "type": "mill",
+     "pos": [
+      -820,
+      80
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lighthouse",
+   "name": "Leuchtfelsen",
+   "biome": "rock",
+   "center": [
+    -2150,
+    2350
+   ],
+   "radius": 300,
+   "height": 38,
+   "seed": 23,
+   "temp": 1.0,
+   "wind": [
+    4,
+    2
+   ],
+   "desc": "Ein Felsen mit Leuchtturm und winziger Graspiste.",
+   "airports": [
+    {
+     "id": "ap_lighthouse",
+     "name": "Leuchtfelsen",
+     "pos": [
+      -2150,
+      2330
+     ],
+     "heading": 40,
+     "length": 240,
+     "width": 18,
+     "surface": "grass",
+     "elev": 16,
+     "hangar": false,
+     "fuel_price": 2.2,
+     "goods": {
+      "instrumente": 1.2
+     },
+     "hidden": false,
+     "desc": ""
+    }
+   ],
+   "features": [
+    {
+     "type": "lighthouse",
+     "pos": [
+      -2070,
+      2460
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fishing",
+   "name": "Krabbenbucht",
+   "biome": "green",
+   "center": [
+    2300,
+    2050
+   ],
+   "radius": 470,
+   "height": 34,
+   "seed": 31,
+   "temp": 1.0,
+   "wind": [
+    3,
+    0
+   ],
+   "desc": "Fischerdorf mit Holzsteg und Wasserlandeplatz.",
+   "airports": [
+    {
+     "id": "ap_fishing",
+     "name": "Krabbenbucht",
+     "pos": [
+      2260,
+      2000
+     ],
+     "heading": 0,
+     "length": 330,
+     "width": 20,
+     "surface": "dirt",
+     "elev": 10,
+     "hangar": false,
+     "fuel_price": 1.8,
+     "goods": {
+      "fisch": 0.6,
+      "krabben": 0.7,
+      "obst": 1.3,
+      "werkzeug": 1.3
+     },
+     "hidden": false,
+     "desc": ""
+    },
+    {
+     "id": "ap_fishing_bay",
+     "name": "Krabbenbucht Hafenbecken",
+     "pos": [
+      2300,
+      2620
+     ],
+     "heading": 75,
+     "length": 520,
+     "width": 40,
+     "surface": "water",
+     "elev": 0,
+     "hangar": false,
+     "fuel_price": 1.9,
+     "goods": {
+      "fisch": 0.6,
+      "krabben": 0.7
+     },
+     "hidden": false,
+     "desc": ""
+    }
+   ],
+   "features": [
+    {
+     "type": "village",
+     "pos": [
+      2380,
+      2250
+     ],
+     "count": 8
+    },
+    {
+     "type": "pier",
+     "pos": [
+      2300,
+      2480
+     ]
+    }
+   ]
+  },
+  {
+   "id": "forest",
+   "name": "Tannenkamm",
+   "biome": "forest",
+   "center": [
+    -3800,
+    -2600
+   ],
+   "radius": 1650,
+   "height": 520,
+   "seed": 47,
+   "temp": 0.98,
+   "wind": [
+    3,
+    -2
+   ],
+   "turbulence": 1.0,
+   "desc": "Dichte Wälder, enge Täler, Aufwinde an den Hängen.",
+   "airports": [
+    {
+     "id": "ap_forest",
+     "name": "Tannenkamm Talwiese",
+     "pos": [
+      -3050,
+      -2050
+     ],
+     "heading": 125,
+     "length": 380,
+     "width": 20,
+     "surface": "grass",
+     "elev": 36,
+     "hangar": true,
+     "fuel_price": 1.7,
+     "goods": {
+      "holz": 0.6,
+      "pilze": 0.7,
+      "werkzeug": 1.4,
+      "medizin": 1.5
+     },
+     "hidden": false,
+     "desc": ""
+    },
+    {
+     "id": "ap_forest_ridge",
+     "name": "Kammwiese",
+     "pos": [
+      -4300,
+      -3050
+     ],
+     "heading": 20,
+     "length": 280,
+     "width": 18,
+     "surface": "grass",
+     "elev": 265,
+     "hangar": false,
+     "fuel_price": 2.4,
+     "goods": {},
+     "hidden": true,
+     "desc": "Versteckte Wiese hoch am Kamm."
+    }
+   ],
+   "features": [
+    {
+     "type": "village",
+     "pos": [
+      -2900,
+      -2250
+     ],
+     "count": 6
+    },
+    {
+     "type": "sawmill",
+     "pos": [
+      -3200,
+      -1850
+     ]
+    }
+   ]
+  },
+  {
+   "id": "desert",
+   "name": "Sandglut",
+   "biome": "desert",
+   "center": [
+    4400,
+    -3300
+   ],
+   "radius": 1850,
+   "height": 210,
+   "seed": 59,
+   "temp": 0.88,
+   "wind": [
+    -3,
+    1
+   ],
+   "desc": "Heiße Luft trägt schlecht. Lange Wege zur Mine im Inland.",
+   "airports": [
+    {
+     "id": "ap_desert",
+     "name": "Sandglut Hafenpiste",
+     "pos": [
+      3100,
+      -2350
+     ],
+     "heading": 60,
+     "length": 900,
+     "width": 30,
+     "surface": "asphalt",
+     "elev": 8,
+     "hangar": true,
+     "fuel_price": 1.3,
+     "goods": {
+      "oel": 0.6,
+      "glas": 0.7,
+      "obst": 1.6,
+      "fisch": 1.6,
+      "wasser": 1.8
+     },
+     "hidden": false,
+     "desc": ""
+    },
+    {
+     "id": "ap_mine",
+     "name": "Kiesel-Mine",
+     "pos": [
+      4900,
+      -3900
+     ],
+     "heading": 170,
+     "length": 520,
+     "width": 24,
+     "surface": "dirt",
+     "elev": 92,
+     "hangar": false,
+     "fuel_price": 2.0,
+     "goods": {
+      "erz": 0.5,
+      "felsen": 0.6,
+      "maschinen": 1.5,
+      "medizin": 1.6
+     },
+     "hidden": false,
+     "desc": ""
+    }
+   ],
+   "features": [
+    {
+     "type": "village",
+     "pos": [
+      3350,
+      -2150
+     ],
+     "count": 7
+    },
+    {
+     "type": "mine",
+     "pos": [
+      5050,
+      -3750
+     ]
+    },
+    {
+     "type": "oasis",
+     "pos": [
+      4200,
+      -3000
+     ]
+    }
+   ]
+  },
+  {
+   "id": "platform",
+   "name": "Plattform Seestern",
+   "biome": "sea",
+   "center": [
+    3800,
+    4300
+   ],
+   "radius": 140,
+   "height": 0,
+   "seed": 5,
+   "temp": 1.0,
+   "wind": [
+    4,
+    3
+   ],
+   "desc": "Eine alte Ölplattform mitten im Meer, mit Wasserlandeplatz.",
+   "airports": [
+    {
+     "id": "ap_platform",
+     "name": "Seestern-Plattform",
+     "pos": [
+      3800,
+      4150
+     ],
+     "heading": 90,
+     "length": 500,
+     "width": 40,
+     "surface": "water",
+     "elev": 0,
+     "hangar": false,
+     "fuel_price": 1.0,
+     "goods": {
+      "oel": 0.5,
+      "ersatzteile": 1.4,
+      "obst": 1.7
+     },
+     "hidden": false,
+     "desc": ""
+    }
+   ],
+   "features": [
+    {
+     "type": "platform",
+     "pos": [
+      3800,
+      4320
+     ]
+    }
+   ]
+  },
+  {
+   "id": "snow",
+   "name": "Frostzinne",
+   "biome": "snow",
+   "center": [
+    -4700,
+    -6300
+   ],
+   "radius": 1550,
+   "height": 640,
+   "seed": 71,
+   "temp": 1.08,
+   "wind": [
+    6,
+    4
+   ],
+   "turbulence": 0.7,
+   "desc": "Eis, Schnee und kräftiger Wind. Kufen empfohlen.",
+   "airports": [
+    {
+     "id": "ap_snow",
+     "name": "Frostzinne Basis",
+     "pos": [
+      -3700,
+      -5600
+     ],
+     "heading": 100,
+     "length": 620,
+     "width": 28,
+     "surface": "snow",
+     "elev": 30,
+     "hangar": true,
+     "fuel_price": 2.0,
+     "goods": {
+      "krabben": 0.7,
+      "eis": 0.5,
+      "obst": 1.9,
+      "batterien": 1.4
+     },
+     "hidden": false,
+     "desc": ""
+    },
+    {
+     "id": "ap_snow_station",
+     "name": "Wetterstation Nordgrat",
+     "pos": [
+      -5200,
+      -6900
+     ],
+     "heading": 60,
+     "length": 340,
+     "width": 20,
+     "surface": "snow",
+     "elev": 300,
+     "hangar": false,
+     "fuel_price": 2.8,
+     "goods": {
+      "instrumente": 1.5
+     },
+     "hidden": false,
+     "desc": ""
+    }
+   ],
+   "features": [
+    {
+     "type": "village",
+     "pos": [
+      -3550,
+      -5400
+     ],
+     "count": 5
+    },
+    {
+     "type": "weather_station",
+     "pos": [
+      -5300,
+      -6850
+     ]
+    }
+   ]
+  },
+  {
+   "id": "volcano",
+   "name": "Glutkrone",
+   "biome": "volcano",
+   "center": [
+    6600,
+    6500
+   ],
+   "radius": 1250,
+   "height": 720,
+   "seed": 83,
+   "temp": 0.92,
+   "wind": [
+    -2,
+    -3
+   ],
+   "turbulence": 0.8,
+   "desc": "Die abgelegene Forschungsstation am Vulkan.",
+   "airports": [
+    {
+     "id": "ap_volcano",
+     "name": "Forschungsstation Glutkrone",
+     "pos": [
+      5750,
+      5900
+     ],
+     "heading": 45,
+     "length": 700,
+     "width": 28,
+     "surface": "asphalt",
+     "elev": 24,
+     "hangar": true,
+     "fuel_price": 2.5,
+     "goods": {
+      "felsen": 0.5,
+      "instrumente": 1.8,
+      "medizin": 1.8,
+      "ersatzteile": 1.7
+     },
+     "hidden": false,
+     "desc": ""
+    }
+   ],
+   "features": [
+    {
+     "type": "station",
+     "pos": [
+      5880,
+      5760
+     ]
+    }
+   ]
+  }
+ ],
+ "discoveries": [
+  {
+   "id": "b1",
+   "type": "balloon",
+   "name": "Ballon 1",
+   "pos": [
+    -900,
+    160,
+    700
+   ],
+   "fp": 3,
+   "radius": 18
+  },
+  {
+   "id": "b2",
+   "type": "balloon",
+   "name": "Ballon 2",
+   "pos": [
+    1100,
+    140,
+    -1200
+   ],
+   "fp": 3,
+   "radius": 18
+  },
+  {
+   "id": "b3",
+   "type": "balloon",
+   "name": "Ballon 3",
+   "pos": [
+    -2300,
+    90,
+    1400
+   ],
+   "fp": 3,
+   "radius": 18
+  },
+  {
+   "id": "b4",
+   "type": "balloon",
+   "name": "Ballon 4",
+   "pos": [
+    1500,
+    220,
+    2600
+   ],
+   "fp": 3,
+   "radius": 18
+  },
+  {
+   "id": "b5",
+   "type": "balloon",
+   "name": "Ballon 5",
+   "pos": [
+    -3600,
+    420,
+    -2100
+   ],
+   "fp": 3,
+   "radius": 18
+  },
+  {
+   "id": "b6",
+   "type": "balloon",
+   "name": "Ballon 6",
+   "pos": [
+    -4400,
+    520,
+    -3300
+   ],
+   "fp": 3,
+   "radius": 18
+  },
+  {
+   "id": "b7",
+   "type": "balloon",
+   "name": "Ballon 7",
+   "pos": [
+    2600,
+    180,
+    -2600
+   ],
+   "fp": 3,
+   "radius": 18
+  },
+  {
+   "id": "b8",
+   "type": "balloon",
+   "name": "Ballon 8",
+   "pos": [
+    5200,
+    260,
+    -3500
+   ],
+   "fp": 3,
+   "radius": 18
+  },
+  {
+   "id": "b9",
+   "type": "balloon",
+   "name": "Ballon 9",
+   "pos": [
+    4000,
+    120,
+    4800
+   ],
+   "fp": 3,
+   "radius": 18
+  },
+  {
+   "id": "b10",
+   "type": "balloon",
+   "name": "Ballon 10",
+   "pos": [
+    -5000,
+    700,
+    -5800
+   ],
+   "fp": 3,
+   "radius": 18
+  },
+  {
+   "id": "b11",
+   "type": "balloon",
+   "name": "Ballon 11",
+   "pos": [
+    -3300,
+    300,
+    -6400
+   ],
+   "fp": 3,
+   "radius": 18
+  },
+  {
+   "id": "b12",
+   "type": "balloon",
+   "name": "Ballon 12",
+   "pos": [
+    6200,
+    900,
+    6200
+   ],
+   "fp": 3,
+   "radius": 18
+  },
+  {
+   "id": "b13",
+   "type": "balloon",
+   "name": "Ballon 13",
+   "pos": [
+    300,
+    600,
+    3500
+   ],
+   "fp": 3,
+   "radius": 18
+  },
+  {
+   "id": "b14",
+   "type": "balloon",
+   "name": "Ballon 14",
+   "pos": [
+    -6000,
+    200,
+    -1000
+   ],
+   "fp": 3,
+   "radius": 18
+  },
+  {
+   "id": "b15",
+   "type": "balloon",
+   "name": "Ballon 15",
+   "pos": [
+    7000,
+    150,
+    2000
+   ],
+   "fp": 3,
+   "radius": 18
+  },
+  {
+   "id": "v_falls",
+   "type": "view",
+   "name": "Aussicht: Wasserfall am Tannenkamm",
+   "pos": [
+    -3900,
+    300,
+    -2350
+   ],
+   "fp": 5,
+   "radius": 120
+  },
+  {
+   "id": "v_crater",
+   "type": "view",
+   "name": "Aussicht: Kraterrand",
+   "pos": [
+    6600,
+    820,
+    6500
+   ],
+   "fp": 8,
+   "radius": 160
+  },
+  {
+   "id": "v_glacier",
+   "type": "view",
+   "name": "Aussicht: Gletscherzunge",
+   "pos": [
+    -4800,
+    560,
+    -6000
+   ],
+   "fp": 6,
+   "radius": 140
+  },
+  {
+   "id": "v_lighthouse",
+   "type": "view",
+   "name": "Aussicht: Leuchtturm im Tiefflug",
+   "pos": [
+    -2070,
+    40,
+    2460
+   ],
+   "fp": 3,
+   "radius": 70
+  },
+  {
+   "id": "v_mesa",
+   "type": "view",
+   "name": "Aussicht: Tafelberg",
+   "pos": [
+    4800,
+    260,
+    -3300
+   ],
+   "fp": 5,
+   "radius": 130
+  }
+ ],
+ "start_airport": "ap_home"
+}
