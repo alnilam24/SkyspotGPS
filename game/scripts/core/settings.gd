@@ -52,15 +52,21 @@ const ACTIONS := {
 var bindings := {}   # action -> Array of keycodes (user overrides)
 
 
-## The built-in font lacks arrows and stars; a tiny bundled subset fills the gaps everywhere.
+## UI font: Nunito SemiBold (rounded, OFL) with the arrows/stars/check marks of the DejaVu subset
+## merged into the same file (glyph fallback chains are unreliable in the web build).
 func _add_symbol_font() -> void:
-	var sym: Font = load("res://fonts/symbole.ttf")
-	var base := ThemeDB.fallback_font
-	if sym == null or base == null or base.fallbacks.has(sym):
+	var nunito: FontFile = load("res://fonts/Nunito-SemiBold.ttf")
+	if nunito == null or ThemeDB.fallback_font == nunito:
 		return
-	var list := base.fallbacks.duplicate()
-	list.append(sym)
-	base.fallbacks = list
+	var old := ThemeDB.fallback_font
+	if old:
+		var fb: Array[Font] = [old]
+		nunito.fallbacks = fb
+	ThemeDB.fallback_font = nunito
+	# the engine's default theme carries its own font reference – point it at Nunito as well
+	var dt := ThemeDB.get_default_theme()
+	if dt:
+		dt.default_font = nunito
 
 
 func _ready() -> void:

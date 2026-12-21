@@ -2,81 +2,101 @@ class_name UI
 ## Small helpers to build the (code-only) user interface with one consistent theme.
 
 static var _theme: Theme
+const BTN := Color("eef2f4")     # neutral button / field background
 
 
 static func theme() -> Theme:
 	if _theme:
 		return _theme
+	## Flat, light look: white rounded cards with a soft shadow, borderless buttons, big touch targets.
 	var t := Theme.new()
+	t.default_font = ThemeDB.fallback_font
 	t.default_font_size = 17
-	var panel := _box(Color(Pal.CREAM, 0.96), 14, Pal.SAND, 2)
+	var panel := _box(Color(1, 1, 1, 0.94), 18, Color(0, 0, 0, 0), 0)
+	panel.shadow_color = Color(0.1, 0.2, 0.25, 0.14)
+	panel.shadow_size = 10
+	panel.shadow_offset = Vector2(0, 3)
+	panel.content_margin_left = 14
+	panel.content_margin_right = 14
+	panel.content_margin_top = 12
+	panel.content_margin_bottom = 12
 	t.set_stylebox("panel", "PanelContainer", panel)
 	t.set_stylebox("panel", "Panel", panel)
-	var btn := _box(Pal.TURQUOISE, 10, Pal.TURQUOISE_DARK, 2)
-	btn.content_margin_left = 14
-	btn.content_margin_right = 14
-	btn.content_margin_top = 7
-	btn.content_margin_bottom = 7
+	t.set_stylebox("panel", "PopupPanel", panel)
+	var btn := _box(BTN, 12, Color(0, 0, 0, 0), 0)
+	btn.content_margin_left = 16
+	btn.content_margin_right = 16
+	btn.content_margin_top = 9
+	btn.content_margin_bottom = 9
 	var btn_h := btn.duplicate()
-	btn_h.bg_color = Pal.TURQUOISE.lightened(0.15)
+	btn_h.bg_color = BTN.darkened(0.05)
 	var btn_p := btn.duplicate()
 	btn_p.bg_color = Pal.TURQUOISE_DARK
 	var btn_d := btn.duplicate()
-	btn_d.bg_color = Color(Pal.STONE, 0.5)
-	btn_d.border_color = Pal.STONE
+	btn_d.bg_color = Color(BTN, 0.5)
 	var btn_f := btn.duplicate()
-	btn_f.border_color = Pal.INK
 	btn_f.bg_color = Color(0, 0, 0, 0)
+	btn_f.border_color = Color(Pal.TURQUOISE_DARK, 0.6)
+	btn_f.set_border_width_all(2)
 	t.set_stylebox("normal", "Button", btn)
 	t.set_stylebox("hover", "Button", btn_h)
 	t.set_stylebox("pressed", "Button", btn_p)
+	t.set_stylebox("hover_pressed", "Button", btn_p)
 	t.set_stylebox("disabled", "Button", btn_d)
 	t.set_stylebox("focus", "Button", btn_f)
 	t.set_color("font_color", "Button", Pal.INK)
 	t.set_color("font_hover_color", "Button", Pal.INK)
-	t.set_color("font_pressed_color", "Button", Pal.CREAM)
-	t.set_color("font_disabled_color", "Button", Pal.SLATE)
+	t.set_color("font_focus_color", "Button", Pal.INK)
+	t.set_color("font_pressed_color", "Button", Color.WHITE)
+	t.set_color("font_hover_pressed_color", "Button", Color.WHITE)
+	t.set_color("font_disabled_color", "Button", Color(Pal.SLATE, 0.5))
 	t.set_color("font_color", "Label", Pal.INK)
 	t.set_color("default_color", "RichTextLabel", Pal.INK)
 	t.set_color("font_color", "CheckBox", Pal.INK)
 	t.set_color("font_color", "OptionButton", Pal.INK)
 	t.set_color("font_color", "LineEdit", Pal.INK)
 	t.set_color("font_color", "TabContainer", Pal.INK)
-	var le := _box(Color.WHITE, 8, Pal.SAND, 2)
-	le.content_margin_left = 8
-	le.content_margin_right = 8
-	le.content_margin_top = 5
-	le.content_margin_bottom = 5
+	var le := _box(BTN, 10, Color(0, 0, 0, 0), 0)
+	le.content_margin_left = 10
+	le.content_margin_right = 10
+	le.content_margin_top = 7
+	le.content_margin_bottom = 7
 	t.set_stylebox("normal", "LineEdit", le)
-	t.set_stylebox("focus", "LineEdit", _box(Color.WHITE, 8, Pal.TURQUOISE_DARK, 2))
+	t.set_stylebox("focus", "LineEdit", _box(Color.WHITE, 10, Pal.TURQUOISE_DARK, 2))
 	t.set_stylebox("normal", "TextEdit", le)
-	var tab := _box(Pal.SAND_LIGHT, 10, Pal.SAND, 2)
-	tab.content_margin_left = 14
-	tab.content_margin_right = 14
-	tab.content_margin_top = 6
-	tab.content_margin_bottom = 6
+	var tab := _box(BTN, 12, Color(0, 0, 0, 0), 0)
+	tab.content_margin_left = 16
+	tab.content_margin_right = 16
+	tab.content_margin_top = 8
+	tab.content_margin_bottom = 8
 	var tab_sel := tab.duplicate()
-	tab_sel.bg_color = Pal.TURQUOISE
+	tab_sel.bg_color = Pal.TURQUOISE_DARK
 	t.set_stylebox("tab_unselected", "TabContainer", tab)
 	t.set_stylebox("tab_hovered", "TabContainer", tab)
 	t.set_stylebox("tab_selected", "TabContainer", tab_sel)
-	t.set_stylebox("panel", "TabContainer", _box(Color(Pal.CREAM, 0.0), 0, Pal.SAND, 0))
+	t.set_stylebox("panel", "TabContainer", _box(Color(0, 0, 0, 0), 0, Color(0, 0, 0, 0), 0))
 	t.set_color("font_unselected_color", "TabContainer", Pal.INK)
-	t.set_color("font_selected_color", "TabContainer", Pal.INK)
+	t.set_color("font_selected_color", "TabContainer", Color.WHITE)
 	t.set_color("font_hovered_color", "TabContainer", Pal.INK)
 	t.set_stylebox("normal", "OptionButton", btn)
 	t.set_stylebox("hover", "OptionButton", btn_h)
 	t.set_stylebox("pressed", "OptionButton", btn_p)
-	var sb_grabber := _box(Pal.TURQUOISE_DARK, 6, Pal.TURQUOISE_DARK, 0)
+	t.set_stylebox("focus", "OptionButton", btn_f)
+	var sb_grabber := _box(Color(Pal.SLATE, 0.35), 6, Color(0, 0, 0, 0), 0)
 	t.set_stylebox("grabber", "VScrollBar", sb_grabber)
 	t.set_stylebox("grabber_highlight", "VScrollBar", sb_grabber)
-	t.set_stylebox("scroll", "VScrollBar", _box(Color(Pal.SAND, 0.5), 6, Pal.SAND, 0))
-	var slider := _box(Pal.SAND, 4, Pal.SAND, 0)
+	t.set_stylebox("grabber_pressed", "VScrollBar", sb_grabber)
+	t.set_stylebox("scroll", "VScrollBar", _box(Color(0, 0, 0, 0), 6, Color(0, 0, 0, 0), 0))
+	t.set_stylebox("grabber", "HScrollBar", sb_grabber)
+	t.set_stylebox("grabber_highlight", "HScrollBar", sb_grabber)
+	t.set_stylebox("grabber_pressed", "HScrollBar", sb_grabber)
+	t.set_stylebox("scroll", "HScrollBar", _box(Color(0, 0, 0, 0), 6, Color(0, 0, 0, 0), 0))
+	var slider := _box(BTN.darkened(0.06), 4, Color(0, 0, 0, 0), 0)
 	slider.content_margin_top = 3
 	slider.content_margin_bottom = 3
 	t.set_stylebox("slider", "HSlider", slider)
-	t.set_stylebox("grabber_area", "HSlider", _box(Pal.TURQUOISE, 4, Pal.TURQUOISE, 0))
-	t.set_stylebox("grabber_area_highlight", "HSlider", _box(Pal.TURQUOISE, 4, Pal.TURQUOISE, 0))
+	t.set_stylebox("grabber_area", "HSlider", _box(Pal.TURQUOISE_DARK, 4, Color(0, 0, 0, 0), 0))
+	t.set_stylebox("grabber_area_highlight", "HSlider", _box(Pal.TURQUOISE_DARK, 4, Color(0, 0, 0, 0), 0))
 	var tip := _box(Pal.INK, 8, Pal.INK, 0)
 	tip.content_margin_left = 8
 	tip.content_margin_right = 8
@@ -146,15 +166,21 @@ static func button(text: String, cb: Callable = Callable(), size := 17) -> Butto
 
 
 static func accent(b: Button, col: Color) -> Button:
-	var s := _box(col, 10, col.darkened(0.2), 2)
-	s.content_margin_left = 14
-	s.content_margin_right = 14
-	s.content_margin_top = 7
-	s.content_margin_bottom = 7
+	var s := _box(col, 12, Color(0, 0, 0, 0), 0)
+	s.content_margin_left = 16
+	s.content_margin_right = 16
+	s.content_margin_top = 9
+	s.content_margin_bottom = 9
 	b.add_theme_stylebox_override("normal", s)
 	var h := s.duplicate()
-	h.bg_color = col.lightened(0.15)
+	h.bg_color = col.lightened(0.1)
 	b.add_theme_stylebox_override("hover", h)
+	var p := s.duplicate()
+	p.bg_color = col.darkened(0.15)
+	b.add_theme_stylebox_override("pressed", p)
+	var light := col.get_luminance() < 0.62
+	for k in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		b.add_theme_color_override(k, Color.WHITE if light else Pal.INK)
 	return b
 
 
@@ -170,9 +196,17 @@ static func hbox(sep := 8) -> HBoxContainer:
 	return h
 
 
-static func panel(bg := Color(Pal.CREAM, 0.96)) -> PanelContainer:
+static func panel(bg := Color(1, 1, 1, 0.94)) -> PanelContainer:
 	var p := PanelContainer.new()
-	p.add_theme_stylebox_override("panel", _box(bg, 14, Pal.SAND, 2))
+	var sb := _box(bg, 18, Color(0, 0, 0, 0), 0)
+	sb.shadow_color = Color(0.1, 0.2, 0.25, 0.14)
+	sb.shadow_size = 10
+	sb.shadow_offset = Vector2(0, 3)
+	sb.content_margin_left = 14
+	sb.content_margin_right = 14
+	sb.content_margin_top = 12
+	sb.content_margin_bottom = 12
+	p.add_theme_stylebox_override("panel", sb)
 	return p
 
 

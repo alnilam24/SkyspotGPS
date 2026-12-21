@@ -23,6 +23,7 @@ var _dots: MultiMeshInstance3D
 var _markers: Node3D
 var _mirror_plane: MeshInstance3D
 var _floor_y := 0.0
+var _snap_px := 0.0
 var _mat_sel: StandardMaterial3D
 var _mat_ok: StandardMaterial3D
 var _mat_bad: StandardMaterial3D
@@ -92,36 +93,45 @@ static func _flat(c: Color) -> StandardMaterial3D:
 func _build_room() -> void:
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color("a9d4d0")
+	env.background_color = Color("e4eef1")
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("fff3e2")
-	env.ambient_light_energy = 0.55
-	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.ambient_light_color = Color("f4f8fa")
+	env.ambient_light_energy = 0.62
+	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR    # keeps the unshaded floor and the background identical
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
 	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-62, 35, 0)
-	sun.light_energy = 0.07
+	sun.rotation_degrees = Vector3(-60, 30, 0)
+	sun.light_energy = 0.075
 	sun.shadow_enabled = Settings.quality != "low"
-	sun.directional_shadow_max_distance = 40.0
+	sun.shadow_blur = 2.0
+	sun.directional_shadow_max_distance = 24.0
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	add_child(sun)
+	# endless floor in the exact background colour (unshaded) – no visible horizon line
+	var outer := MeshInstance3D.new()
+	var pm0 := PlaneMesh.new()
+	pm0.size = Vector2(400, 400)
+	outer.mesh = pm0
+	outer.position.y = -0.16
+	var om := StandardMaterial3D.new()
+	om.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	om.albedo_color = env.background_color
+	outer.material_override = om
+	outer.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(outer)
 	var g := MeshGen.new()
-	# floor with a painted grid, walls and roof arches – an open-fronted wooden hangar
-	g.box(Vector3(0, -0.05, 0), Vector3(30, 0.1, 30), Color("bfae8e"))
-	for i in range(-7, 8):
-		g.box(Vector3(i * 2.0, 0.005, 0), Vector3(0.04, 0.012, 30), Color("ad9c7c"))
-		g.box(Vector3(0, 0.006, i * 2.0), Vector3(30, 0.012, 0.04), Color("ad9c7c"))
-	g.box(Vector3(0, 0.01, 0), Vector3(0.08, 0.014, 30), Color("e7a28d"))      # centre line
-	g.box(Vector3(0, 4.0, 15.0), Vector3(30, 8.0, 0.3), Color("b5855a"))       # back wall
-	g.box(Vector3(-15.0, 4.0, 0), Vector3(0.3, 8.0, 30), Color("c49670"))      # side walls
-	g.box(Vector3(15.0, 4.0, 0), Vector3(0.3, 8.0, 30), Color("c49670"))
-	for i in range(-3, 4):
-		g.box(Vector3(i * 4.5, 4.0, 14.7), Vector3(0.35, 8.0, 0.35), Color("8a6240"))
-	g.box(Vector3(-10, 0.6, 13.5), Vector3(3.0, 1.2, 1.2), Color("7fcfc9"))     # workbench
-	g.box(Vector3(10, 0.9, 13.2), Vector3(1.6, 1.8, 1.6), Color("f08a6c"))      # tool cabinet
-	g.box(Vector3(11.8, 0.5, 12.6), Vector3(1.0, 1.0, 1.0), Color("e9d3a6"))    # crates
-	g.box(Vector3(11.5, 1.5, 12.8), Vector3(0.8, 0.9, 0.8), Color("e9d3a6"))
+	g.set_xform(Transform3D(Basis(Vector3.RIGHT, -PI * 0.5), Vector3.ZERO))
+	# clean studio: a round, light build platform with faint rings and a centre line
+	g.cylinder(-0.12, 0.0, 9.0, 9.0, 64, Color("f7f9fa"))
+	g.cylinder(-0.14, -0.12, 9.25, 9.25, 64, Color("d6e2e6"))
+	g.set_xform(Transform3D.IDENTITY)
+	for r in [3.0, 6.0]:
+		for k in 48:
+			var a0 := TAU * k / 48.0
+			g.box(Vector3(cos(a0) * r, 0.004, sin(a0) * r), Vector3(0.05, 0.006, r * TAU / 48.0 * 0.55), Color("e3eaed"))
+	g.box(Vector3(0, 0.006, 0), Vector3(0.05, 0.01, 18.0), Color("f2c9bd"))     # centre line (mirror axis)
 	var mi := MeshInstance3D.new()
 	mi.mesh = g.commit()
 	add_child(mi)
@@ -129,7 +139,7 @@ func _build_room() -> void:
 	var pm := QuadMesh.new()
 	pm.size = Vector2(16, 6)
 	_mirror_plane.mesh = pm
-	_mirror_plane.material_override = _flat(Color(0.5, 0.75, 1.0, 0.12))
+	_mirror_plane.material_override = _flat(Color(0.45, 0.75, 0.95, 0.07))
 	_mirror_plane.rotation_degrees = Vector3(0, 90, 0)
 	add_child(_mirror_plane)
 
@@ -172,10 +182,6 @@ func _part_node(p: Dictionary) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.mesh = MeshGen.part_mesh(p)
 	mi.position = PartGeo.xform(p).origin    # part_mesh() already holds rotation + mirror
-	var ol := MeshInstance3D.new()
-	ol.mesh = MeshGen.outline_mesh(mi.mesh, 0.025)
-	ol.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mi.add_child(ol)
 	var d := DB.part(p.id)
 	if d.has("gear") and d.gear.retract and drag_view:
 		mi.transparency = 0.6
@@ -290,6 +296,35 @@ func _ray(screen: Vector2) -> Array:
 	return [o, d]
 
 
+## Free attach point closest to a screen position (within max_px), or {}.
+func _nearest_dot(screen: Vector2, max_px: float) -> Dictionary:
+	var best := {}
+	var bd := max_px
+	var cam_fwd := -cam.global_transform.basis.z
+	for a in model.free_attach_points():
+		var wp: Vector3 = (a.pos as Vector3) + _plane_root.position
+		if cam_fwd.dot(wp - cam.global_position) <= 0.0:
+			continue
+		var d := cam.unproject_position(wp).distance_to(screen)
+		if d < bd:
+			bd = d
+			best = a
+	return best
+
+
+## Used by the part tray when a part is dragged out into the scene (very forgiving snap radius).
+func preview_at(screen: Vector2) -> void:
+	_snap_px = 320.0
+	_update_hover(screen)
+	_snap_px = 0.0
+
+
+func place_at(screen: Vector2) -> void:
+	_snap_px = 320.0
+	_click(screen, false)
+	_snap_px = 0.0
+
+
 func _update_hover(screen: Vector2) -> void:
 	_last_mouse = screen
 	var r := _ray(screen)
@@ -298,11 +333,15 @@ func _update_hover(screen: Vector2) -> void:
 		if model.design.count() == 0:
 			placed = EditorModel.place_free(ghost_group, ghost_rot, Vector3.ZERO)
 		else:
-			var hit := model.pick(r[0], r[1])
-			if not hit.is_empty():
-				var target := model.nearest_attach(hit.uid, hit.point)
-				if not target.is_empty():
-					placed = EditorModel.snap_group(ghost_group, ghost_rot, target)
+			# forgiving snap: the free attach point nearest to the finger/cursor on screen wins,
+			# otherwise the nearest attach point of the part under the cursor
+			var target := _nearest_dot(screen, _snap_px if _snap_px > 0.0 else (150.0 if Settings.use_touch() else 45.0))
+			if target.is_empty():
+				var hit := model.pick(r[0], r[1])
+				if not hit.is_empty():
+					target = model.nearest_attach(hit.uid, hit.point)
+			if not target.is_empty():
+				placed = EditorModel.snap_group(ghost_group, ghost_rot, target)
 		_ghost_parts = placed
 		var reason := ""
 		if not placed.is_empty():

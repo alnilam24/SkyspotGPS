@@ -75,4 +75,14 @@ Godot 4.7.2 liegt als `godot` im PATH; Web-Templates unter
 - Geschichte: `Story` (statisch) + `data/story.json`; die EventBus-Anbindung sitzt in `GameState._ready`,
   damit sie auch in Tests greift. Dialogzeilen wartet `main._process` ab und zeigt sie mit `DialogUI`.
 - Bestenliste liegt getrennt vom Spielstand in `user://bestenliste.json` (`Leaderboard`).
+- Hangar-Bedienung (Touch zuerst): Teile-Leiste unten (`editor_ui._build_catalog`, eigenes Scrollen statt
+  ScrollContainer – der würde das Hochziehen schlucken). Karte antippen → neben einen Punkt tippen, oder Karte
+  hochziehen → `hangar.preview_at/place_at`. Einrasten am nächsten freien Punkt in Bildschirm-Pixeln
+  (`hangar._nearest_dot`, großzügiger Radius bei Touch/Ziehen).
+- Schrift: `fonts/Nunito-SemiBold.ttf` (statische Instanz + eingefügte Symbole aus `symbole.ttf`), gesetzt in
+  `Settings._add_symbol_font` auf `ThemeDB.fallback_font` UND das Default-Theme. Fallback-Ketten wirken im
+  Web-Build nicht zuverlässig – fehlende Zeichen deshalb in die Schrift einbauen (fontTools-Merge).
+- Flugzeugteile werden glatt schattiert (`MeshGen.detail = 2` + Smooth-Groups in `add_part`), die Welt bleibt
+  flach (Low-Poly). Keine Umriss-Linien mehr.
+- Dev-Helfer `dev_tap:x;y` simuliert einen Fingertipp.
 - Touch erzeugt zusätzlich emulierte Mausereignisse (`DEVICE_ID_EMULATION`); 3D-Eingaben ignorieren diese.

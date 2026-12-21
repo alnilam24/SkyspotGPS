@@ -1,3 +1,9 @@
 symbole.ttf ist eine Teilmenge (nur Pfeile, Sterne, Symbole) von "DejaVu Sans Bold".
 DejaVu-Schriften: Bitstream-Vera-Lizenz bzw. gemeinfrei (DejaVu-Änderungen), siehe
 https://dejavu-fonts.github.io/License.html – freie Nutzung und Weitergabe erlaubt.
+
+Nunito-SemiBold.ttf: statische Instanz (Gewicht 650) der variablen Schrift „Nunito“
+von The Nunito Project Authors (https://github.com/googlefonts/nunito), Quelle:
+github.com/google/fonts (ofl/nunito). Lizenz: SIL Open Font License 1.1, siehe OFL.txt.
+In Nunito-SemiBold.ttf sind die Symbole aus symbole.ttf (DejaVu-Teilmenge, auf 1000 Einheiten
+skaliert) eingefügt, damit Pfeile, Häkchen und Sterne auch im Web-Build ohne Fallback-Schrift erscheinen.

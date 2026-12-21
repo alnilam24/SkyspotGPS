@@ -61,7 +61,7 @@ static func build(design: AircraftDesign, with_outline := true) -> Dictionary:
 			var t4: Transform3D = PartGeo.xform(p)
 			out.booster.append({"pos": t4 * Vector3(0, 0, PartGeo.size(p).z * 0.5 + 0.3), "dir": t4.basis * Vector3(0, 0, 1)})
 	out["mesh"] = g.commit()
-	out["outline"] = MeshGen.outline_mesh(out.mesh) if with_outline else null
+	out["outline"] = null    # smooth-shaded parts look cleaner without the inverted-hull outline
 	return out
 
 

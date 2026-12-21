@@ -1,12 +1,18 @@
 class_name MeshGen
 extends RefCounted
-## Procedural low-poly meshes (flat shaded, vertex coloured). Every aircraft part and most world
-## objects are built from these primitives – no imported models.
+## Procedural meshes (vertex coloured). World objects are flat-shaded low-poly; aircraft parts are
+## built with more detail and smooth normals (`smooth_group`). No imported models.
 
 var st := SurfaceTool.new()
 var xf := Transform3D.IDENTITY
 var flip := false
 var _count := 0
+var smooth_group := -1          # >= 0: triangles share averaged normals inside this group
+var _next_group := 0
+var _used_smooth := false
+
+## Aircraft parts are built with finer rings (set while add_part runs).
+static var detail := 1
 
 static var _mat: StandardMaterial3D
 static var _outline_mat: ShaderMaterial
@@ -22,8 +28,8 @@ static func material() -> StandardMaterial3D:
 		_mat = StandardMaterial3D.new()
 		_mat.vertex_color_use_as_albedo = true
 		_mat.vertex_color_is_srgb = true
-		_mat.roughness = 0.9
-		_mat.metallic_specular = 0.2
+		_mat.roughness = 0.62
+		_mat.metallic_specular = 0.35
 	return _mat
 
 
@@ -49,6 +55,9 @@ func tri(a: Vector3, b: Vector3, c: Vector3, col: Color) -> void:
 		pb = pc
 		pc = tmp
 	var n := (pc - pa).cross(pb - pa).normalized()
+	st.set_smooth_group(smooth_group if smooth_group >= 0 else 0xFFFFFFFF)
+	if smooth_group >= 0:
+		_used_smooth = true
 	st.set_color(col)
 	st.set_normal(n)
 	st.add_vertex(pa)
@@ -59,6 +68,15 @@ func tri(a: Vector3, b: Vector3, c: Vector3, col: Color) -> void:
 	st.set_normal(n)
 	st.add_vertex(pc)
 	_count += 3
+
+
+## Start a new smooth surface (only for aircraft detail); returns the previous group.
+func begin_smooth() -> int:
+	var prev := smooth_group
+	if detail > 1:
+		smooth_group = _next_group
+		_next_group += 1
+	return prev
 
 
 func quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, col: Color) -> void:
@@ -85,6 +103,8 @@ func box(center: Vector3, size: Vector3, col: Color, shade := true) -> void:
 
 ## Ring of points (ellipse) in the XY plane at depth z. `rot` turns the polygon.
 static func ring(z: float, w: float, h: float, sides: int, rot := 0.0, cx := 0.0, cy := 0.0) -> Array:
+	if detail > 1 and sides < 16:
+		sides = maxi(sides * detail, 16)
 	var r: Array = []
 	for i in sides:
 		var a := rot + TAU * float(i) / sides
@@ -99,9 +119,11 @@ func loft(rings: Array, col: Color, cap_start := true, cap_end := true, cols: Ar
 		var b: Array = rings[k + 1]
 		var c: Color = cols[k] if k < cols.size() else col
 		var n := a.size()
+		var prev := begin_smooth()
 		for i in n:
 			var j := (i + 1) % n
-			quad(a[i], a[j], b[j], b[i], c.darkened(0.08 * float(i % 2)) if n > 6 else c)
+			quad(a[i], a[j], b[j], b[i], c)
+		smooth_group = prev
 	if cap_start:
 		_cap(rings[0], col, true)
 	if cap_end:
@@ -131,12 +153,16 @@ func wheel_x(center: Vector3, radius: float, width: float, col: Color, sides := 
 	var old := xf
 	set_xform(xf * Transform3D(Basis(Vector3.UP, PI * 0.5), center))
 	cylinder(-width * 0.5, width * 0.5, radius, radius, sides, col)
-	cylinder(-width * 0.5 - 0.01, width * 0.5 + 0.01, radius * 0.4, radius * 0.4, 6, Pal.METAL)
+	cylinder(-width * 0.5 - 0.01, width * 0.5 + 0.01, radius * 0.45, radius * 0.45, 6, Pal.METAL)
 	set_xform(old)
 
 
 ## Low icosphere-ish blob.
 func blob(center: Vector3, radius: Vector3, col: Color, sides := 6, stacks := 4) -> void:
+	if detail > 1:
+		sides = maxi(sides * detail, 16)
+		stacks = maxi(stacks * detail, 8)
+	var prev := begin_smooth()
 	var rings: Array = []
 	for s in range(1, stacks):
 		var v := PI * float(s) / stacks
@@ -151,17 +177,20 @@ func blob(center: Vector3, radius: Vector3, col: Color, sides := 6, stacks := 4)
 	var top := center + Vector3(0, radius.y, 0)
 	for i in sides:
 		var j := (i + 1) % sides
-		tri(bottom, rings[0][i], rings[0][j], col.darkened(0.1))
-		tri(top, rings[-1][j], rings[-1][i], col.lightened(0.05))
+		tri(bottom, rings[0][i], rings[0][j], col.darkened(0.1) if detail == 1 else col)
+		tri(top, rings[-1][j], rings[-1][i], col.lightened(0.05) if detail == 1 else col)
 	for k in rings.size() - 1:
 		for i in sides:
 			var j := (i + 1) % sides
 			quad(rings[k][i], rings[k + 1][i], rings[k + 1][j], rings[k][j], col)
+	smooth_group = prev
 
 
 func commit() -> ArrayMesh:
 	if _count == 0:
 		return ArrayMesh.new()
+	if _used_smooth:
+		st.generate_normals()
 	var m := st.commit()
 	m.surface_set_material(0, material())
 	return m
@@ -224,6 +253,8 @@ func add_part(p: Dictionary, local := false, skip_moving := false) -> void:
 	var col := part_color(p, d)
 	var s := PartGeo.size(p)
 	var kind: String = d.mesh.kind
+	var old_detail := detail
+	detail = 2
 	match kind:
 		"cockpit": _cockpit(d, s, col)
 		"segment": _segment(p, d, s, col)
@@ -239,6 +270,7 @@ func add_part(p: Dictionary, local := false, skip_moving := false) -> void:
 			_util(kind, s, col)
 		_:
 			box(Vector3.ZERO, s, col)
+	detail = old_detail
 
 
 func _cockpit(d: Dictionary, s: Vector3, col: Color) -> void:
@@ -274,13 +306,13 @@ func _segment(p: Dictionary, d: Dictionary, s: Vector3, col: Color) -> void:
 	var pr := PartGeo.params(p)
 	var t := float(pr.taper)
 	var rnd := float(pr.round)
-	var sides := 4 + int(round(rnd * 4.0)) * 2   # 4..12
-	var rot := PI / 4.0 if sides == 4 else PI / sides
 	var hl := s.z * 0.5
 	var style: String = d.mesh.style
-	var r0 := ring(-hl, s.x, s.y, sides, rot)
-	var r1 := ring(hl, s.x * t, s.y * t, sides, rot)
-	if sides == 4:
+	# rounded-box section: exponent 2 = ellipse … large = nearly square, always smooth
+	var ex := lerpf(7.0, 2.0, clampf(rnd, 0.0, 1.0))
+	var r0 := _super(-hl, s.x, s.y, ex)
+	var r1 := _super(hl, s.x * t, s.y * t, ex)
+	if rnd < 0.02:
 		# square segments: make the ellipse ring a true box section
 		r0 = _square(-hl, s.x, s.y)
 		r1 = _square(hl, s.x * t, s.y * t)
@@ -306,6 +338,16 @@ func _segment(p: Dictionary, d: Dictionary, s: Vector3, col: Color) -> void:
 			loft([r0, r1], col)
 
 
+static func _super(z: float, w: float, h: float, ex: float, n := 28) -> Array:
+	var r: Array = []
+	for i in n:
+		var a := PI / 4.0 + TAU * float(i) / n
+		var c := cos(a)
+		var sn := sin(a)
+		r.append(Vector3(signf(c) * pow(absf(c), 2.0 / ex) * w * 0.5, signf(sn) * pow(absf(sn), 2.0 / ex) * h * 0.5, z))
+	return r
+
+
 static func _square(z: float, w: float, h: float) -> Array:
 	return [Vector3(w * 0.5, -h * 0.5, z), Vector3(w * 0.5, h * 0.5, z), Vector3(-w * 0.5, h * 0.5, z), Vector3(-w * 0.5, -h * 0.5, z)]
 
@@ -325,16 +367,24 @@ func _pod(s: Vector3, col: Color, cargo: bool) -> void:
 
 
 func _airfoil(chord: float, thick: float, x: float, z_off: float, y_off: float) -> Array:
-	var c := chord
-	var t := thick
-	return [
-		Vector3(x, y_off, z_off - c * 0.5),
-		Vector3(x, y_off + t * 0.5, z_off - c * 0.22),
-		Vector3(x, y_off + t * 0.3, z_off + c * 0.2),
-		Vector3(x, y_off, z_off + c * 0.5),
-		Vector3(x, y_off - t * 0.12, z_off + c * 0.2),
-		Vector3(x, y_off - t * 0.3, z_off - c * 0.22),
-	]
+	## Closed profile: leading edge, upper surface back to the trailing edge, lower surface forward.
+	var pts: Array = []
+	var n := 9 if detail > 1 else 3
+	var le := z_off - chord * 0.5
+	pts.append(Vector3(x, y_off, le))
+	for k in range(1, n + 1):
+		var u := (1.0 - cos(PI * float(k) / (n + 1))) * 0.5
+		pts.append(Vector3(x, y_off + thick * 0.5 * _thick(u), le + u * chord))
+	pts.append(Vector3(x, y_off, le + chord))
+	for k in range(n, 0, -1):
+		var u := (1.0 - cos(PI * float(k) / (n + 1))) * 0.5
+		pts.append(Vector3(x, y_off - thick * 0.3 * _thick(u), le + u * chord))
+	return pts
+
+
+## Normalised airfoil thickness (1.0 at 30 % chord).
+static func _thick(u: float) -> float:
+	return maxf((0.2969 * sqrt(u) - 0.126 * u - 0.3516 * u * u + 0.2843 * u * u * u - 0.1036 * u * u * u * u) / 0.1, 0.0)
 
 
 func _wing(w: Dictionary, col: Color) -> void:
@@ -370,10 +420,11 @@ func _wing(w: Dictionary, col: Color) -> void:
 
 func _loft_x(a: Array, b: Array, col: Color) -> void:
 	var n := a.size()
+	var prev := begin_smooth()
 	for i in n:
 		var j := (i + 1) % n
-		var c := col if (a[i] as Vector3).y >= (a[j] as Vector3).y - 0.001 else col.darkened(0.1)
-		quad(a[i], a[j], b[j], b[i], c)
+		quad(a[i], a[j], b[j], b[i], col)
+	smooth_group = prev
 	_cap(a, col, true)
 	_cap(b, col, false)
 

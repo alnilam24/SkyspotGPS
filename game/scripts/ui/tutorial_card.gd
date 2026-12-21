@@ -49,14 +49,14 @@ func _ready() -> void:
 
 func _layout() -> void:
 	var s := get_viewport_rect().size
-	var w := minf(330.0, s.x * 0.42)
+	var hangar: bool = main != null and main.state == "hangar"
+	var w := minf(300.0 if hangar else 330.0, s.x * 0.42)
 	_panel.custom_minimum_size = Vector2(w, 0)
 	_panel.size = Vector2(w, 0)
 	_panel.reset_size()
-	var hangar: bool = main != null and main.state == "hangar"
-	# flight: top right below the compass row; hangar: left of the statistics panel
+	# flight: top right below the compass row; hangar: top left, below the hint lines
 	if hangar:
-		_panel.position = Vector2(maxf(s.x - w - 330.0, 10.0), 64.0)
+		_panel.position = Vector2(10.0, 136.0)
 	else:
 		_panel.position = Vector2(s.x - w - 12.0, 64.0)
 

@@ -504,6 +504,20 @@ func dev_perf(_x: String = "") -> void:
 		Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0])
 
 
+## Developer helper (screenshot tool): simulated finger tap, e.g. dev_tap:580;450.
+func dev_tap(arg: String) -> void:
+	var xy := arg.split(";")
+	var pos := Vector2(float(xy[0]), float(xy[1]))
+	for pressed in [true, false]:
+		var e := InputEventScreenTouch.new()
+		e.index = 0
+		e.position = pos
+		e.pressed = pressed
+		Input.parse_input_event(e)
+		await get_tree().process_frame
+		pass
+
+
 ## Developer helper (screenshot tool): switch language without saving, e.g. dev_lang:en.
 func dev_lang(code: String) -> void:
 	TranslationServer.set_locale(code)

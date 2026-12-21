@@ -99,27 +99,31 @@ Motoren,Engines
 Fahrwerk,Gear
 Extras,Extras
 Fertig,Done
-Widerstand,Drag
+Rückgängig (Strg+Z),Undo (Ctrl+Z)
+Wiederholen (Strg+Y),Redo (Ctrl+Y)
+Spiegeln,Mirror
 Pinsel,Brush
-Ansicht,View
 Baupläne,Blueprints
 Forschung,Research
 "Lexikon: Auftrieb, Schwerpunkt & Co.","Lexicon: lift, centre of mass & more"
+Mehr,More
 Testflug,Test flight
-Rückgängig (Strg+Z),Undo (Ctrl+Z)
-Wiederholen (Strg+Y),Redo (Ctrl+Y)
+Widerstands-Ansicht,Drag view
+Spiegelebene,Mirror plane
+Raster,Grid
+Ansicht zurücksetzen,Reset view
+Alle Werte,All values
+Weniger Werte,Fewer values
+vor,fwd
+zurück,back
+Form,Shape
+Farbe,Colour
 Kopieren,Copy
 Einfügen,Paste
 Löschen,Delete
-Verschieben:,Move:
-vor,fwd
-zurück,back
-Drehen:,Rotate:
 Länge,Length
 Verjüngung,Taper
 Rundung,Rounding
-Farbe:,Colour:
-in Forschung freischalten,unlock in research
 „%s“ wird in der Forschung freigeschaltet.,“%s” is unlocked in research.
 %.1f m² · bis %s,%.1f m² · up to %s
 %.1f kN Schub für %d s,%.1f kN thrust for %d s
@@ -130,13 +134,12 @@ trägt %d kg,carries %d kg
 %d Einh. · %d kg Fracht,%d units · %d kg cargo
 %d kg · %d Sitz(e),%d kg · %d seat(s)
 %d kg,%d kg
-Spiegel an,Mirror on
-Spiegel aus,Mirror off
 Kreativ,Creative
 Bauen: Klick auf einen grünen Punkt · %s drehen · Rechtsklick/Esc abbrechen,Build: click a green dot · %s to rotate · right-click/Esc to cancel
+Tippe neben einen grünen Punkt oder zieh das Teil hoch ins Bild · Teil nochmal antippen = fertig,Tap next to a green dot or drag the part up into the scene · tap the part again = done
 Pinsel: Teile anklicken zum Färben · Esc beendet,Brush: click parts to paint · Esc to finish
 "Teil anklicken zum Auswählen (Umschalt = mehrere) · Rechte Maustaste drehen, Mausrad zoomen","Click a part to select (Shift = several) · right mouse to orbit, wheel to zoom"
-Tippen = setzen/auswählen · Wischen = drehen · zwei Finger = zoomen,Tap = place/select · swipe = orbit · two fingers = zoom
+Teil unten wählen · Tippen = auswählen · Wischen = drehen · zwei Finger = zoomen,Pick a part below · tap = select · swipe = orbit · two fingers = zoom
 Pinselfarbe wählen,Choose brush colour
 Nichts ausgewählt,Nothing selected
 %d Teile ausgewählt,%d parts selected
@@ -168,6 +171,7 @@ Sitze,Seats
 Baukosten,Build cost
 Schwerpunkt (S),Centre of mass (S)
 Auftrieb (A),Centre of lift (A)
+Masse,Mass
 Flugbereit,Ready to fly
 Hinweise,Notes
 Pinselfarbe gewählt – Teile anklicken,Brush colour chosen – click parts
@@ -235,6 +239,7 @@ W,W
 NW,NW
 Auftrieb,Lift
 Gewicht,Weight
+Widerstand,Drag
 ← vorn,← front
 hinten →,rear →
 S etwas vor A = stabil,S slightly ahead of A = stable
@@ -476,7 +481,6 @@ Teil rollen (Z-Achse),Roll part (Z axis)
 Spiegelmodus,Mirror mode
 Teil löschen,Delete part
 Kamera zurücksetzen,Reset camera
-Widerstands-Ansicht,Drag view
 Pinsel-Werkzeug,Brush tool
 Ziel erreicht: %s,Goal reached: %s
 Kapitel geschafft: %s  +%s · +%d FP,Chapter complete: %s  +%s · +%d RP
@@ -954,7 +958,7 @@ Die Station läuft! Ab heute bekommt jede Insel jeden Morgen eine Sturmwarnung. 
 "Liebes Patenkind, die Möwen haben mir alles erzählt. Ich bin so stolz! Die Station gehört dir – und der Himmel auch.","Dear godchild, the gulls told me everything. I'm so proud! The station is yours – and so is the sky."
 "Ende der Geschichte. Das Archipel bleibt offen: neue Aufträge jeden Tag, Herausforderungen und jede Menge Platz für verrückte Flugzeuge.","The end of the story. The archipelago stays open: new jobs every day, challenges and plenty of room for crazy planes."
 Baue dein erstes Flugzeug,Build your first plane
-"Wähle links Teile aus und klicke auf die grünen Andockpunkte. Du brauchst mindestens: Cockpit, Motor, Flügel, Leitwerk und Fahrwerk. Dann oben auf „Testflug“ oder „Fertig“.","Pick parts on the left and click the green attachment points. You need at least: cockpit, engine, wings, tail and landing gear. Then click “Test flight” or “Done” at the top."
+"Wähle unten ein Teil und tippe neben einen grünen Andockpunkt – oder zieh das Teil einfach hoch ins Bild. Du brauchst mindestens: Cockpit, Motor, Flügel, Leitwerk und Fahrwerk. Dann oben auf „Testflug“ oder „Fertig“.","Pick a part below and tap next to a green attachment point – or simply drag the part up into the scene. You need at least: cockpit, engine, wings, tail and landing gear. Then tap “Test flight” or “Done” at the top."
 Tipp: Unter „Baupläne“ liegt Tillys Spatz als Vorlage.,Tip: Tilly's Sparrow is available as a template under “Blueprints”.
 Abheben und landen,Take off and land
 "Gib Vollgas (W oder Shift). Wenn die Geschwindigkeit reicht, zieh die Nase sanft hoch (Pfeil runter). Dreh eine Runde und lande wieder auf einer Piste – langsam und flach.","Go full throttle (W or Shift). Once you're fast enough, gently pull the nose up (arrow down). Fly a circuit and land on a runway again – slow and flat."

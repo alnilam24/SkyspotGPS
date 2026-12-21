@@ -19,7 +19,15 @@ var baker: SubViewport
 
 var _cat := "cockpit"
 var _cat_buttons := {}
-var _list: VBoxContainer
+var _list: HBoxContainer
+var _tray: PanelContainer
+var _tray_scroll: Control
+var _summary: RichTextLabel
+var _btn_stats: Button
+var _stats_scroll: ScrollContainer
+var _card_btn := {}
+var _press := {}
+var _building := ""
 var _icons := {}                     # id -> Array[TextureRect]
 var _stats: RichTextLabel
 var _money: Label
@@ -36,6 +44,10 @@ var _btn_drag: Button
 var _btn_paint: Button
 var _btn_step: Button
 var _btn_paste: Button
+var _btn_shape: Button
+var _btn_color: Button
+var _shape_open := false
+var _color_open := false
 var _swatches: HBoxContainer
 var _modal: Control
 var _silent := false
@@ -55,14 +67,14 @@ func setup(m: EditorModel, h: Node3D) -> void:
 	_build_stats()
 	_build_selection()
 	_hover = UI.label("", 16)
-	_hover.add_theme_color_override("font_outline_color", Pal.CREAM)
+	_hover.add_theme_color_override("font_outline_color", Color.WHITE)
 	_hover.add_theme_constant_override("outline_size", 6)
-	UI.place(_hover, Vector2(0, 1), Vector2(300, -36), Vector2(600, 26))
+	UI.place(_hover, Vector2(0, 0), Vector2(22, 104), Vector2(640, 26))
 	add_child(_hover)
 	_hint = UI.label("", 14, Pal.SLATE)
-	_hint.add_theme_color_override("font_outline_color", Pal.CREAM)
+	_hint.add_theme_color_override("font_outline_color", Color.WHITE)
 	_hint.add_theme_constant_override("outline_size", 5)
-	UI.place(_hint, Vector2(0, 0), Vector2(300, 64), Vector2(660, 22))
+	UI.place(_hint, Vector2(0, 0), Vector2(22, 80), Vector2(640, 22))
 	add_child(_hint)
 	hangar.hover_changed.connect(func(t): _hover.text = t)
 	model.changed.connect(_refresh)
@@ -75,154 +87,254 @@ func setup(m: EditorModel, h: Node3D) -> void:
 
 
 # ============================================================ layout
+const TRAY_H := 182.0
+
+
 func _build_top() -> void:
-	var bar := UI.panel(Color(Pal.CREAM, 0.94))
-	UI.place(bar, Vector2(0, 0), Vector2(8, 8), Vector2(0, 0))
+	var bar := UI.panel()
+	UI.place(bar, Vector2(0, 0), Vector2(10, 10), Vector2(0, 0))
 	bar.anchor_right = 1.0
-	bar.offset_right = -8
+	bar.offset_right = -10
 	add_child(bar)
-	var h := UI.hbox(6)
+	var h := UI.hbox(8)
 	bar.add_child(h)
-	h.add_child(UI.accent(UI.button(tr("Fertig"), _finish, 16), Pal.MOSS))
-	_btn_undo = UI.button("↶", func(): model.undo(), 18)
-	_btn_redo = UI.button("↷", func(): model.redo(), 18)
+	h.add_child(UI.accent(UI.button("✓ " + tr("Fertig"), _finish, 17), Pal.MOSS))
+	_btn_undo = UI.button("↶", func(): model.undo(), 20)
+	_btn_redo = UI.button("↷", func(): model.redo(), 20)
+	_btn_undo.tooltip_text = tr("Rückgängig (Strg+Z)")
+	_btn_redo.tooltip_text = tr("Wiederholen (Strg+Y)")
 	h.add_child(_btn_undo)
 	h.add_child(_btn_redo)
-	_btn_mirror = UI.button("", _toggle_mirror, 15)
+	h.add_child(_gap())
+	_btn_mirror = UI.button(tr("Spiegeln"), _toggle_mirror, 16)
+	_btn_mirror.toggle_mode = true
 	h.add_child(_btn_mirror)
-	h.add_child(UI.button("<", func(): model.move_mirror_plane(-model.step), 15))
-	h.add_child(UI.button(">", func(): model.move_mirror_plane(model.step), 15))
-	_btn_step = UI.button("", _cycle_step, 15)
-	h.add_child(_btn_step)
-	_btn_drag = UI.button(tr("Widerstand"), _toggle_drag, 15)
-	h.add_child(_btn_drag)
-	_btn_paint = UI.button(tr("Pinsel"), _toggle_paint, 15)
+	_btn_paint = UI.button(tr("Pinsel"), _toggle_paint, 16)
+	_btn_paint.toggle_mode = true
 	h.add_child(_btn_paint)
-	h.add_child(UI.button(tr("Ansicht"), func(): hangar.reset_view(), 15))
-	h.add_child(UI.button(tr("Baupläne"), _blueprints, 15))
-	h.add_child(UI.button(tr("Forschung"), func(): open_research.emit(), 15))
-	var lex := UI.button("?", func(): open_lexicon.emit(), 15)
+	h.add_child(UI.button(tr("Baupläne"), _blueprints, 16))
+	h.add_child(UI.button(tr("Forschung"), func(): open_research.emit(), 16))
+	var lex := UI.button("?", func(): open_lexicon.emit(), 17)
 	lex.tooltip_text = tr("Lexikon: Auftrieb, Schwerpunkt & Co.")
 	h.add_child(lex)
+	h.add_child(UI.button(tr("Mehr"), _more_menu, 16))
 	h.add_child(UI.spacer())
 	_money = UI.label("", 18)
 	h.add_child(_money)
-	h.add_child(UI.accent(UI.button(tr("Testflug"), _test_flight, 16), Pal.CORAL))
-	_btn_undo.tooltip_text = tr("Rückgängig (Strg+Z)")
-	_btn_redo.tooltip_text = tr("Wiederholen (Strg+Y)")
-	for b in h.get_children():
-		if b is Button:
-			_compact(b)
+	h.add_child(UI.accent(UI.button(tr("Testflug") + " ▶", _test_flight, 17), Pal.CORAL))
+	# hidden helpers kept for the "more" menu
+	_btn_step = UI.button("", _cycle_step, 16)
+	_btn_drag = UI.button(tr("Widerstands-Ansicht"), _toggle_drag, 16)
+	_btn_drag.toggle_mode = true
 
 
-static func _compact(b: Button) -> void:
-	for st in ["normal", "hover", "pressed", "disabled"]:
-		var sb: StyleBox = b.get_theme_stylebox(st)
-		if sb is StyleBoxFlat:
-			var c := (sb as StyleBoxFlat).duplicate() as StyleBoxFlat
-			c.content_margin_left = 9
-			c.content_margin_right = 9
-			b.add_theme_stylebox_override(st, c)
+func _gap() -> Control:
+	var c := Control.new()
+	c.custom_minimum_size.x = 6
+	return c
 
 
+## Rarely used tools: mirror plane, grid step, drag view, camera reset.
+func _more_menu() -> void:
+	var pop := PopupPanel.new()
+	pop.theme = UI.theme()
+	var v := UI.vbox(8)
+	pop.add_child(v)
+	var row := UI.hbox(6)
+	row.add_child(UI.label(tr("Spiegelebene"), 15, Pal.SLATE))
+	row.add_child(UI.spacer())
+	row.add_child(UI.button("←", func(): model.move_mirror_plane(-model.step), 16))
+	row.add_child(UI.button("→", func(): model.move_mirror_plane(model.step), 16))
+	v.add_child(row)
+	var row2 := UI.hbox(6)
+	row2.add_child(UI.label(tr("Raster"), 15, Pal.SLATE))
+	row2.add_child(UI.spacer())
+	if _btn_step.get_parent():
+		_btn_step.get_parent().remove_child(_btn_step)
+	row2.add_child(_btn_step)
+	v.add_child(row2)
+	if _btn_drag.get_parent():
+		_btn_drag.get_parent().remove_child(_btn_drag)
+	v.add_child(_btn_drag)
+	v.add_child(UI.button(tr("Ansicht zurücksetzen"), func():
+		hangar.reset_view()
+		pop.hide(), 16))
+	add_child(pop)
+	pop.popup_hide.connect(func():
+		for c in [_btn_step, _btn_drag]:
+			if c.get_parent() and c.get_parent() != self:
+				c.get_parent().remove_child(c)
+		pop.queue_free())
+	pop.reset_size()
+	var vp := get_viewport_rect().size
+	pop.popup(Rect2i(Vector2i(int(vp.x * 0.5 - 140), 76), Vector2i(280, 0)))
+
+
+## Part tray along the bottom: category chips + horizontally scrolling part cards.
+## Tap a card, then tap near a dot – or drag the card up into the scene.
 func _build_catalog() -> void:
 	var p := UI.panel()
-	UI.place(p, Vector2(0, 0), Vector2(8, 64), Vector2(284, 0))
+	p.anchor_left = 0.0
+	p.anchor_right = 1.0
+	p.anchor_top = 1.0
 	p.anchor_bottom = 1.0
-	p.offset_bottom = -8
+	p.offset_left = 10
+	p.offset_right = -10
+	p.offset_top = -TRAY_H - 10
+	p.offset_bottom = -10
 	add_child(p)
-	var v := UI.vbox(6)
+	_tray = p
+	var v := UI.vbox(8)
 	p.add_child(v)
-	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 4)
-	grid.add_theme_constant_override("v_separation", 4)
-	v.add_child(grid)
+	var cats := UI.hbox(6)
+	v.add_child(cats)
 	for c in CATS:
-		var b := UI.button(tr(c[1]), _show_cat.bind(c[0]), 14)
+		var b := UI.button(tr(c[1]), _show_cat.bind(c[0]), 15)
 		b.toggle_mode = true
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		grid.add_child(b)
+		cats.add_child(b)
 		_cat_buttons[c[0]] = b
-	_list = UI.vbox(4)
-	v.add_child(UI.scroll(_list, 200))
+	# own clip + offset instead of a ScrollContainer: it would swallow the drag-up gesture on touch
+	_list = UI.hbox(8)
+	_tray_scroll = Control.new()
+	_tray_scroll.clip_contents = true
+	_tray_scroll.custom_minimum_size.y = 104
+	_tray_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_tray_scroll.mouse_filter = Control.MOUSE_FILTER_PASS
+	_tray_scroll.gui_input.connect(func(e):
+		if e is InputEventMouseButton and e.pressed:
+			if e.button_index == MOUSE_BUTTON_WHEEL_DOWN or e.button_index == MOUSE_BUTTON_WHEEL_RIGHT:
+				_scroll_tray(-60.0)
+			elif e.button_index == MOUSE_BUTTON_WHEEL_UP or e.button_index == MOUSE_BUTTON_WHEEL_LEFT:
+				_scroll_tray(60.0))
+	_tray_scroll.add_child(_list)
+	v.add_child(_tray_scroll)
+
+
+func _scroll_tray(dx: float) -> void:
+	var room := maxf(_list.get_combined_minimum_size().x - _tray_scroll.size.x, 0.0)
+	_list.position.x = clampf(_list.position.x + dx, -room, 0.0)
+	_list.position.y = 0.0
 
 
 func _build_stats() -> void:
 	var p := UI.panel()
-	UI.place(p, Vector2(1, 0), Vector2(-318, 64), Vector2(310, 0))
-	p.anchor_bottom = 1.0
-	p.offset_bottom = -8
+	p.anchor_left = 1.0
+	p.anchor_right = 1.0
+	p.offset_left = -282
+	p.offset_right = -10
+	p.offset_top = 78
 	add_child(p)
-	_stats = UI.rich("", 15)
-	p.add_child(UI.scroll(_stats, 200))
+	var v := UI.vbox(6)
+	p.add_child(v)
+	_summary = UI.rich("", 15)
+	v.add_child(_summary)
+	_btn_stats = UI.button(tr("Alle Werte"), _toggle_stats, 14)
+	v.add_child(_btn_stats)
+	_stats = UI.rich("", 14)
+	_stats_scroll = UI.scroll(_stats, 300)
+	_stats_scroll.visible = false
+	v.add_child(_stats_scroll)
+
+
+func _toggle_stats() -> void:
+	_stats_scroll.visible = not _stats_scroll.visible
+	_btn_stats.text = tr("Weniger Werte") if _stats_scroll.visible else tr("Alle Werte")
+	var vp := get_viewport_rect().size
+	_stats_scroll.custom_minimum_size.y = clampf(vp.y - TRAY_H - 330.0, 120.0, 420.0)
 
 
 func _build_selection() -> void:
+	## Compact one-row bar for the selected part(s); shape sliders and colours fold out on demand.
 	_sel_panel = UI.panel()
-	UI.place(_sel_panel, Vector2(0.5, 1), Vector2(-330, -8), Vector2(660, 0))
+	_sel_panel.anchor_left = 0.5
+	_sel_panel.anchor_right = 0.5
+	_sel_panel.anchor_top = 1.0
+	_sel_panel.anchor_bottom = 1.0
+	_sel_panel.offset_top = -TRAY_H - 22
+	_sel_panel.offset_bottom = -TRAY_H - 22
 	_sel_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_sel_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	add_child(_sel_panel)
-	var v := UI.vbox(6)
+	var v := UI.vbox(8)
 	_sel_panel.add_child(v)
-	var top := UI.hbox(6)
-	v.add_child(top)
+	var row := UI.hbox(6)
+	v.add_child(row)
 	_sel_title = UI.label("", 16)
-	_sel_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_sel_title.custom_minimum_size.x = 120
 	_sel_title.clip_text = true
-	top.add_child(_sel_title)
-	top.add_child(UI.button(tr("Kopieren"), _copy, 14))
-	_btn_paste = UI.button(tr("Einfügen"), _paste, 14)
-	top.add_child(_btn_paste)
-	top.add_child(UI.accent(UI.button(tr("Löschen"), func(): model.delete_selection(), 14), Pal.CORAL))
-	var mv := UI.hbox(4)
-	v.add_child(mv)
-	mv.add_child(UI.label(tr("Verschieben:"), 14, Pal.SLATE))
-	for e in [["X−", Vector3(-1, 0, 0)], ["X+", Vector3(1, 0, 0)], ["Y−", Vector3(0, -1, 0)], ["Y+", Vector3(0, 1, 0)], [tr("vor"), Vector3(0, 0, -1)], [tr("zurück"), Vector3(0, 0, 1)]]:
+	_sel_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	row.add_child(_sel_title)
+	for e in [["←", Vector3(-1, 0, 0)], ["→", Vector3(1, 0, 0)], ["↓", Vector3(0, -1, 0)], ["↑", Vector3(0, 1, 0)], [tr("vor"), Vector3(0, 0, -1)], [tr("zurück"), Vector3(0, 0, 1)]]:
 		var dir: Vector3 = e[1]
-		mv.add_child(UI.button(e[0], func(): model.move_selection(dir * model.step), 14))
-	mv.add_child(UI.label(tr("Drehen:"), 14, Pal.SLATE))
-	for e in [["X", Vector3.RIGHT], ["Y", Vector3.UP], ["Z", Vector3.BACK]]:
+		var b := _sq(UI.button(e[0], func(): model.move_selection(dir * model.step), 17))
+		row.add_child(b)
+	row.add_child(_gap())
+	for e in [["⟲X", Vector3.RIGHT], ["⟲Y", Vector3.UP], ["⟲Z", Vector3.BACK]]:
 		var ax: Vector3 = e[1]
-		mv.add_child(UI.button(e[0], func(): model.rotate_selection(ax), 14))
-	_shape_box = UI.vbox(2)
+		row.add_child(_sq(UI.button(e[0], func(): model.rotate_selection(ax), 16)))
+	row.add_child(_gap())
+	_btn_shape = UI.button(tr("Form"), func():
+		_shape_open = not _shape_open
+		_refresh_selection(), 16)
+	_btn_shape.toggle_mode = true
+	row.add_child(_btn_shape)
+	_btn_color = UI.button(tr("Farbe"), func():
+		_color_open = not _color_open
+		_refresh_selection(), 16)
+	_btn_color.toggle_mode = true
+	row.add_child(_btn_color)
+	row.add_child(UI.button(tr("Kopieren"), _copy, 16))
+	_btn_paste = UI.button(tr("Einfügen"), _paste, 16)
+	row.add_child(_btn_paste)
+	row.add_child(UI.accent(UI.button(tr("Löschen"), func(): model.delete_selection(), 16), Pal.CORAL))
+	_shape_box = UI.vbox(4)
 	v.add_child(_shape_box)
 	for e in [["len", "Länge", 0.5, 3.0], ["taper", "Verjüngung", 0.3, 1.5], ["round", "Rundung", 0.0, 1.0]]:   # i18n
-		var row := UI.hbox(6)
-		var l := UI.label(tr(e[1]), 14)
+		var srow := UI.hbox(8)
+		var l := UI.label(tr(e[1]), 15)
 		l.custom_minimum_size.x = 110
-		row.add_child(l)
-		var s := HSlider.new()
-		s.min_value = e[2]
-		s.max_value = e[3]
-		s.step = 0.05
-		s.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		s.custom_minimum_size.y = 24
+		srow.add_child(l)
+		var sl := HSlider.new()
+		sl.min_value = e[2]
+		sl.max_value = e[3]
+		sl.step = 0.05
+		sl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		sl.custom_minimum_size.y = 36
 		var key: String = e[0]
-		s.drag_ended.connect(func(changed_val: bool):
+		sl.drag_ended.connect(func(changed_val: bool):
 			if changed_val and not _silent:
-				model.set_param(key, s.value))
-		row.add_child(s)
-		var val := UI.label("", 14)
+				model.set_param(key, sl.value))
+		srow.add_child(sl)
+		var val := UI.label("", 15)
 		val.custom_minimum_size.x = 44
-		row.add_child(val)
-		s.value_changed.connect(func(x): val.text = "%.2f" % x)
-		_sliders[key] = s
-		_shape_box.add_child(row)
-	_swatches = UI.hbox(4)
+		srow.add_child(val)
+		sl.value_changed.connect(func(x): val.text = "%.2f" % x)
+		_sliders[key] = sl
+		_shape_box.add_child(srow)
+	_swatches = UI.hbox(6)
 	v.add_child(_swatches)
-	_swatches.add_child(UI.label(tr("Farbe:"), 14, Pal.SLATE))
 	for c in Pal.PAINT:
 		var col: Color = c
-		var b := Button.new()
-		b.custom_minimum_size = Vector2(30, 26)
-		b.focus_mode = Control.FOCUS_NONE
-		var sb := UI.box(col, 6, Pal.INK.lightened(0.3), 1)
-		b.add_theme_stylebox_override("normal", sb)
-		b.add_theme_stylebox_override("hover", UI.box(col.lightened(0.15), 6, Pal.INK, 2))
-		b.add_theme_stylebox_override("pressed", UI.box(col, 6, Pal.INK, 3))
-		b.pressed.connect(func(): _pick_color(col.to_html(false)))
-		_swatches.add_child(b)
+		var b3 := Button.new()
+		b3.custom_minimum_size = Vector2(40, 36)
+		b3.focus_mode = Control.FOCUS_NONE
+		b3.add_theme_stylebox_override("normal", UI.box(col, 18))
+		b3.add_theme_stylebox_override("hover", UI.box(col.lightened(0.12), 18))
+		b3.add_theme_stylebox_override("pressed", UI.box(col, 18, Pal.INK, 3))
+		b3.pressed.connect(func(): _pick_color(col.to_html(false)))
+		_swatches.add_child(b3)
+
+
+func _sq(b: Button) -> Button:
+	b.custom_minimum_size = Vector2(46, 44)
+	for st in ["normal", "hover", "pressed", "disabled"]:
+		var sb: StyleBox = b.get_theme_stylebox(st) if b.has_theme_stylebox_override(st) else UI.theme().get_stylebox(st, "Button")
+		if sb is StyleBoxFlat:
+			var c := (sb as StyleBoxFlat).duplicate() as StyleBoxFlat
+			c.content_margin_left = 6
+			c.content_margin_right = 6
+			b.add_theme_stylebox_override(st, c)
+	return b
 
 
 # ============================================================ catalogue
@@ -232,69 +344,120 @@ func _show_cat(cat: String) -> void:
 		_cat_buttons[k].button_pressed = k == cat
 	UI.clear(_list)
 	_icons.clear()
-	var last_sub := ""
+	_card_btn.clear()
 	for id in DB.part_order:
 		var d: Dictionary = DB.parts[id]
-		if d.cat != cat:
-			continue
-		if d.sub != last_sub:
-			last_sub = d.sub
-			_list.add_child(UI.label(tr(d.sub), 15, Pal.SLATE))
-		_list.add_child(_card(id, d))
+		if d.cat == cat:
+			_list.add_child(_card(id, d))
+	if _list:
+		_list.position = Vector2.ZERO
+		_list.call_deferred("reset_size")
 
 
 func _card(id: String, d: Dictionary) -> Control:
 	var unlocked := GameState.is_unlocked(id)
 	var b := Button.new()
 	b.focus_mode = Control.FOCUS_NONE
-	b.custom_minimum_size = Vector2(0, 66)
-	b.tooltip_text = tr(d.desc)
-	var h := UI.hbox(6)
-	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	h.offset_left = 4
-	h.offset_right = -4
-	b.add_child(h)
+	b.custom_minimum_size = Vector2(128, 104)
+	b.tooltip_text = tr(d.name) + "\n" + tr(d.get("desc", ""))
+	var v := UI.vbox(0)
+	v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	v.offset_left = 6
+	v.offset_right = -6
+	v.offset_top = 4
+	v.offset_bottom = -4
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(v)
 	var icon := TextureRect.new()
-	icon.custom_minimum_size = Vector2(58, 58)
+	icon.custom_minimum_size = Vector2(0, 60)
+	icon.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	h.add_child(icon)
+	v.add_child(icon)
 	if not _icons.has(id):
 		_icons[id] = []
 	_icons[id].append(icon)
 	baker.request(id)
-	var v := UI.vbox(0)
-	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	v.alignment = BoxContainer.ALIGNMENT_CENTER
-	h.add_child(v)
-	var n := UI.label(tr(d.name), 14, Pal.INK)
+	var n := UI.label(tr(d.name), 13, Pal.INK)
+	n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	n.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	n.clip_text = true
 	n.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(n)
-	var info := "%s · %s" % [Economy.format_money(int(d.price)), _short(d)] if unlocked else tr("in Forschung freischalten")
+	var info := Economy.format_money(int(d.price)) if unlocked else tr("Forschung")
 	var l := UI.label(info, 12, Pal.SLATE)
-	l.clip_text = true
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(l)
-	if unlocked:
-		b.add_theme_stylebox_override("normal", UI.box(Color(Pal.CREAM), 8, Pal.SAND, 1))
-		b.add_theme_stylebox_override("hover", UI.box(Color(Pal.SAND_LIGHT), 8, Pal.TURQUOISE, 2))
-		b.add_theme_stylebox_override("pressed", UI.box(Color(Pal.SAND_LIGHT), 8, Pal.TURQUOISE_DARK, 2))
-		b.pressed.connect(func():
-			Sfx.play("click")
-			hangar.set_build(EditorModel.single_group(id, _default_color(d)))
-			_refresh_hint())
-	else:
-		b.add_theme_stylebox_override("normal", UI.box(Color("ece6da"), 8, Pal.SAND, 1))
-		b.add_theme_stylebox_override("hover", UI.box(Color("ece6da"), 8, Pal.SAND, 1))
-		b.modulate = Color(1, 1, 1, 0.55)
-		b.pressed.connect(func():
-			EventBus.toast.emit(tr("„%s“ wird in der Forschung freigeschaltet.") % tr(d.name), "info"))
+	var normal := UI.box(Color("f6f8f9") if unlocked else Color("eceeef"), 14)
+	b.add_theme_stylebox_override("normal", normal)
+	b.add_theme_stylebox_override("hover", UI.box(Color("eaf6f5") if unlocked else Color("eceeef"), 14))
+	b.add_theme_stylebox_override("pressed", UI.box(Color("d8f0ee"), 14, Pal.TURQUOISE_DARK, 2))
+	if not unlocked:
+		b.modulate = Color(1, 1, 1, 0.5)
+	b.gui_input.connect(_card_input.bind(id, unlocked))
+	_card_btn[id] = b
 	return b
+
+
+## Tap = choose the part, horizontal swipe = scroll the tray, swipe up = drag the part into the scene.
+func _card_input(e: InputEvent, id: String, unlocked: bool) -> void:
+	if e is InputEventMouseButton and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+		var mb := e as InputEventMouseButton
+		if mb.pressed:
+			_press = {"id": id, "start": mb.global_position, "mode": ""}
+			return
+		if _press.is_empty() or _press.id != id:
+			return
+		var mode: String = _press.mode
+		_press = {}
+		match mode:
+			"":
+				_choose_part(id, unlocked)
+			"drag":
+				if mb.global_position.y < _tray.global_position.y - 4.0:
+					hangar.place_at(mb.global_position)
+				_refresh_hint()
+	elif e is InputEventMouseMotion and not _press.is_empty() and _press.id == id:
+		var mm := e as InputEventMouseMotion
+		var dpos: Vector2 = mm.global_position - (_press.start as Vector2)
+		var above := mm.global_position.y < _tray.global_position.y - 4.0
+		if _press.mode == "" and dpos.length() > 12.0:
+			if -dpos.y > absf(dpos.x) * 0.7 and unlocked:
+				_press.mode = "drag"
+				_choose_part(id, unlocked)
+			else:
+				_press.mode = "scroll"
+		elif _press.mode == "scroll" and above and unlocked:
+			# a sideways swipe that leaves the tray upwards becomes a drag into the scene
+			_press.mode = "drag"
+			_choose_part(id, unlocked)
+		if _press.mode == "scroll":
+			_scroll_tray(mm.relative.x)
+		elif _press.mode == "drag" and mm.global_position.y < _tray.global_position.y - 4.0:
+			hangar.preview_at(mm.global_position)
+
+
+func _choose_part(id: String, unlocked: bool) -> void:
+	var d := DB.part(id)
+	if not unlocked:
+		EventBus.toast.emit(tr("„%s“ wird in der Forschung freigeschaltet.") % tr(d.name), "info")
+		return
+	Sfx.play("click")
+	if hangar.tool == "build" and _building == id and _press.is_empty():
+		# second tap on the same card ends building
+		_building = ""
+		hangar.set_tool("select")
+		_refresh()
+		return
+	_building = id
+	hangar.set_build(EditorModel.single_group(id, _default_color(d)))
+	for k in _card_btn:
+		if is_instance_valid(_card_btn[k]):
+			_card_btn[k].toggle_mode = true
+			_card_btn[k].button_pressed = k == id
+	_refresh_hint()
 
 
 static func _default_color(d: Dictionary) -> String:
@@ -336,12 +499,14 @@ func _on_icon(id: String, tex: Texture2D) -> void:
 func _refresh() -> void:
 	_btn_undo.disabled = not model.can_undo()
 	_btn_redo.disabled = not model.can_redo()
-	_btn_mirror.text = tr("Spiegel an") if model.mirror else tr("Spiegel aus")
+	_btn_mirror.set_pressed_no_signal(model.mirror)
 	_btn_step.text = "%s m" % str(model.step)
-	_btn_drag.button_pressed = hangar.drag_view
-	_btn_drag.toggle_mode = true
-	_btn_paint.toggle_mode = true
-	_btn_paint.button_pressed = hangar.tool == "paint"
+	_btn_drag.set_pressed_no_signal(hangar.drag_view)
+	_btn_paint.set_pressed_no_signal(hangar.tool == "paint")
+	if hangar.tool != "build":
+		for k in _card_btn:
+			if is_instance_valid(_card_btn[k]):
+				_card_btn[k].set_pressed_no_signal(false)
 	_btn_paste.disabled = model.clipboard.is_empty()
 	_refresh_money()
 	_refresh_stats()
@@ -358,33 +523,52 @@ func _refresh_hint() -> void:
 	match hangar.tool:
 		"build":
 			t = tr("Bauen: Klick auf einen grünen Punkt · %s drehen · Rechtsklick/Esc abbrechen") % "Q/E/R"
+			if Settings.use_touch():
+				t = tr("Tippe neben einen grünen Punkt oder zieh das Teil hoch ins Bild · Teil nochmal antippen = fertig")
 		"paint":
 			t = tr("Pinsel: Teile anklicken zum Färben · Esc beendet")
 		_:
 			t = tr("Teil anklicken zum Auswählen (Umschalt = mehrere) · Rechte Maustaste drehen, Mausrad zoomen")
-	if Settings.use_touch():
-		t = tr("Tippen = setzen/auswählen · Wischen = drehen · zwei Finger = zoomen")
+			if Settings.use_touch():
+				t = tr("Teil unten wählen · Tippen = auswählen · Wischen = drehen · zwei Finger = zoomen")
 	_hint.text = t
 
 
 func _refresh_selection() -> void:
 	var sel := model.selection
-	_sel_panel.visible = not sel.is_empty() or hangar.tool == "paint" or not model.clipboard.is_empty()
+	var painting: bool = hangar.tool == "paint"
+	_sel_panel.visible = not sel.is_empty() or painting
+	_btn_paste.disabled = model.clipboard.is_empty()
+	_swatches.visible = _color_open or painting
+	_btn_color.set_pressed_no_signal(_swatches.visible)
 	if sel.is_empty():
-		_sel_title.text = tr("Pinselfarbe wählen") if hangar.tool == "paint" else tr("Nichts ausgewählt")
+		_sel_title.text = tr("Pinselfarbe wählen") if painting else tr("Nichts ausgewählt")
 		_shape_box.visible = false
+		_btn_shape.visible = false
+		_reset_sel_size()
 		return
 	var first := model.design.find(sel[0])
 	var d := DB.part(first.id)
 	_sel_title.text = tr(d.name) if sel.size() == 1 else tr("%d Teile ausgewählt") % sel.size()
 	var seg := PartGeo.is_segment(d)
-	_shape_box.visible = seg
+	_btn_shape.visible = seg
+	_shape_box.visible = seg and _shape_open
+	_btn_shape.set_pressed_no_signal(_shape_box.visible)
 	if seg:
 		var pr := PartGeo.params(first)
 		_silent = true
 		for k in _sliders:
 			_sliders[k].value = float(pr[k])
 		_silent = false
+	_reset_sel_size()
+
+
+func _reset_sel_size() -> void:
+	_sel_panel.offset_left = 0
+	_sel_panel.offset_right = 0
+	_sel_panel.offset_top = -TRAY_H - 22
+	_sel_panel.offset_bottom = -TRAY_H - 22
+	_sel_panel.reset_size.call_deferred()
 
 
 func _refresh_stats() -> void:
@@ -429,6 +613,19 @@ func _refresh_stats() -> void:
 	t += "\n" + _row("[b]%s[/b]" % tr("Baukosten"), "[b]%s[/b]" % Economy.format_money(s.price))
 	t += "\n[color=#e0a400]●[/color] %s   [color=#3aa0d8]●[/color] %s\n" % [tr("Schwerpunkt (S)"), tr("Auftrieb (A)")]
 	var warns: Array = s.warnings
+	var sm := "[b]%s[/b]  %s\n" % [tr("Werte"), "[color=#5d7480]%d / %d %s[/color]" % [s.parts, AircraftDesign.MAX_PARTS, tr("Teile")]]
+	sm += _row(tr("Masse"), "%d kg" % roundi(s.mass_full))
+	sm += _row(tr("Abheben"), Settings.speed_text(s.v_takeoff) if s.v_takeoff > 0 else "–")
+	sm += _row(tr("Höchst"), Settings.speed_text(s.v_max) if s.v_max > 0 else "–")
+	sm += _row(tr("Reichweite"), "%.1f km" % s.range_km)
+	sm += _row(tr("Baukosten"), Economy.format_money(s.price))
+	if warns.is_empty():
+		sm += "[color=#3aa0d8][b]✓ %s[/b][/color]" % tr("Flugbereit")
+	else:
+		sm += "[color=#c0392b]⚠ %s[/color]" % tr(warns[0])
+		if warns.size() > 1:
+			sm += " [color=#5d7480](+%d)[/color]" % (warns.size() - 1)
+	_summary.text = sm
 	if warns.is_empty():
 		t += "\n[color=#3aa0d8]✓ %s[/color]" % tr("Flugbereit")
 	else:

@@ -1,7 +1,7 @@
 {
  "steps": [
   {"id": "build", "title": "Baue dein erstes Flugzeug",
-   "text": "Wähle links Teile aus und klicke auf die grünen Andockpunkte. Du brauchst mindestens: Cockpit, Motor, Flügel, Leitwerk und Fahrwerk. Dann oben auf „Testflug“ oder „Fertig“.",
+   "text": "Wähle unten ein Teil und tippe neben einen grünen Andockpunkt – oder zieh das Teil einfach hoch ins Bild. Du brauchst mindestens: Cockpit, Motor, Flügel, Leitwerk und Fahrwerk. Dann oben auf „Testflug“ oder „Fertig“.",
    "hint": "Tipp: Unter „Baupläne“ liegt Tillys Spatz als Vorlage."},
   {"id": "fly", "title": "Abheben und landen",
    "text": "Gib Vollgas (W oder Shift). Wenn die Geschwindigkeit reicht, zieh die Nase sanft hoch (Pfeil runter). Dreh eine Runde und lande wieder auf einer Piste – langsam und flach."},
