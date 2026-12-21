@@ -8,6 +8,9 @@ const EditorUI := preload("res://scripts/editor/editor_ui.gd")
 const ResearchUI := preload("res://scripts/ui/research_ui.gd")
 const Toasts := preload("res://scripts/ui/toasts.gd")
 const StationUI := preload("res://scripts/ui/station_ui.gd")
+const TutorialCard := preload("res://scripts/ui/tutorial_card.gd")
+const SettingsUI := preload("res://scripts/ui/settings_ui.gd")
+const LexiconUI := preload("res://scripts/ui/lexicon_ui.gd")
 
 var world: World
 var flight: Node3D
@@ -41,6 +44,10 @@ func _ready() -> void:
 	tl.layer = 20
 	add_child(tl)
 	tl.add_child(Toasts.new())
+	var tc := TutorialCard.new()
+	tc.main = self
+	tc.process_mode = Node.PROCESS_MODE_ALWAYS
+	tl.add_child(tc)
 	EventBus.toast.connect(func(_t, k): if k == "bad": Sfx.play("warn"))
 	EventBus.landed.connect(_on_landed)
 	EventBus.story_event.connect(_on_story_event)
@@ -129,18 +136,35 @@ func show_menu() -> void:
 	v.add_child(UI.button(tr("Neues Spiel"), _confirm_new, 20))
 	v.add_child(UI.button(tr("Herausforderungen"), show_challenges, 20))
 	v.add_child(UI.button(tr("Kreativmodus"), func(): start_new("creative"), 20))
+	var row := UI.hbox(8)
+	var b1 := UI.button(tr("Einstellungen"), show_settings.bind(show_menu), 17)
+	b1.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(b1)
+	var b2 := UI.button(tr("Lexikon"), show_lexicon.bind(show_menu), 17)
+	b2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(b2)
+	v.add_child(row)
 	v.add_child(UI.button(tr("Spielstand importieren"), _import_save, 17))
 
 
 func _confirm_new() -> void:
 	if not SaveSystem.has_save():
-		start_new("campaign")
+		_ask_tutorial()
 		return
 	var v := _overlay(480, tr("Neues Spiel?"))
 	v.add_child(UI.label(tr("Der bisherige Spielstand wird überschrieben. Tipp: Du kannst ihn vorher im Pausemenü exportieren."), 16, Pal.INK, true))
 	var h := UI.hbox(8)
-	h.add_child(UI.accent(UI.button(tr("Ja, neu beginnen"), func(): start_new("campaign"), 17), Pal.CORAL))
+	h.add_child(UI.accent(UI.button(tr("Ja, neu beginnen"), _ask_tutorial, 17), Pal.CORAL))
 	h.add_child(UI.button(tr("Zurück"), show_menu, 17))
+	v.add_child(h)
+
+
+func _ask_tutorial() -> void:
+	var v := _overlay(500, tr("Mit Tutorial spielen?"))
+	v.add_child(UI.label(tr("Das Tutorial zeigt in vier kurzen Schritten, wie du ein Flugzeug baust, fliegst, Fracht lieferst und forschst. Du startest dann im Hangar mit einem leeren Bauplatz."), 16, Pal.INK, true))
+	var h := UI.hbox(8)
+	h.add_child(UI.accent(UI.button(tr("Ja, mit Tutorial"), func(): start_new("campaign", true), 17), Pal.MOSS))
+	h.add_child(UI.button(tr("Nein, direkt losfliegen"), func(): start_new("campaign", false), 17))
 	v.add_child(h)
 
 
@@ -159,8 +183,18 @@ func _on_imported(ok: bool) -> void:
 		EventBus.toast.emit(tr("Datei konnte nicht gelesen werden"), "bad")
 
 
-func start_new(mode: String) -> void:
+func start_new(mode: String, tutorial := false) -> void:
 	GameState.new_game(mode)
+	waypoint = Vector3.INF
+	if mode == "campaign" and tutorial:
+		# build the first plane yourself: the starter's value is paid out instead
+		GameState.add_money(GameState.design.total_price())
+		GameState.design = AircraftDesign.new()
+		GameState.tutorial.done = false
+		SaveSystem.save_game()
+		go_hangar()
+		return
+	GameState.tutorial.done = true
 	SaveSystem.save_game()
 	go_flight(GameState.current_airport)
 
@@ -221,7 +255,15 @@ func show_pause() -> void:
 		v.add_child(UI.button(tr("Spielstand exportieren"), func():
 			SaveSystem.save_game()
 			var f := SaveSystem.export_file()
-			EventBus.toast.emit(tr("Gespeichert als %s") % f, "good"), 16))
+			EventBus.toast.emit(tr("Gespeichert als %s") % tr(f), "good"), 16))
+	var row := UI.hbox(8)
+	var b1 := UI.button(tr("Einstellungen"), show_settings.bind(show_pause), 16)
+	b1.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(b1)
+	var b2 := UI.button(tr("Lexikon"), show_lexicon.bind(show_pause), 16)
+	b2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(b2)
+	v.add_child(row)
 	v.add_child(UI.button(tr("Hauptmenü"), func():
 		SaveSystem.save_game()
 		show_menu(), 18))
@@ -367,6 +409,7 @@ func go_hangar() -> void:
 		SaveSystem.save_game()
 		go_flight(GameState.current_airport, {"test_flight": true}))
 	editor_ui.open_research.connect(show_research)
+	editor_ui.open_lexicon.connect(func(): show_lexicon(Callable()))
 	EventBus.tutorial_event.emit("hangar_opened")
 
 
@@ -447,6 +490,24 @@ func dev_fly_to(island_id: String) -> void:
 	var goal := Vector3(c[0], 0, c[1])
 	var start := goal + (Vector3.ZERO - goal).normalized() * r * 1.5 + Vector3(0, 320, 0)
 	flight._spawn_air({"spawn": [start.x, start.y, start.z], "to": DB.islands[island_id].airports[0].id, "speed": 45.0})
+
+
+## Developer helper (screenshot tool): print render/performance numbers to the console.
+func dev_perf(_x: String = "") -> void:
+	print("PERF fps=%d draw_calls=%d primitives=%d objects=%d nodes=%d mem_static=%.0fMB video=%.0fMB" % [
+		Performance.get_monitor(Performance.TIME_FPS),
+		Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
+		Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME),
+		Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME),
+		Performance.get_monitor(Performance.OBJECT_NODE_COUNT),
+		Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0,
+		Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0])
+
+
+## Developer helper (screenshot tool): switch language without saving, e.g. dev_lang:en.
+func dev_lang(code: String) -> void:
+	TranslationServer.set_locale(code)
+	show_menu()
 
 
 ## Developer helper (screenshot tool): set the clock, e.g. dev_time:22 for night.
@@ -680,7 +741,7 @@ func show_creative() -> void:
 	v.add_child(UI.label(tr("Wetter"), 17))
 	var wo := OptionButton.new()
 	var kinds := ["auto", "clear", "rain", "fog", "wind"]
-	var names := ["Wie es kommt", "Klar", "Regen", "Nebel", "Gegenwind"]
+	var names := ["Wie es kommt", "Klar", "Regen", "Nebel", "Gegenwind"]   # i18n
 	for i in kinds.size():
 		wo.add_item(tr(names[i]), i)
 	wo.selected = maxi(kinds.find(GameState.creative_weather if GameState.creative_weather != "" else "auto"), 0)
@@ -733,3 +794,30 @@ func dev_challenge(id: String) -> void:
 
 func dev_challenge_done(t: String) -> void:
 	EventBus.story_event.emit("challenge_done:" + t)
+
+
+## Developer helper (screenshot tool): new campaign with tutorial.
+func dev_tutorial() -> void:
+	start_new("campaign", true)
+
+
+# ============================================================ settings & lexicon
+func _full_overlay(c: Control, kind: String, back: Callable) -> void:
+	_close_overlay()
+	c.process_mode = Node.PROCESS_MODE_ALWAYS
+	ui_layer.add_child(c)
+	overlay = c
+	overlay_kind = kind
+	get_tree().paused = state != "menu"
+	c.closed.connect(func():
+		_close_overlay()
+		if back.is_valid():
+			back.call())
+
+
+func show_settings(back: Callable = Callable()) -> void:
+	_full_overlay(SettingsUI.new(), "settings", back)
+
+
+func show_lexicon(back: Callable = Callable()) -> void:
+	_full_overlay(LexiconUI.new(), "lexicon", back)

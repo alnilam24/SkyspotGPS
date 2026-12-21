@@ -1,1 +1,24 @@
-[]
+[
+ {"id": "lift", "title": "Auftrieb", "diagram": "lift",
+  "text": "Flügel lenken die anströmende Luft nach unten – dafür drückt die Luft den Flügel nach oben. Das ist der Auftrieb.\n\nEr wächst mit der Flügelfläche und mit dem Quadrat der Geschwindigkeit: doppelt so schnell = vierfacher Auftrieb. Darum braucht ein schweres Flugzeug entweder große Flügel oder viel Tempo zum Abheben.\n\nIm Statistik-Panel siehst du die Abhebegeschwindigkeit: Ab dieser Geschwindigkeit trägt der Flügel das Gewicht."},
+ {"id": "drag", "title": "Widerstand", "diagram": "drag",
+  "text": "Alles, was durch die Luft fliegt, bremst. Dicke, kantige Teile bremsen mehr als schlanke. Auch der Auftrieb selbst kostet etwas Widerstand (der „induzierte“ Widerstand), besonders bei kurzen, breiten Flügeln.\n\nWeniger Widerstand bedeutet: höhere Höchstgeschwindigkeit und mehr Reichweite pro Liter. Die Widerstands-Ansicht im Hangar (T) färbt die bremsenden Teile rot.\n\nAusgefahrenes Fahrwerk, Landeklappen und der Bremsschirm erhöhen den Widerstand absichtlich."},
+ {"id": "com", "title": "Schwerpunkt", "diagram": "com",
+  "text": "Der Schwerpunkt (S) ist der Punkt, um den sich das Flugzeug dreht – dort wirkt das ganze Gewicht.\n\nEr muss ein Stück VOR dem Auftriebsmittelpunkt (A) liegen. Dann will die Nase von selbst leicht nach unten, und das Höhenleitwerk hält sie oben – das Flugzeug fliegt stabil.\n\nLiegt S hinter A, bäumt sich das Flugzeug auf und ist kaum zu fliegen. Schwere Fracht, volle Tanks und schwere Motoren verschieben den Schwerpunkt."},
+ {"id": "col", "title": "Auftriebsmittelpunkt", "diagram": "com",
+  "text": "Der Auftriebsmittelpunkt (A) ist der Punkt, an dem man sich den ganzen Auftrieb aller Flügel zusammengefasst vorstellen kann.\n\nSchiebst du die Flügel nach hinten, wandert A nach hinten. Ein großes Höhenleitwerk weit hinten zieht A ebenfalls nach hinten.\n\nFaustregel: S etwas vor A – dann passt es."},
+ {"id": "stall", "title": "Strömungsabriss", "diagram": "stall",
+  "text": "Je steiler der Flügel angeströmt wird (Anstellwinkel), desto mehr Auftrieb – aber nur bis etwa 14 Grad. Darüber reißt die Luftströmung auf der Oberseite ab, der Auftrieb bricht ein und das Flugzeug sackt durch.\n\nPassiert meist bei zu wenig Fahrt: Man zieht die Nase immer weiter hoch, um nicht zu sinken.\n\nAbhilfe: Nase runter, Gas geben, Fahrt aufnehmen. Landeklappen erlauben langsameres Fliegen ohne Abriss."},
+ {"id": "thrust", "title": "Schub und Motoren",
+  "text": "Propeller ziehen kräftig bei geringer Geschwindigkeit, verlieren aber Schub, je schneller du fliegst. Düsentriebwerke sind beim Start schwächer, dafür sehr schnell. Elektromotoren sind leise und brauchen einen Akku statt Treibstoff.\n\nDas Schub-Gewicht-Verhältnis zeigt, wie munter ein Flugzeug ist. Unter etwa 0,2 wird der Start zäh."},
+ {"id": "air", "title": "Luftdichte, Höhe und Hitze",
+  "text": "Je höher du fliegst, desto dünner die Luft: weniger Auftrieb, weniger Widerstand, Propeller ziehen schwächer. Irgendwann steigt das Flugzeug nicht mehr weiter – die Dienstgipfelhöhe.\n\nHeiße Luft ist ebenfalls dünner. Auf der Wüsteninsel Sandglut brauchst du deshalb mehr Anlauf als zuhause."},
+ {"id": "structure", "title": "Strukturbelastung",
+  "text": "Jedes Teil hält nur eine bestimmte Geschwindigkeit und G-Last aus. Holz ist leicht und billig, aber früh am Ende. Alu hält mehr aus, Verbundwerkstoff noch mehr.\n\nDer Balken „Belastung“ im HUD zeigt, wie nah du an der Grenze bist. Ab 90 Prozent knarzt es – nimm dann Gas weg oder flieg sanftere Kurven, sonst bricht ein Teil ab."},
+ {"id": "landing", "title": "Landen und Fahrwerk",
+  "text": "Gute Landungen sind langsam und flach: kurz vor dem Aufsetzen Gas weg, Nase leicht hoch, Sinkrate unter 2 Meter pro Sekunde.\n\nJedes Fahrwerk hat eine Höchstlast und eine maximale Sinkrate. Bei zu harter Landung knickt es ein. Kufen sind für Schnee, Schwimmer für Wasser – ohne Schwimmer ist eine Wasserlandung eine Bruchlandung.\n\nRadbremsen (B), Umkehrschub (R) und Bremsschirm (P) verkürzen die Landestrecke."},
+ {"id": "cargo", "title": "Fracht",
+  "text": "Fracht hat Volumen (Einheiten) und Gewicht. Sperrige Dinge wie Holzstämme brauchen große Frachträume, schwere wie Erz drücken aufs Gewicht und verschieben den Schwerpunkt.\n\nVerderbliche Ware hat ein Zeitlimit ab Beladung, zerbrechliche verträgt nur wenig G-Last und eine sanfte Landung. Passagiere mögen ruhige Flüge."},
+ {"id": "wind", "title": "Wind und Wetter",
+  "text": "Gegenwind verkürzt die Startstrecke, kostet aber Reisezeit. Rückenwind macht schnell, verlängert aber die Landung. Der Windsack an jedem Flugplatz zeigt die Richtung.\n\nIn Regen- und Windzonen wird es ruppig, im Nebel sieht man wenig. In Bergnähe gibt es Turbulenzen. Mit dem Wetterradar aus der Forschung siehst du Wetterzonen auf der Karte."}
+]

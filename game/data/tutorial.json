@@ -1,1 +1,29 @@
-{"steps": [], "tips": {}}
+{
+ "steps": [
+  {"id": "build", "title": "Baue dein erstes Flugzeug",
+   "text": "Wähle links Teile aus und klicke auf die grünen Andockpunkte. Du brauchst mindestens: Cockpit, Motor, Flügel, Leitwerk und Fahrwerk. Dann oben auf „Testflug“ oder „Fertig“.",
+   "hint": "Tipp: Unter „Baupläne“ liegt Tillys Spatz als Vorlage."},
+  {"id": "fly", "title": "Abheben und landen",
+   "text": "Gib Vollgas (W oder Shift). Wenn die Geschwindigkeit reicht, zieh die Nase sanft hoch (Pfeil runter). Dreh eine Runde und lande wieder auf einer Piste – langsam und flach."},
+  {"id": "cargo", "title": "Dein erster Auftrag",
+   "text": "Rolle auf der Piste aus und öffne die Station (Enter oder Tippen). Nimm einen Auftrag an, belade das Flugzeug und bring die Fracht ans Ziel. Der Pfeil oben zeigt den Weg."},
+  {"id": "research", "title": "Forschung",
+   "text": "Aufträge bringen Forschungspunkte (FP). Öffne an der Station die Forschung und erforsche einen Knoten – zum Beispiel die Reichweitenanzeige für die Karte."}
+ ],
+ "tips": {
+  "tail_heavy": "Dein Flugzeug kippt nach hinten: Der Schwerpunkt (S) liegt hinter dem Auftrieb (A). Verschiebe die Flügel nach hinten oder Gewicht nach vorn.",
+  "too_heavy": "Zu schwer zum Abheben: Mehr Flügelfläche, ein stärkerer Motor oder weniger Gewicht helfen.",
+  "no_tail": "Ohne Höhen- und Seitenleitwerk ist ein Flugzeug kaum zu steuern. Häng ein Leitwerk ans Heck.",
+  "no_takeoff": "Du kommst nicht vom Boden? Prüfe im Hangar die Abhebegeschwindigkeit im Statistik-Panel und ob die Piste lang genug ist.",
+  "stall": "Strömungsabriss: Der Flügel ist zu steil angeströmt und trägt nicht mehr. Nase runter, Fahrt aufnehmen.",
+  "stress": "Die Belastung steigt: Zu schnell oder zu enge Kurven brechen Teile ab. Nimm Gas weg und flieg sanfter.",
+  "part_broken": "Ein Teil ist abgebrochen. Holzteile halten wenig aus – Alu- und Verbundteile aus der Forschung sind stabiler.",
+  "fuel_low": "Der Tank wird leer. Lande an einem Flugplatz und tanke an der Station. Ohne Treibstoff kannst du noch gleiten.",
+  "hard_landing": "Harte Landung! Setz langsamer und flacher auf: Sinkrate unter 2 m/s schont Fahrwerk und Fracht.",
+  "water": "Ohne Schwimmer ist Wasser eine Bruchlandung. Schwimmer gibt es in der Forschung unter „Fahrwerk“.",
+  "storm": "Eine Sturmfront schützt gesperrte Inseln. Die passende Seekarte in der Forschung öffnet den Weg.",
+  "heavy_cargo": "Schwere Fracht verschiebt den Schwerpunkt. Achte in der Beladevorschau darauf, dass S vor A bleibt.",
+  "map": "Mit M (oder dem Knopf „Karte“) öffnest du die Karte und setzt Wegpunkte.",
+  "night": "Es wird dunkel. Ein Scheinwerfer (L) hilft bei Nachtlandungen."
+ }
+}

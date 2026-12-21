@@ -4,6 +4,8 @@ class_name MissionManager
 
 const MAX_ACTIVE := 4
 const BOARD_SIZE := 5
+## Global reward factor, tuned with tools/balancing_sim.tscn (target 60–200 T/min early on).
+const REWARD_SCALE := 1.3
 
 
 static func airport_available(ap_id: String) -> bool:
@@ -32,8 +34,12 @@ static func generate(ap_id: String, day: int) -> Array:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("%s-%d-%d" % [ap_id, day, GameState.weather_seed])
 	var dests: Array = []
+	var floats := GameState.is_unlocked("gear_float")
 	for id in DB.airport_ids():
 		if id != ap_id and airport_available(id):
+			# water strips only once floats are researched – otherwise the job is impossible
+			if DB.airport(id).surface == "water" and not floats:
+				continue
 			dests.append(id)
 	if dests.is_empty():
 		return []
@@ -126,7 +132,7 @@ static func build(t: Dictionary, from: String, to: String, cargo_id: String, uni
 	m["distance"] = dist
 	var c: Dictionary = DB.cargo.get(cargo_id, {"value": 0, "kg": 0, "perish": 1.0})
 	var km := dist / 1000.0
-	m.reward = int(round((float(t.base) + float(t.per_unit_km) * m.units * km + float(c.get("value", 0)) * m.units * 0.5) / 10.0) * 10)
+	m.reward = int(round((float(t.base) + float(t.per_unit_km) * m.units * km + float(c.get("value", 0)) * m.units * 0.5) * REWARD_SCALE / 10.0) * 10)
 	m.fp = int(t.fp) + int(km / 3.0)
 	if t.get("timed", false):
 		m.time_limit = roundf(dist / 38.0 * float(c.get("perish", 1.0)) + 50.0)

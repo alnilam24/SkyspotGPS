@@ -5,10 +5,11 @@ extends Control
 signal done()
 signal test_flight()
 signal open_research()
+signal open_lexicon()
 
 const CATS := [
-	["cockpit", "Cockpits"], ["fuselage", "Rumpf"], ["tank", "Tanks"], ["wing", "Flügel"],
-	["tail", "Leitwerk"], ["engine", "Motoren"], ["gear", "Fahrwerk"], ["util", "Extras"],
+	["cockpit", "Cockpits"], ["fuselage", "Rumpf"], ["tank", "Tanks"], ["wing", "Flügel"],   # i18n
+	["tail", "Leitwerk"], ["engine", "Motoren"], ["gear", "Fahrwerk"], ["util", "Extras"],   # i18n
 ]
 const STEPS := [0.05, 0.1, 0.25, 0.5]
 
@@ -100,6 +101,9 @@ func _build_top() -> void:
 	h.add_child(UI.button(tr("Ansicht"), func(): hangar.reset_view(), 15))
 	h.add_child(UI.button(tr("Baupläne"), _blueprints, 15))
 	h.add_child(UI.button(tr("Forschung"), func(): open_research.emit(), 15))
+	var lex := UI.button("?", func(): open_lexicon.emit(), 15)
+	lex.tooltip_text = tr("Lexikon: Auftrieb, Schwerpunkt & Co.")
+	h.add_child(lex)
 	h.add_child(UI.spacer())
 	_money = UI.label("", 18)
 	h.add_child(_money)
@@ -183,7 +187,7 @@ func _build_selection() -> void:
 		mv.add_child(UI.button(e[0], func(): model.rotate_selection(ax), 14))
 	_shape_box = UI.vbox(2)
 	v.add_child(_shape_box)
-	for e in [["len", "Länge", 0.5, 3.0], ["taper", "Verjüngung", 0.3, 1.5], ["round", "Rundung", 0.0, 1.0]]:
+	for e in [["len", "Länge", 0.5, 3.0], ["taper", "Verjüngung", 0.3, 1.5], ["round", "Rundung", 0.0, 1.0]]:   # i18n
 		var row := UI.hbox(6)
 		var l := UI.label(tr(e[1]), 14)
 		l.custom_minimum_size.x = 110
@@ -386,6 +390,14 @@ func _refresh_selection() -> void:
 func _refresh_stats() -> void:
 	var hold: Array = GameState.cargo_hold if not GameState.is_creative() else []
 	var s := model.stats()
+	if model.design.count() >= 4:
+		for w in s.warnings:
+			if str(w).begins_with("Schwerpunkt hinter"):
+				Tutorial.tip("tail_heavy")
+			elif str(w).begins_with("Zu schwer"):
+				Tutorial.tip("too_heavy")
+			elif str(w).begins_with("Kein Leitwerk") and model.design.count() >= 6:
+				Tutorial.tip("no_tail")
 	var t := "[b]%s[/b]\n" % tr("Werte")
 	t += _row(tr("Teile"), "%d / %d" % [s.parts, AircraftDesign.MAX_PARTS])
 	t += _row(tr("Masse leer"), "%d kg" % roundi(s.mass_empty))

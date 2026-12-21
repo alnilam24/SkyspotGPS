@@ -34,6 +34,7 @@ func _ready() -> void:
 	_cell = {"low": 25.0, "mid": 16.0, "high": 12.5}[Settings.quality]
 	_build_environment()
 	_build_water()
+	EventBus.settings_changed.connect(func(): _base_fog = 3.2 / Settings.view_distance)
 	_build_chunks_lod1()
 	_build_static_props()
 	_build_clouds()

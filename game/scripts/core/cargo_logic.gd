@@ -50,18 +50,18 @@ static func fit(design: AircraftDesign, hold: Array, cargo_id: String, bay: Dict
 	var c: Dictionary = DB.cargo[cargo_id]
 	if c.cat == "passenger":
 		var free := int(seats(design).count) - passengers_loaded(hold)
-		return {"units": maxi(free, 0), "reason": "" if free > 0 else "Keine freien Sitzplätze"}
+		return {"units": maxi(free, 0), "reason": "" if free > 0 else "Keine freien Sitzplätze"}   # i18n
 	if bay.is_empty():
-		return {"units": 0, "reason": "Kein Laderaum"}
+		return {"units": 0, "reason": "Kein Laderaum"}   # i18n
 	if c.has("min_bay") and float(bay.vol) < float(c.min_bay):
-		return {"units": 0, "reason": "Zu sperrig für diesen Laderaum (braucht %d Einheiten)" % int(c.min_bay)}
+		return {"units": 0, "reason": TranslationServer.translate("Zu sperrig für diesen Laderaum (braucht %d Einheiten)") % int(c.min_bay)}
 	var u := usage(hold, bay.uid)
 	var by_vol := int(floor((float(bay.vol) - u.vol) / maxf(float(c.vol), 0.001)))
 	var by_kg := int(floor((float(bay.kg) - u.kg) / float(c.kg)))
 	var n := maxi(mini(by_vol, by_kg), 0)
 	var reason := ""
 	if n == 0:
-		reason = "Laderaum voll" if by_vol <= 0 else "Zu schwer für diesen Laderaum"
+		reason = "Laderaum voll" if by_vol <= 0 else "Zu schwer für diesen Laderaum"   # i18n
 	return {"units": n, "reason": reason}
 
 

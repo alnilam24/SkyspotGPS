@@ -192,7 +192,7 @@ func _draw_compass() -> void:
 	_compass.draw_style_box(UI.box(Color(Pal.CREAM, 0.82), 10, Pal.SAND, 2), Rect2(Vector2.ZERO, _compass.size))
 	var font := get_theme_default_font()
 	var deg := rad_to_deg(heading)
-	var names := {0: "N", 45: "NO", 90: "O", 135: "SO", 180: "S", 225: "SW", 270: "W", 315: "NW"}
+	var names := {0: "N", 45: "NO", 90: "O", 135: "SO", 180: "S", 225: "SW", 270: "W", 315: "NW"}   # i18n
 	for k in range(-90, 91, 5):
 		var d := int(round(deg / 5.0)) * 5 + k
 		var x := w * 0.5 + (d - deg) * (w / 180.0)
@@ -202,7 +202,7 @@ func _draw_compass() -> void:
 		var tall := 10.0 if dn % 15 == 0 else 5.0
 		_compass.draw_line(Vector2(x, h - 4), Vector2(x, h - 4 - tall), Pal.SLATE, 2)
 		if names.has(dn):
-			var s: String = names[dn]
+			var s: String = tr(names[dn])
 			_compass.draw_string(font, Vector2(x - 8 * s.length(), 20), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Pal.INK)
 	_compass.draw_line(Vector2(w * 0.5, 0), Vector2(w * 0.5, h), Pal.CORAL, 3)
 	if target_bearing != INF:

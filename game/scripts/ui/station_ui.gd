@@ -46,7 +46,7 @@ func _ready() -> void:
 	top.add_child(UI.accent(UI.button(tr("Abflug"), func(): closed.emit(), 18), Pal.MOSS))
 	var tabs := UI.hbox(6)
 	v.add_child(tabs)
-	for t in [["missions", "Aufträge"], ["load", "Beladen"], ["fuel", "Tanken & Werkstatt"], ["trade", "Händler"]]:
+	for t in [["missions", "Aufträge"], ["load", "Beladen"], ["fuel", "Tanken & Werkstatt"], ["trade", "Händler"]]:   # i18n
 		var b := UI.button(tr(t[1]), _show.bind(t[0]), 16)
 		b.toggle_mode = true
 		tabs.add_child(b)
@@ -324,7 +324,7 @@ func _load(m: Dictionary, n: int) -> void:
 	var got := CargoLogic.auto_load(design, GameState.cargo_hold, m.cargo, n2, int(m.uid), float(m.time_limit))
 	if got <= 0:
 		Sfx.play("error")
-		var reason := "Kein Laderaum"
+		var reason := "Kein Laderaum"   # i18n
 		var bs := CargoLogic.bays(design)
 		if not bs.is_empty() or DB.cargo[m.cargo].cat == "passenger":
 			reason = CargoLogic.fit(design, GameState.cargo_hold, m.cargo, bs[0] if not bs.is_empty() else {}).reason
@@ -354,6 +354,8 @@ func _preview(design: AircraftDesign, hold: Array) -> Control:
 	v.add_child(UI.label(tr("Startstrecke ca. %d m (Piste %d m)") % [roundi(roll), int(ap.length)], 14, col))
 	var dz: float = (loaded.com as Vector3).z - (loaded.col as Vector3).z
 	var dz0: float = (empty.com as Vector3).z - (empty.col as Vector3).z
+	if absf(dz - dz0) > 0.15:
+		Tutorial.tip("heavy_cargo")
 	var com_text := tr("Schwerpunkt %.2f m vor dem Auftrieb") % -dz if dz < 0 else tr("Schwerpunkt %.2f m HINTER dem Auftrieb – instabil!") % dz
 	v.add_child(UI.label(com_text + "  (" + tr("leer %+.2f m") % -dz0 + ")", 14, Pal.BAD if dz > 0.05 else Pal.INK))
 	for w in loaded.warnings:

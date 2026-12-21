@@ -1,0 +1,20 @@
+{
+"Ziel erreicht: %s": "Goal reached: %s",
+"Kapitel geschafft: %s  +%s · +%d FP": "Chapter complete: %s  +%s · +%d RP",
+"Tutorial geschafft! +150 T. Ab jetzt hilft Ole nur noch mit Tipps.": "Tutorial complete! +150 T. From now on Ole only helps with tips.",
+"Geschafft! Weiter mit: %s": "Done! Next up: %s",
+"Dein Flugzeug kippt nach hinten: Der Schwerpunkt (S) liegt hinter dem Auftrieb (A). Verschiebe die Flügel nach hinten oder Gewicht nach vorn.": "Your plane tips backwards: the centre of mass (S) is behind the lift (A). Move the wings back or weight forward.",
+"Zu schwer zum Abheben: Mehr Flügelfläche, ein stärkerer Motor oder weniger Gewicht helfen.": "Too heavy to take off: more wing area, a stronger engine or less weight will help.",
+"Ohne Höhen- und Seitenleitwerk ist ein Flugzeug kaum zu steuern. Häng ein Leitwerk ans Heck.": "Without horizontal and vertical tails a plane is barely controllable. Attach a tail at the rear.",
+"Du kommst nicht vom Boden? Prüfe im Hangar die Abhebegeschwindigkeit im Statistik-Panel und ob die Piste lang genug ist.": "Can't get off the ground? Check the take-off speed in the hangar's statistics panel and whether the runway is long enough.",
+"Strömungsabriss: Der Flügel ist zu steil angeströmt und trägt nicht mehr. Nase runter, Fahrt aufnehmen.": "Stall: the air meets the wing too steeply and it no longer lifts. Nose down, gain speed.",
+"Die Belastung steigt: Zu schnell oder zu enge Kurven brechen Teile ab. Nimm Gas weg und flieg sanfter.": "Stress is rising: too much speed or tight turns break parts off. Throttle back and fly more gently.",
+"Ein Teil ist abgebrochen. Holzteile halten wenig aus – Alu- und Verbundteile aus der Forschung sind stabiler.": "A part broke off. Wooden parts can't take much – aluminium and composite parts from research are sturdier.",
+"Der Tank wird leer. Lande an einem Flugplatz und tanke an der Station. Ohne Treibstoff kannst du noch gleiten.": "The tank is running low. Land at an airfield and refuel at the station. Without fuel you can still glide.",
+"Harte Landung! Setz langsamer und flacher auf: Sinkrate unter 2 m/s schont Fahrwerk und Fracht.": "Hard landing! Touch down slower and flatter: a sink rate below 2 m/s spares gear and cargo.",
+"Ohne Schwimmer ist Wasser eine Bruchlandung. Schwimmer gibt es in der Forschung unter „Fahrwerk“.": "Without floats, water means a crash. Floats are in research under “Gear”.",
+"Eine Sturmfront schützt gesperrte Inseln. Die passende Seekarte in der Forschung öffnet den Weg.": "A storm front guards locked islands. The matching sea chart in research opens the way.",
+"Schwere Fracht verschiebt den Schwerpunkt. Achte in der Beladevorschau darauf, dass S vor A bleibt.": "Heavy cargo shifts the centre of mass. Make sure S stays ahead of A in the loading preview.",
+"Mit M (oder dem Knopf „Karte“) öffnest du die Karte und setzt Wegpunkte.": "Press M (or the “Map” button) to open the map and set waypoints.",
+"Es wird dunkel. Ein Scheinwerfer (L) hilft bei Nachtlandungen.": "It's getting dark. A headlight (L) helps with night landings."
+}

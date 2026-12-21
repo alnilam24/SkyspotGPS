@@ -59,7 +59,7 @@ func export_file() -> String:
 	var text := export_text()
 	if OS.has_feature("web"):
 		JavaScriptBridge.download_buffer(text.to_utf8_buffer(), "wolkenwerkstatt-spielstand.json", "application/json")
-		return "Download gestartet"
+		return "Download gestartet"   # i18n
 	var p := "user://wolkenwerkstatt-export.json"
 	var f := FileAccess.open(p, FileAccess.WRITE)
 	f.store_string(text)

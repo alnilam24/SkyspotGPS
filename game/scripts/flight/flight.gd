@@ -34,6 +34,8 @@ var _challenge_time := 0.0
 var _challenge_done := false
 var _prev_ground := true
 var _touch_throttle := -1.0
+var _was_airborne := false
+var _full_throttle_ground := 0.0
 
 
 func start(w: World, airport_id: String, opts := {}) -> void:
@@ -49,8 +51,12 @@ func start(w: World, airport_id: String, opts := {}) -> void:
 	aircraft.setup(GameState.design, hold)
 	aircraft.crashed.connect(_on_crash)
 	aircraft.touched_down.connect(_on_touchdown)
-	aircraft.part_broken.connect(func(_u, n): EventBus.toast.emit(tr("%s ist abgebrochen!") % tr(n), "bad"))
-	aircraft.gear_damaged.connect(func(why): EventBus.toast.emit(why, "bad"))
+	aircraft.part_broken.connect(func(_u, n):
+		EventBus.toast.emit(tr("%s ist abgebrochen!") % tr(n), "bad")
+		Tutorial.tip("part_broken"))
+	aircraft.gear_damaged.connect(func(why):
+		EventBus.toast.emit(why, "bad")
+		Tutorial.tip("hard_landing"))
 	var air: Dictionary = opts.get("air", {})
 	if challenge.has("spawn"):
 		_spawn_air(challenge)
@@ -236,6 +242,7 @@ func _process(delta: float) -> void:
 	_challenge_logic(delta)
 	_ground_logic(delta)
 	_check_waypoint()
+	_tips(delta)
 	hud.update_from(a, _hud_info())
 	_prev_ground = a.on_ground
 
@@ -297,6 +304,36 @@ func _hud_info() -> Dictionary:
 	if a.on_ground and a.throttle == 0.0 and a.ground_speed < 1.0 and ap.is_empty() and not test_flight:
 		info.prompt = tr("Gas geben (W / Shift), um zu rollen")
 	return info
+
+
+## Airborne event for the tutorial and one-time context tips.
+func _tips(delta: float) -> void:
+	var a := aircraft
+	if not a.on_ground and a.agl > 15.0 and not _was_airborne:
+		_was_airborne = true
+		EventBus.tutorial_event.emit("airborne")
+		if GameState.stats.flights >= 2:
+			Tutorial.tip("map")
+	if test_flight:
+		return
+	if a.stalled and not a.on_ground and a.agl > 10.0:
+		Tutorial.tip("stall")
+	if a.stress > 0.85:
+		Tutorial.tip("stress")
+	var cap := GameState.fuel_capacity()
+	if cap > 0.0 and GameState.fuel < cap * 0.15 and not a.on_ground:
+		Tutorial.tip("fuel_low")
+	if not world.storm_at(a.global_position).is_empty():
+		Tutorial.tip("storm")
+	var t := GameState.time_of_day
+	if (t > 19.5 or t < 5.0) and GameState.creative_time < 0.0:
+		Tutorial.tip("night")
+	if a.on_ground and a.throttle > 0.9 and a.ground_speed > 8.0:
+		_full_throttle_ground += delta
+		if _full_throttle_ground > 22.0:
+			Tutorial.tip("no_takeoff")
+	else:
+		_full_throttle_ground = 0.0
 
 
 ## Data the map needs about the aircraft.
@@ -559,6 +596,8 @@ func try_open_station() -> void:
 
 func _on_crash(reason: String) -> void:
 	GameState.stats.crashes = int(GameState.stats.crashes) + 1
+	if reason == tr("Ins Wasser gestürzt"):
+		Tutorial.tip("water")
 	var boom := CPUParticles3D.new()
 	boom.amount = 60
 	boom.one_shot = true

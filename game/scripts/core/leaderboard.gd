@@ -54,7 +54,7 @@ static func medal(ch: Dictionary, time: float) -> int:
 
 
 static func medal_name(n: int) -> String:
-	return ["", "Bronze", "Silber", "Gold"][clampi(n, 0, 3)]
+	return ["", "Bronze", "Silber", "Gold"][clampi(n, 0, 3)]   # i18n
 
 
 static func clear_all() -> void:

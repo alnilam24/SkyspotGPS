@@ -14,39 +14,39 @@ var language := "de"
 var units := "kmh"              # kmh / kn
 var day_speed := 1.0            # 1.0 = one game day per 24 minutes
 var touch_controls := "auto"    # auto / on / off
-var colorblind := false
+var show_tips := true
 
 ## action -> [display name, default events]. Keys use physical keycodes.
 const ACTIONS := {
-	"throttle_up": ["Gas geben", [KEY_W, KEY_SHIFT], [JOY_AXIS_TRIGGER_RIGHT]],
-	"throttle_down": ["Gas wegnehmen", [KEY_S, KEY_CTRL], [JOY_AXIS_TRIGGER_LEFT]],
-	"pitch_up": ["Nase hoch", [KEY_DOWN], []],
-	"pitch_down": ["Nase runter", [KEY_UP], []],
-	"roll_left": ["Rollen links", [KEY_A, KEY_LEFT], []],
-	"roll_right": ["Rollen rechts", [KEY_D, KEY_RIGHT], []],
-	"yaw_left": ["Gieren links", [KEY_Q], []],
-	"yaw_right": ["Gieren rechts", [KEY_E], []],
-	"gear": ["Fahrwerk ein/aus", [KEY_G], [JOY_BUTTON_Y]],
-	"brake": ["Radbremse", [KEY_B], [JOY_BUTTON_X]],
-	"reverse": ["Umkehrschub (halten)", [KEY_R], [JOY_BUTTON_LEFT_SHOULDER]],
-	"flaps": ["Landeklappen", [KEY_F], []],
-	"chute": ["Bremsschirm", [KEY_P], []],
-	"booster": ["Raketen-Booster", [KEY_SPACE], [JOY_BUTTON_RIGHT_SHOULDER]],
-	"drop": ["Fracht abwerfen", [KEY_H], []],
-	"lights": ["Scheinwerfer", [KEY_L], []],
-	"camera": ["Kamera wechseln", [KEY_C], [JOY_BUTTON_BACK]],
-	"map": ["Karte", [KEY_M], []],
-	"interact": ["Flugplatz öffnen", [KEY_ENTER, KEY_KP_ENTER], [JOY_BUTTON_A]],
-	"pause": ["Pause / zurück", [KEY_ESCAPE], [JOY_BUTTON_START]],
-	"respawn": ["Zurück zum Flugplatz", [KEY_BACKSPACE], []],
-	"ed_rot_x": ["Teil kippen (X-Achse)", [KEY_Q], []],
-	"ed_rot_y": ["Teil drehen (Y-Achse)", [KEY_E], []],
-	"ed_rot_z": ["Teil rollen (Z-Achse)", [KEY_R], []],
-	"ed_mirror": ["Spiegelmodus", [KEY_X], []],
-	"ed_delete": ["Teil löschen", [KEY_DELETE], []],
-	"ed_view_reset": ["Kamera zurücksetzen", [KEY_V], []],
-	"ed_drag_view": ["Widerstands-Ansicht", [KEY_T], []],
-	"ed_paint": ["Pinsel-Werkzeug", [KEY_K], []],
+	"throttle_up": ["Gas geben", [KEY_W, KEY_SHIFT], [JOY_AXIS_TRIGGER_RIGHT]],   # i18n
+	"throttle_down": ["Gas wegnehmen", [KEY_S, KEY_CTRL], [JOY_AXIS_TRIGGER_LEFT]],   # i18n
+	"pitch_up": ["Nase hoch", [KEY_DOWN], []],   # i18n
+	"pitch_down": ["Nase runter", [KEY_UP], []],   # i18n
+	"roll_left": ["Rollen links", [KEY_A, KEY_LEFT], []],   # i18n
+	"roll_right": ["Rollen rechts", [KEY_D, KEY_RIGHT], []],   # i18n
+	"yaw_left": ["Gieren links", [KEY_Q], []],   # i18n
+	"yaw_right": ["Gieren rechts", [KEY_E], []],   # i18n
+	"gear": ["Fahrwerk ein/aus", [KEY_G], [JOY_BUTTON_Y]],   # i18n
+	"brake": ["Radbremse", [KEY_B], [JOY_BUTTON_X]],   # i18n
+	"reverse": ["Umkehrschub (halten)", [KEY_R], [JOY_BUTTON_LEFT_SHOULDER]],   # i18n
+	"flaps": ["Landeklappen", [KEY_F], []],   # i18n
+	"chute": ["Bremsschirm", [KEY_P], []],   # i18n
+	"booster": ["Raketen-Booster", [KEY_SPACE], [JOY_BUTTON_RIGHT_SHOULDER]],   # i18n
+	"drop": ["Fracht abwerfen", [KEY_H], []],   # i18n
+	"lights": ["Scheinwerfer", [KEY_L], []],   # i18n
+	"camera": ["Kamera wechseln", [KEY_C], [JOY_BUTTON_BACK]],   # i18n
+	"map": ["Karte", [KEY_M], []],   # i18n
+	"interact": ["Flugplatz öffnen", [KEY_ENTER, KEY_KP_ENTER], [JOY_BUTTON_A]],   # i18n
+	"pause": ["Pause / zurück", [KEY_ESCAPE], [JOY_BUTTON_START]],   # i18n
+	"respawn": ["Zurück zum Flugplatz", [KEY_BACKSPACE], []],   # i18n
+	"ed_rot_x": ["Teil kippen (X-Achse)", [KEY_Q], []],   # i18n
+	"ed_rot_y": ["Teil drehen (Y-Achse)", [KEY_E], []],   # i18n
+	"ed_rot_z": ["Teil rollen (Z-Achse)", [KEY_R], []],   # i18n
+	"ed_mirror": ["Spiegelmodus", [KEY_X], []],   # i18n
+	"ed_delete": ["Teil löschen", [KEY_DELETE], []],   # i18n
+	"ed_view_reset": ["Kamera zurücksetzen", [KEY_V], []],   # i18n
+	"ed_drag_view": ["Widerstands-Ansicht", [KEY_T], []],   # i18n
+	"ed_paint": ["Pinsel-Werkzeug", [KEY_K], []],   # i18n
 }
 
 var bindings := {}   # action -> Array of keycodes (user overrides)
@@ -177,7 +177,7 @@ func load_settings() -> void:
 	units = cfg.get_value("u", "units", units)
 	day_speed = cfg.get_value("u", "day_speed", day_speed)
 	touch_controls = cfg.get_value("c", "touch", touch_controls)
-	colorblind = cfg.get_value("u", "colorblind", colorblind)
+	show_tips = cfg.get_value("u", "tips", show_tips)
 	bindings = cfg.get_value("c", "bindings", {})
 
 
@@ -194,7 +194,7 @@ func save_settings() -> void:
 	cfg.set_value("u", "units", units)
 	cfg.set_value("u", "day_speed", day_speed)
 	cfg.set_value("c", "touch", touch_controls)
-	cfg.set_value("u", "colorblind", colorblind)
+	cfg.set_value("u", "tips", show_tips)
 	cfg.set_value("c", "bindings", bindings)
 	cfg.save(PATH)
 	EventBus.settings_changed.emit()

@@ -570,7 +570,7 @@ func stats(cargo: Array = []) -> Dictionary:
 		var adj := AircraftBuilder.adjacency(design)
 		var con := AircraftBuilder.connected(design, adj, {})
 		if con.size() < design.count():
-			s.warnings.append("Nicht alle Teile sind verbunden")
+			s.warnings.append("Nicht alle Teile sind verbunden")   # i18n
 	return s
 
 

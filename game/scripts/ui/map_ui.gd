@@ -351,11 +351,11 @@ func _mission_goal_name(m: Dictionary) -> String:
 
 static func _surface_name(s: String) -> String:
 	match s:
-		"grass": return "Gras"
-		"asphalt": return "Asphalt"
-		"snow": return "Schnee"
-		"water": return "Wasser"
-		"dirt": return "Erde"
+		"grass": return "Gras"   # i18n
+		"asphalt": return "Asphalt"   # i18n
+		"snow": return "Schnee"   # i18n
+		"water": return "Wasser"   # i18n
+		"dirt": return "Erde"   # i18n
 	return s
 
 
@@ -404,7 +404,7 @@ func _draw_map() -> void:
 			v.draw_line(c - dir * r * 0.4, c + dir * r * 0.4, Color(Pal.INK, 0.6), 2.0)
 			v.draw_line(c + dir * r * 0.4, c + dir * r * 0.4 - dir.rotated(0.5) * 10.0, Color(Pal.INK, 0.6), 2.0)
 			v.draw_line(c + dir * r * 0.4, c + dir * r * 0.4 - dir.rotated(-0.5) * 10.0, Color(Pal.INK, 0.6), 2.0)
-			var label := {"rain": "Regen", "fog": "Nebel", "wind": "Gegenwind"}.get(z.type, z.type) as String
+			var label := {"rain": "Regen", "fog": "Nebel", "wind": "Gegenwind"}.get(z.type, z.type) as String   # i18n
 			_text(v, font, c + Vector2(0, 5), tr(label), 13, Pal.INK, Color(Pal.CREAM, 0.7))
 
 	# islands: names, locked storm fronts

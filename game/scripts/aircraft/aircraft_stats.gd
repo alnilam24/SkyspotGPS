@@ -21,7 +21,7 @@ static func compute(design: AircraftDesign, opts := {}) -> Dictionary:
 		"thrust_axis_y": 0.0, "electric": false,
 	}
 	if design.count() == 0:
-		s.warnings.append("Noch keine Teile")
+		s.warnings.append("Noch keine Teile")   # i18n
 		return s
 	var m_sum := 0.0
 	var m_pos := Vector3.ZERO
@@ -154,28 +154,28 @@ static func compute(design: AircraftDesign, opts := {}) -> Dictionary:
 static func _warnings(design: AircraftDesign, s: Dictionary, has_gear: bool, has_vtail: bool, has_htail: bool, fuel_ok: bool, engines: Array) -> void:
 	var w: Array = s.warnings
 	if design.cockpit().is_empty():
-		w.append("Kein Cockpit")
+		w.append("Kein Cockpit")  # i18n
 	if not has_gear:
-		w.append("Kein Fahrwerk")
+		w.append("Kein Fahrwerk")  # i18n
 	if not s.has_lift:
-		w.append("Keine Flügel")
+		w.append("Keine Flügel")  # i18n
 	if not has_htail or not has_vtail:
-		w.append("Kein Leitwerk – kaum steuerbar")
+		w.append("Kein Leitwerk – kaum steuerbar")  # i18n
 	if engines.is_empty():
-		w.append("Kein Motor")
+		w.append("Kein Motor")  # i18n
 	elif not fuel_ok:
-		w.append("Kein Treibstoff / Akku für die Motoren")
+		w.append("Kein Treibstoff / Akku für die Motoren")  # i18n
 	if s.has_lift and not engines.is_empty():
 		if s.v_max <= 0.0 or s.v_takeoff > s.v_max:
-			w.append("Zu schwer zum Abheben")
+			w.append("Zu schwer zum Abheben")  # i18n
 		var dz: float = (s.com as Vector3).z - (s.col as Vector3).z    # +z = backwards
 		if dz > 0.05:
-			w.append("Schwerpunkt hinter Auftriebsmittelpunkt – instabil")
+			w.append("Schwerpunkt hinter Auftriebsmittelpunkt – instabil")  # i18n
 		elif dz < -1.2:
-			w.append("Schwerpunkt weit vorn – Höhenruder wird schwer")
+			w.append("Schwerpunkt weit vorn – Höhenruder wird schwer")  # i18n
 		if s.v_takeoff > s.max_speed_struct * 0.9:
-			w.append("Abhebegeschwindigkeit nahe der Strukturgrenze")
+			w.append("Abhebegeschwindigkeit nahe der Strukturgrenze")  # i18n
 	if has_gear and s.gear_load < s.mass * Aero.G * 1.2:
-		w.append("Fahrwerk zu schwach für dieses Gewicht")
+		w.append("Fahrwerk zu schwach für dieses Gewicht")  # i18n
 	if design.count() > AircraftDesign.MAX_PARTS:
-		w.append("Zu viele Teile")
+		w.append("Zu viele Teile")  # i18n

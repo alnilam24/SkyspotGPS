@@ -41,6 +41,10 @@ func _ready() -> void:
 	EventBus.landed.connect(func(ap, _s): Story.on_landed(ap))
 	EventBus.mission_completed.connect(func(m, _st, _r): Story.on_mission_completed(m))
 	EventBus.research_unlocked.connect(func(_id): Story.check())
+	EventBus.landed.connect(func(ap, _s): Tutorial.on_landed(ap))
+	EventBus.mission_completed.connect(func(_m, _st, _r): Tutorial.on_mission_completed())
+	EventBus.research_unlocked.connect(func(_id): Tutorial.on_research())
+	EventBus.tutorial_event.connect(Tutorial.on_event)
 	new_game("campaign")
 
 

@@ -46,7 +46,11 @@ Godot 4.7.2 liegt als `godot` im PATH; Web-Templates unter
 - Ein Flugzeug = **ein** `RigidBody3D` mit zusammengeführtem Mesh (Leistung!), max. 150 Teile.
 - Statistik-Panel und Flugmodell nutzen dieselbe Physik (`Aero`), damit Zahlen und Flug übereinstimmen.
 - Texte im Code auf Deutsch mit `tr()`; Übersetzung in `translations/texte.csv`.
-  Statische Funktionen nutzen `TranslationServer.translate()`.
+  Statische Funktionen nutzen `TranslationServer.translate()` (oder ein lokales `_tr()`).
+  Texte in Konstanten/Arrays, die erst später durch `tr()` laufen: Zeile mit `# i18n` markieren.
+  Ablauf: `python3 tools/extract_texts.py` → fehlende Texte (`--missing`) in `tools/i18n/*.json`
+  übersetzen → `python3 tools/apply_translations.py` → `godot --headless --path game --import`.
+  `test_polish` prüft, dass alle Datentexte übersetzt sind.
 - Spielstand in `user://` (Autosave), Export/Import als Datei.
 
 ## Fallen in GDScript / Godot
@@ -66,7 +70,8 @@ Godot 4.7.2 liegt als `godot` im PATH; Web-Templates unter
 - Die Karte (`MapUI`) wird zeilenweise gebacken (`MapUI.bake_step`, läuft schon im Hauptmenü an).
 - Dev-Helfer für das Screenshot-Werkzeug in `main.gd`: `dev_build`, `dev_accept_first`,
   `dev_fly_to:<insel>`, `dev_time:<stunde>`, `show_map`, `dev_dialog_next`, `dev_challenge:<id>`,
-  `dev_challenge_done:<sekunden>`, `show_challenges`, `show_creative`.
+  `dev_challenge_done:<sekunden>`, `show_challenges`, `show_creative`, `show_settings`, `show_lexicon`,
+  `dev_tutorial`, `dev_lang:en` (Sprache ohne Speichern), `dev_perf` (Draw-Calls, Speicher → Konsole).
 - Geschichte: `Story` (statisch) + `data/story.json`; die EventBus-Anbindung sitzt in `GameState._ready`,
   damit sie auch in Tests greift. Dialogzeilen wartet `main._process` ab und zeigt sie mit `DialogUI`.
 - Bestenliste liegt getrennt vom Spielstand in `user://bestenliste.json` (`Leaderboard`).

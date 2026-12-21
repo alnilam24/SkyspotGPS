@@ -15,6 +15,7 @@ func _ready() -> void:
 	near = 0.3
 	far = Settings.view_distance * 1.3
 	fov = 68.0
+	EventBus.settings_changed.connect(func(): far = Settings.view_distance * 1.3)
 
 
 func set_target(a: Aircraft) -> void:
