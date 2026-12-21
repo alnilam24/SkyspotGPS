@@ -96,3 +96,55 @@ func test_overspeed_breaks_wooden_wing() -> void:
 	check(not a.is_crashed, "Cockpit hält länger als die Holzflügel")
 	holder.queue_free()
 	await tree.physics_frame
+
+
+func _sea_plane(parent: Node, floats: bool) -> Aircraft:
+	var dd: Dictionary = DB.presets.starter.design.duplicate(true)
+	if floats:
+		dd.parts = dd.parts.filter(func(p): return p.id != "gear_nose")
+		for p in dd.parts:
+			if p.id == "gear_fixed":
+				p.id = "gear_float"
+	var a := Aircraft.new()
+	parent.add_child(a)
+	a.test_flight = true
+	a.setup(AircraftDesign.from_dict(dd), [])
+	a.global_position = Vector3(0, -a.lowest_point() + 0.6, 0)
+	return a
+
+
+func test_floats_keep_the_plane_on_water() -> void:
+	fresh_game()
+	var holder := Node3D.new()
+	root.add_child(holder)
+	var a := _sea_plane(holder, true)
+	var why := [""]
+	a.crashed.connect(func(r): why[0] = r)
+	for i in 60 * 4:
+		await tree.physics_frame
+	check(not a.is_crashed, "schwimmt (%s)" % why[0])
+	check(a.on_water, "liegt auf dem Wasser")
+	check(absf(a.global_position.y) < 3.0, "sinkt nicht (y %.2f)" % a.global_position.y)
+	# taxi on the water
+	a.throttle = 0.6
+	for i in 60 * 4:
+		await tree.physics_frame
+	check(a.ground_speed > 3.0, "fährt auf dem Wasser (%.1f m/s)" % a.ground_speed)
+	check(not a.is_crashed, "bleibt heil beim Wassertaxi")
+	holder.queue_free()
+	await tree.physics_frame
+
+
+func test_wheels_on_water_crash() -> void:
+	fresh_game()
+	var holder := Node3D.new()
+	root.add_child(holder)
+	var a := _sea_plane(holder, false)
+	a.linear_velocity = Vector3(0, -2, -25)
+	for i in 60 * 5:
+		await tree.physics_frame
+		if a.is_crashed:
+			break
+	check(a.is_crashed, "ohne Schwimmer: Bruchlandung im Wasser")
+	holder.queue_free()
+	await tree.physics_frame

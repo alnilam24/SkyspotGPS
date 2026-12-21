@@ -7,6 +7,7 @@ signal open_pause()
 signal open_map()
 signal crashed(reason: String)
 signal test_flight_done()
+signal waypoint_reached()
 
 const HUD := preload("res://scripts/ui/hud.gd")
 const TouchFlight := preload("res://scripts/ui/touch_flight.gd")
@@ -130,7 +131,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("booster"):
 		aircraft.fire_booster()
 	elif event.is_action_pressed("lights"):
-		aircraft.lights_on = not aircraft.lights_on
+		if aircraft.has_util("light"):
+			aircraft.lights_on = not aircraft.lights_on
+		else:
+			EventBus.toast.emit(tr("Kein Scheinwerfer eingebaut"), "info")
 	elif event.is_action_pressed("camera"):
 		cam.cycle()
 	elif event.is_action_pressed("map"):
@@ -228,6 +232,7 @@ func _process(delta: float) -> void:
 		_discoveries()
 	_challenge_logic(delta)
 	_ground_logic(delta)
+	_check_waypoint()
 	hud.update_from(a, _hud_info())
 	_prev_ground = a.on_ground
 
@@ -272,7 +277,14 @@ func _hud_info() -> Dictionary:
 	info.mission_text = "\n".join(mt)
 	info.fragile_limit = fragile
 	info.comfort = comfort
-	info.storm = not world.storm_at(a.global_position).is_empty()
+	var storm := world.storm_at(a.global_position)
+	if not storm.is_empty():
+		var rid := MapUI.island_research(storm.id)
+		info.storm = tr("Sturmfront vor %s! Gebiet noch gesperrt – kehr um.") % tr(storm.name)
+		if rid != "":
+			info.storm += " " + tr("(Forschung: %s)") % tr(DB.research[rid].name)
+	elif world.edge_factor(a.global_position) > 0.0:
+		info.storm = tr("Rand des Archipels – hier geht es nicht weiter. Kehr um.")
 	info.terrain_warn = a.agl < 40.0 and a.vertical_speed < -9.0 and not a.on_ground
 	var ap := world.airport_at(a.global_position)
 	if a.on_ground and a.ground_speed < 2.5 and not ap.is_empty() and not test_flight:
@@ -282,6 +294,24 @@ func _hud_info() -> Dictionary:
 	if a.on_ground and a.throttle == 0.0 and a.ground_speed < 1.0 and ap.is_empty() and not test_flight:
 		info.prompt = tr("Gas geben (W / Shift), um zu rollen")
 	return info
+
+
+## Data the map needs about the aircraft.
+func map_info() -> Dictionary:
+	var b := aircraft.global_transform.basis
+	return {"pos": aircraft.global_position, "heading": atan2(-b.z.x, b.z.z), "range_km": float(_stats_cache.get("range_km", 0.0))}
+
+
+func _check_waypoint() -> void:
+	if waypoint == Vector3.INF:
+		return
+	var p := aircraft.global_position
+	if Vector2(p.x - waypoint.x, p.z - waypoint.z).length() < 150.0:
+		waypoint = Vector3.INF
+		_refresh_markers()
+		waypoint_reached.emit()
+		Sfx.play("coin")
+		EventBus.toast.emit(tr("Wegpunkt erreicht."), "good")
 
 
 func _target() -> Dictionary:
@@ -553,6 +583,8 @@ func _on_crash(reason: String) -> void:
 
 func _refresh_markers() -> void:
 	world.clear_markers()
+	if waypoint != Vector3.INF:
+		world.add_marker(waypoint, 0.0, "waypoint")
 	for m in GameState.missions_active:
 		if m.target.is_empty():
 			continue

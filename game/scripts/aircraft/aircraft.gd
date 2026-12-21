@@ -219,7 +219,16 @@ func _collect_physics() -> void:
 			w["compress"] = 0.0
 			w["contact"] = false
 			w["broken"] = false
-			_wheels.append(w)
+			if w.float:
+				# a float is long: it carries at its bow and stern, which keeps the nose out of the water
+				var along := (PartGeo.xform(p).basis * Vector3(0, 0, 1)).normalized() * float(d.size[2]) * 0.4
+				for sgn in [-1.0, 1.0]:
+					var wf := w.duplicate()
+					wf["top"] = (w.top as Vector3) + along * sgn
+					wf["buoy"] = float(w.buoy) * 0.5
+					_wheels.append(wf)
+			else:
+				_wheels.append(w)
 			if d.gear.retract:
 				_retract_cda += PartGeo.drag(p)
 		if d.has("engine"):
@@ -337,12 +346,14 @@ func _integrate_forces(st: PhysicsDirectBodyState3D) -> void:
 	if world:
 		rho = world.density_at(pos)
 		wind = world.wind_at(pos)
+	if world and not on_ground:
+		_storm_push(st, gb, world.push_at(pos))
 	var v_air := v - wind
 	airspeed = v_air.length()
 	ground_speed = Vector2(v.x, v.z).length()
 	vertical_speed = v.y
 	altitude = pos.y
-	agl = pos.y - (world.height_at(pos.x, pos.z) if world else 0.0)
+	agl = pos.y - (maxf(world.height_at(pos.x, pos.z), 0.0) if world else 0.0)
 	flight_time += dt
 	distance_flown += ground_speed * dt
 	_autopilot(dt)
@@ -457,6 +468,46 @@ func _integrate_forces(st: PhysicsDirectBodyState3D) -> void:
 
 ## While the pilot leaves the stick centred in the air, slowly trim out any pitch rate so
 ## the plane holds its attitude (arcade-friendly; real stability still shows when slowing).
+## Locked areas / map edge: yaw the nose round towards `push` and drift the plane back.
+func _storm_push(st: PhysicsDirectBodyState3D, gb: Basis, push: Vector3) -> void:
+	var k := push.length()
+	if k < 0.01:
+		return
+	var away := push / k
+	var fwd := -gb.z
+	fwd.y = 0.0
+	if fwd.length() < 0.1:
+		return
+	fwd = fwd.normalized()
+	var turn := fwd.cross(away).y                  # >0: target is to the left
+	if fwd.dot(away) < 0.0:
+		turn = 1.0 if turn >= 0.0 else -1.0        # facing straight in: turn hard
+	var av := st.angular_velocity
+	st.apply_torque(Vector3.UP * (turn * 0.5 - av.y) * inertia.y * 2.0 * k)
+	# keep wings and nose near level so the turn never becomes a spiral dive
+	var right := gb.x
+	var right_h := Vector3(right.x, 0.0, right.z).normalized()
+	var nose := -gb.z
+	var nose_h := Vector3(nose.x, 0.08, nose.z).normalized()
+	var lvl := right.cross(right_h) * 3.0 + nose.cross(nose_h) * 2.0
+	var av_rp := av - Vector3.UP * av.y
+	var avg_i := (inertia.x + inertia.z) * 0.5
+	st.apply_torque((lvl - av_rp * 1.5) * avg_i * 2.0 * k)
+	# bend the flight path itself (the tail would otherwise keep the nose in the airflow)
+	var vh := Vector3(st.linear_velocity.x, 0.0, st.linear_velocity.z)
+	if vh.length() > 3.0:
+		var side := Vector3.UP.cross(vh.normalized())     # points left of the path
+		var sgn := 1.0 if side.dot(away) >= 0.0 else -1.0
+		if vh.normalized().dot(away) > 0.7:
+			sgn = 0.0                                       # already heading out
+		st.apply_central_force(side * sgn * vh.length() * 0.3 * mass * k)
+	var vel := st.linear_velocity
+	if vel.dot(away) < 0.0:
+		st.apply_central_force(away * mass * 1.5 * k)      # only pushes while flying inwards
+	if stress > 0.8 and vel.length() > 1.0:
+		st.apply_central_force(-vel.normalized() * mass * 4.0 * k)   # never break up in the storm
+
+
 func _auto_trim(st: PhysicsDirectBodyState3D, dt: float) -> void:
 	if on_ground or absf(pitch_in) > 0.05 or airspeed < 12.0:
 		return

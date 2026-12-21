@@ -909,8 +909,8 @@
    ]
   ],
   "handed": true,
-  "max_speed": 58,
-  "max_g": 4.5
+  "max_speed": 68,
+  "max_g": 5.0
  },
  {
   "id": "w_hl_m",
@@ -996,8 +996,8 @@
    ]
   ],
   "handed": true,
-  "max_speed": 58,
-  "max_g": 4.5
+  "max_speed": 68,
+  "max_g": 5.0
  },
  {
   "id": "w_hl_l",
@@ -1083,8 +1083,8 @@
    ]
   ],
   "handed": true,
-  "max_speed": 58,
-  "max_g": 4.5
+  "max_speed": 68,
+  "max_g": 5.0
  },
  {
   "id": "w_hl_m_alu",
@@ -1344,8 +1344,8 @@
    ]
   ],
   "handed": true,
-  "max_speed": 58,
-  "max_g": 4.5
+  "max_speed": 68,
+  "max_g": 5.0
  },
  {
   "id": "w_ld_s",

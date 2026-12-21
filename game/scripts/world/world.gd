@@ -65,10 +65,6 @@ func wind_at(p: Vector3) -> Vector3:
 		if d < 1.6:
 			var iw: Array = isl.wind
 			w += Vector3(iw[0], 0, iw[1]) * (1.0 - smoothstep(1.0, 1.6, d))
-			if not GameState.islands_unlocked.has(isl.id):
-				# storm front around locked islands pushes you back
-				var away := Vector3(p.x - c[0], 0, p.z - c[1]).normalized()
-				w += away * 26.0 * (1.0 - smoothstep(1.1, 1.6, d))
 	for z in weather_zones:
 		var dd := Vector2(p.x, p.z).distance_to(z.pos)
 		if dd < z.radius:
@@ -82,6 +78,31 @@ func wind_at(p: Vector3) -> Vector3:
 	return w * clampf(0.35 + agl / 120.0, 0.35, 1.0)
 
 
+## Storm fronts around locked islands and the archipelago edge turn the plane around instead
+## of destroying it: returns the horizontal direction to fly (length 0..1 = strength).
+## It is applied as a steering push, not as wind, so it never adds airspeed.
+func push_at(p: Vector3) -> Vector3:
+	var out := Vector3.ZERO
+	for isl in DB.islands.values():
+		if GameState.islands_unlocked.has(isl.id):
+			continue
+		var c: Array = isl.center
+		var d := Vector2(p.x - c[0], p.z - c[1]).length() / float(isl.radius)
+		if d < 1.6:
+			out += Vector3(p.x - c[0], 0, p.z - c[1]).normalized() * (1.0 - smoothstep(1.15, 1.6, d))
+	var e := edge_factor(p)
+	if e > 0.0:
+		out += -Vector3(p.x, 0, p.z).normalized() * e
+	return out.limit_length(1.0)
+
+
+## 0 inside the archipelago, rising to 1 at the map border (size/2).
+func edge_factor(p: Vector3) -> float:
+	var half := float(DB.world.get("size", 16000)) * 0.5
+	var d := maxf(absf(p.x), absf(p.z))
+	return smoothstep(half - 700.0, half, d)
+
+
 func turbulence_at(p: Vector3) -> float:
 	var t := 0.0
 	var isl := terrain.island_at(p.x, p.z)
@@ -89,7 +110,7 @@ func turbulence_at(p: Vector3) -> float:
 		var agl := p.y - maxf(terrain.height(p.x, p.z), 0.0)
 		t += float(isl.get("turbulence", 0.0)) * clampf(1.0 - agl / 350.0, 0.0, 1.0) * 0.12
 		if not GameState.islands_unlocked.has(isl.id):
-			t += 0.35
+			t += 0.12
 	for z in weather_zones:
 		if z.type in ["rain", "wind"] and Vector2(p.x, p.z).distance_to(z.pos) < z.radius:
 			t += 0.06
@@ -587,6 +608,8 @@ func update_daylight() -> void:
 	var elev := day_f * 70.0
 	var az := (t / 24.0) * 360.0 + 90.0
 	sun.rotation_degrees = Vector3(-maxf(elev, 6.0), az, 0)
+	# below the horizon the light stays as a faint moon glow, but no dark disc in the sky
+	sun.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_AND_SKY if day_f > 0.08 else DirectionalLight3D.SKY_MODE_LIGHT_ONLY
 	var light := clampf(day_f * 1.6 + 0.15, 0.06, 1.0)
 	var dusk := clampf(1.0 - absf(day_f) * 3.0, 0.0, 1.0)
 	sun.light_energy = light * 0.06
@@ -699,6 +722,17 @@ func add_marker(pos: Vector3, radius: float, kind: String) -> void:
 			ring.material_override = rm
 			ring.position = Vector3(pos.x, h + 2.0, pos.z)
 			_markers.add_child(ring)
+		"waypoint":
+			var col := CylinderMesh.new()
+			col.top_radius = 4.0
+			col.bottom_radius = 4.0
+			col.height = 600.0
+			col.radial_segments = 8
+			col.cap_top = false
+			col.cap_bottom = false
+			mi.mesh = col
+			m.albedo_color = Color(1.0, 0.75, 0.25, 0.45)
+			mi.position = Vector3(pos.x, maxf(terrain.height(pos.x, pos.z), 0.0) + 300.0, pos.z)
 		"target":
 			var tor2 := TorusMesh.new()
 			tor2.inner_radius = radius * 0.8

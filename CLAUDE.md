@@ -61,4 +61,9 @@ Godot 4.7.2 liegt als `godot` im PATH; Web-Templates unter
 - Form-Änderungen während der Physik nur per `call_deferred`.
 - `MeshGen.part_mesh(p)` enthält schon Drehung + Spiegelung des Teils: Knoten nur verschieben.
 - Licht im Compatibility-Renderer ist sehr empfindlich: Sonnenenergie um 0.06–0.08 wirkt „normal“.
+- Gesperrte Inseln und der Kartenrand wirken über `World.push_at()` als Lenk-Schub
+  (`Aircraft._storm_push`), nie als Wind – Wind würde die Fluggeschwindigkeit erhöhen und Flügel brechen.
+- Die Karte (`MapUI`) wird zeilenweise gebacken (`MapUI.bake_step`, läuft schon im Hauptmenü an).
+- Dev-Helfer für das Screenshot-Werkzeug in `main.gd`: `dev_build`, `dev_accept_first`,
+  `dev_fly_to:<insel>`, `dev_time:<stunde>`, `show_map`.
 - Touch erzeugt zusätzlich emulierte Mausereignisse (`DEVICE_ID_EMULATION`); 3D-Eingaben ignorieren diese.

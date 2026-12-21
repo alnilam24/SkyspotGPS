@@ -13,6 +13,10 @@ func test_starter_has_sensible_numbers() -> void:
 	check(s.mass_full > s.mass_empty, "vollgetankt schwerer")
 	check(s.v_takeoff > 18.0 and s.v_takeoff < 35.0, "Abhebegeschwindigkeit %.1f m/s" % s.v_takeoff)
 	check(s.v_max > s.v_takeoff, "fliegt schneller als Abhebegeschwindigkeit")
+	var vlim := 999.0
+	for p in _starter().parts:
+		vlim = minf(vlim, float(DB.part(p.id).get("max_speed", 999.0)))
+	check(s.v_max < vlim * 0.85, "Vollgas im Geradeausflug bricht nichts (v_max %.1f, Grenze %.1f m/s)" % [s.v_max, vlim])
 	check(s.v_cruise > 0.0 and s.v_cruise <= s.v_max, "Reisegeschwindigkeit")
 	check(s.range_km > 5.0 and s.range_km < 30.0, "Reichweite %.1f km" % s.range_km)
 	check(s.com.z < s.col.z, "Schwerpunkt vor Auftriebsmittelpunkt (%.2f / %.2f)" % [s.com.z, s.col.z])

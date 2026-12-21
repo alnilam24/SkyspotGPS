@@ -21,6 +21,7 @@ var state := "menu"                # menu / flight / hangar
 var overlay_kind := ""
 var _menu_angle := 0.0
 var _autosave_timer := 0.0
+var waypoint := Vector3.INF        # survives station visits and respawns
 
 
 func _ready() -> void:
@@ -47,6 +48,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if not MapUI.baked():
+		MapUI.bake_step(world.terrain, 3.0)
 	if state == "menu":
 		_menu_angle += delta * 0.04
 		var c := Vector3(0, 0, 120)
@@ -177,7 +180,10 @@ func go_flight(airport_id: String, opts := {}) -> void:
 	flight.open_pause.connect(show_pause)
 	flight.crashed.connect(_on_crash)
 	flight.open_station.connect(_on_station)
-	flight.open_map.connect(func(): EventBus.toast.emit(tr("Die Karte kommt mit der Navigation-Forschung."), "info"))
+	flight.open_map.connect(func(): show_map())
+	flight.waypoint = waypoint
+	flight.refresh()
+	flight.waypoint_reached.connect(func(): waypoint = Vector3.INF)
 
 
 func show_pause() -> void:
@@ -264,7 +270,7 @@ func _on_station(ap_id: String, tab := "missions") -> void:
 		go_flight(ap_id))
 	st.open_hangar.connect(go_hangar)
 	st.open_research.connect(func(): show_research(func(): _on_station(ap_id, "missions")))
-	st.open_map.connect(func(): EventBus.toast.emit(tr("Die Karte kommt mit der Navigation-Forschung."), "info"))
+	st.open_map.connect(func(): show_map(func(): _on_station(ap_id, "missions")))
 
 
 ## Landing at an airport delivers everything destined for it and shows the rating.
@@ -351,6 +357,34 @@ func _leave_hangar() -> void:
 	go_flight(GameState.current_airport)
 
 
+## Map overlay (pauses the game). on_close re-opens whatever was open before (e.g. the station).
+func show_map(on_close: Callable = Callable()) -> void:
+	if flight == null:
+		return
+	_close_overlay()
+	var m := MapUI.new()
+	var a: Aircraft = flight.aircraft
+	var opts := {"waypoint": waypoint, "weather": world.weather_zones}
+	if a and not a.is_crashed:
+		var info: Dictionary = flight.map_info()
+		opts.merge(info)
+	m.setup(world.terrain, opts)
+	m.process_mode = Node.PROCESS_MODE_ALWAYS
+	ui_layer.add_child(m)
+	overlay = m
+	overlay_kind = "map"
+	get_tree().paused = true
+	m.waypoint_changed.connect(func(p: Vector3):
+		waypoint = p
+		if flight:
+			flight.waypoint = p
+			flight.refresh())
+	m.closed.connect(func():
+		_close_overlay()
+		if on_close.is_valid():
+			on_close.call())
+
+
 func show_research(on_close: Callable = Callable()) -> void:
 	_close_overlay()
 	var r := ResearchUI.new()
@@ -381,3 +415,21 @@ func dev_accept_first() -> void:
 			MissionManager.accept(m)
 			break
 	_on_station(GameState.current_airport, "load")
+
+
+## Developer helper (screenshot tool): put the plane in the air heading for an island.
+func dev_fly_to(island_id: String) -> void:
+	if flight == null:
+		return
+	var c: Array = DB.islands[island_id].center
+	var r := float(DB.islands[island_id].radius)
+	var goal := Vector3(c[0], 0, c[1])
+	var start := goal + (Vector3.ZERO - goal).normalized() * r * 1.5 + Vector3(0, 320, 0)
+	flight._spawn_air({"spawn": [start.x, start.y, start.z], "to": DB.islands[island_id].airports[0].id, "speed": 45.0})
+
+
+## Developer helper (screenshot tool): set the clock, e.g. dev_time:22 for night.
+func dev_time(h: String) -> void:
+	GameState.time_of_day = float(h)
+	if flight and flight.aircraft:
+		flight.aircraft.lights_on = flight.aircraft.has_util("light") and (float(h) > 19.0 or float(h) < 6.0)

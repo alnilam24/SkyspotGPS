@@ -87,10 +87,13 @@ func _ready() -> void:
 	_mission.add_theme_constant_override("outline_size", 6)
 	add_child(_mission)
 	# --- big warning
-	_warn = UI.label("", 30, Pal.BAD)
-	UI.place(_warn, Vector2(0.5, 0.5), Vector2(-300, -170), Vector2(600, 40))
-	_warn.custom_minimum_size.x = 600
+	_warn = UI.label("", 26, Pal.BAD)
+	UI.place(_warn, Vector2(0.5, 0.5), Vector2(-360, -190), Vector2(720, 80))
+	_warn.custom_minimum_size.x = 720
 	_warn.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_warn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_warn.add_theme_color_override("font_outline_color", Pal.CREAM)
+	_warn.add_theme_constant_override("outline_size", 6)
 	_warn.add_theme_color_override("font_outline_color", Pal.CREAM)
 	_warn.add_theme_constant_override("outline_size", 8)
 	add_child(_warn)
@@ -149,7 +152,7 @@ func update_from(a: Aircraft, info: Dictionary) -> void:
 		st.append(tr("Bremsschirm"))
 	if a.autopilot:
 		st.append(tr("Autopilot"))
-	if a.lights_on:
+	if a.lights_on and a.has_util("light"):
 		st.append(tr("Licht"))
 	_status.text = " · ".join(st)
 	_gmeter.text = ""
@@ -171,8 +174,8 @@ func update_from(a: Aircraft, info: Dictionary) -> void:
 		warn = tr("STRÖMUNGSABRISS – Nase runter!")
 	elif a.stress >= Aircraft.STRESS_WARN:
 		warn = tr("Strukturbelastung kritisch!")
-	elif info.get("storm", false):
-		warn = tr("Sturmfront! Gebiet noch nicht freigeschaltet – kehr um.")
+	elif str(info.get("storm", "")) != "":
+		warn = info.storm
 	elif a.fuel_empty and not a.on_ground:
 		warn = tr("Treibstoff leer – Gleitflug!")
 	elif info.get("terrain_warn", false):
