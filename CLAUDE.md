@@ -65,5 +65,9 @@ Godot 4.7.2 liegt als `godot` im PATH; Web-Templates unter
   (`Aircraft._storm_push`), nie als Wind – Wind würde die Fluggeschwindigkeit erhöhen und Flügel brechen.
 - Die Karte (`MapUI`) wird zeilenweise gebacken (`MapUI.bake_step`, läuft schon im Hauptmenü an).
 - Dev-Helfer für das Screenshot-Werkzeug in `main.gd`: `dev_build`, `dev_accept_first`,
-  `dev_fly_to:<insel>`, `dev_time:<stunde>`, `show_map`.
+  `dev_fly_to:<insel>`, `dev_time:<stunde>`, `show_map`, `dev_dialog_next`, `dev_challenge:<id>`,
+  `dev_challenge_done:<sekunden>`, `show_challenges`, `show_creative`.
+- Geschichte: `Story` (statisch) + `data/story.json`; die EventBus-Anbindung sitzt in `GameState._ready`,
+  damit sie auch in Tests greift. Dialogzeilen wartet `main._process` ab und zeigt sie mit `DialogUI`.
+- Bestenliste liegt getrennt vom Spielstand in `user://bestenliste.json` (`Leaderboard`).
 - Touch erzeugt zusätzlich emulierte Mausereignisse (`DEVICE_ID_EMULATION`); 3D-Eingaben ignorieren diese.

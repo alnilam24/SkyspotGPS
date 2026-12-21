@@ -64,6 +64,29 @@ static func make(t: Dictionary, from: String, dests: Array, rng: RandomNumberGen
 	var units := rng.randi_range(int(t.units[0]), int(t.units[1]))
 	if cargo_id != "" and DB.cargo[cargo_id].cat == "bulky":
 		units = maxi(1, units / 2)
+	return build(t, from, to, cargo_id, units, rng, dests)
+
+
+## A story mission from its fixed description in story.json (see Story).
+static func build_story(spec: Dictionary, goal_id: String) -> Dictionary:
+	var t: Dictionary = DB.mission_types[spec.get("type", "delivery")]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(goal_id)
+	var m := build(t, spec.from, spec.get("to", ""), spec.get("cargo", ""), int(spec.get("units", 1)), rng)
+	if spec.has("target"):
+		var p: Array = spec.target
+		m.target.pos = p
+		var fp := DB.airport_pos(spec.from)
+		m.distance = Vector2(p[0], p[2]).distance_to(Vector2(fp.x, fp.z))
+	m.name = spec.get("name", m.name)
+	m.story = goal_id
+	m["who"] = spec.get("who", "")
+	m.reward = int(m.reward) + int(spec.get("bonus", 0))
+	m.fp = int(m.fp) + int(spec.get("fp_bonus", 0))
+	return m
+
+
+static func build(t: Dictionary, from: String, to: String, cargo_id: String, units: int, rng: RandomNumberGenerator, dests: Array = []) -> Dictionary:
 	var m := {
 		"uid": GameState.next_mission_uid(), "type": t.id, "name": t.name, "cargo": cargo_id, "units": units,
 		"delivered": 0, "from": from, "to": to, "stops": [], "reward": 0, "fp": int(t.fp),
@@ -73,7 +96,7 @@ static func make(t: Dictionary, from: String, dests: Array, rng: RandomNumberGen
 	match t.id:
 		"hopping":
 			var n := rng.randi_range(int(t.stops[0]), int(t.stops[1]))
-			var pool := dests.duplicate()
+			var pool := dests.duplicate() if not dests.is_empty() else [to]
 			var stops: Array = []
 			var last := from
 			dist = 0.0
@@ -166,6 +189,8 @@ static func accept(m: Dictionary) -> bool:
 	GameState.missions_active.append(m)
 	for b in GameState.boards.values():
 		b.missions.erase(m)
+	if str(m.get("story", "")) != "":
+		GameState.story.get("offers", {}).erase(m.story)
 	EventBus.mission_accepted.emit(m)
 	return true
 

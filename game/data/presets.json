@@ -1,18 +1,474 @@
 [
- {"id": "starter", "name": "Tillys Spatz", "desc": "Das kleine Holzflugzeug aus Tante Tillys Hangar.",
-  "design": {"name": "Tillys Spatz", "next_uid": 14, "parts": [
-   {"uid": 1, "id": "ck_nose", "pos": [0, 0, 0], "rot": [0, 0, 0, 1], "mir": false, "color": "f08a6c", "params": {}},
-   {"uid": 2, "id": "eng_piston", "pos": [0, 0, -1.6], "rot": [0, 0, 0, 1], "mir": false, "color": "", "params": {}},
-   {"uid": 3, "id": "tank_s", "pos": [0, 0, 1.6], "rot": [0, 0, 0, 1], "mir": false, "color": "e9d3a6", "params": {}},
-   {"uid": 4, "id": "fus_wood", "pos": [0, 0, 3.1], "rot": [0, 0, 0, 1], "mir": false, "color": "e9d3a6", "params": {}},
-   {"uid": 5, "id": "fus_tailcone", "pos": [0, 0, 4.9], "rot": [0, 0, 0, 1], "mir": false, "color": "e9d3a6", "params": {}},
-   {"uid": 6, "id": "w_hl_m", "pos": [0.5, 0, 1.6], "rot": [0, 0, 0, 1], "mir": false, "color": "fff8ec", "params": {}},
-   {"uid": 7, "id": "w_hl_m", "pos": [-0.5, 0, 1.6], "rot": [0, 0, 0, 1], "mir": true, "color": "fff8ec", "params": {}},
-   {"uid": 8, "id": "t_h_wood", "pos": [0.219, 0, 5.3], "rot": [0, 0, 0, 1], "mir": false, "color": "f08a6c", "params": {}},
-   {"uid": 9, "id": "t_h_wood", "pos": [-0.219, 0, 5.3], "rot": [0, 0, 0, 1], "mir": true, "color": "f08a6c", "params": {}},
-   {"uid": 10, "id": "t_v_wood", "pos": [0, 0.219, 5.3], "rot": [0, 0, 0, 1], "mir": false, "color": "f08a6c", "params": {}},
-   {"uid": 11, "id": "gear_nose", "pos": [0, -0.45, -1.6], "rot": [0, 0, 0, 1], "mir": false, "color": "", "params": {}},
-   {"uid": 12, "id": "gear_fixed", "pos": [1.94, -0.08, 1.6], "rot": [0, 0, 0, 1], "mir": false, "color": "", "params": {}},
-   {"uid": 13, "id": "gear_fixed", "pos": [-1.94, -0.08, 1.6], "rot": [0, 0, 0, 1], "mir": true, "color": "", "params": {}}
-  ]}}
+ {
+  "id": "starter",
+  "name": "Tillys Spatz",
+  "desc": "Das kleine Holzflugzeug aus Tante Tillys Hangar.",
+  "design": {
+   "name": "Tillys Spatz",
+   "next_uid": 14,
+   "parts": [
+    {
+     "uid": 1,
+     "id": "ck_nose",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rot": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "mir": false,
+     "color": "f08a6c",
+     "params": {}
+    },
+    {
+     "uid": 2,
+     "id": "eng_piston",
+     "pos": [
+      0,
+      0,
+      -1.6
+     ],
+     "rot": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "mir": false,
+     "color": "",
+     "params": {}
+    },
+    {
+     "uid": 3,
+     "id": "tank_s",
+     "pos": [
+      0,
+      0,
+      1.6
+     ],
+     "rot": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "mir": false,
+     "color": "e9d3a6",
+     "params": {}
+    },
+    {
+     "uid": 4,
+     "id": "fus_wood",
+     "pos": [
+      0,
+      0,
+      3.1
+     ],
+     "rot": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "mir": false,
+     "color": "e9d3a6",
+     "params": {}
+    },
+    {
+     "uid": 5,
+     "id": "fus_tailcone",
+     "pos": [
+      0,
+      0,
+      4.9
+     ],
+     "rot": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "mir": false,
+     "color": "e9d3a6",
+     "params": {}
+    },
+    {
+     "uid": 6,
+     "id": "w_hl_m",
+     "pos": [
+      0.5,
+      0,
+      1.6
+     ],
+     "rot": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "mir": false,
+     "color": "fff8ec",
+     "params": {}
+    },
+    {
+     "uid": 7,
+     "id": "w_hl_m",
+     "pos": [
+      -0.5,
+      0,
+      1.6
+     ],
+     "rot": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "mir": true,
+     "color": "fff8ec",
+     "params": {}
+    },
+    {
+     "uid": 8,
+     "id": "t_h_wood",
+     "pos": [
+      0.219,
+      0,
+      5.3
+     ],
+     "rot": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "mir": false,
+     "color": "f08a6c",
+     "params": {}
+    },
+    {
+     "uid": 9,
+     "id": "t_h_wood",
+     "pos": [
+      -0.219,
+      0,
+      5.3
+     ],
+     "rot": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "mir": true,
+     "color": "f08a6c",
+     "params": {}
+    },
+    {
+     "uid": 10,
+     "id": "t_v_wood",
+     "pos": [
+      0,
+      0.219,
+      5.3
+     ],
+     "rot": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "mir": false,
+     "color": "f08a6c",
+     "params": {}
+    },
+    {
+     "uid": 11,
+     "id": "gear_nose",
+     "pos": [
+      0,
+      -0.45,
+      -1.6
+     ],
+     "rot": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "mir": false,
+     "color": "",
+     "params": {}
+    },
+    {
+     "uid": 12,
+     "id": "gear_fixed",
+     "pos": [
+      1.94,
+      -0.08,
+      1.6
+     ],
+     "rot": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "mir": false,
+     "color": "",
+     "params": {}
+    },
+    {
+     "uid": 13,
+     "id": "gear_fixed",
+     "pos": [
+      -1.94,
+      -0.08,
+      1.6
+     ],
+     "rot": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "mir": true,
+     "color": "",
+     "params": {}
+    }
+   ]
+  }
+ },
+ {
+  "id": "floater",
+  "name": "Wasserflitzer",
+  "desc": "Tillys Spatz auf Schwimmern: startet und landet auf dem Wasser.",
+  "design": {
+   "name": "Wasserflitzer",
+   "next_uid": 14,
+   "parts": [
+    {
+     "uid": 1,
+     "id": "ck_nose",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rot": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "mir": false,
+     "color": "f08a6c",
+     "params": {}
+    },
+    {
+     "uid": 2,
+     "id": "eng_piston",
+     "pos": [
+      0,
+      0,
+      -1.6
+     ],
+     "rot": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "mir": false,
+     "color": "",
+     "params": {}
+    },
+    {
+     "uid": 3,
+     "id": "tank_s",
+     "pos": [
+      0,
+      0,
+      1.6
+     ],
+     "rot": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "mir": false,
+     "color": "e9d3a6",
+     "params": {}
+    },
+    {
+     "uid": 4,
+     "id": "fus_wood",
+     "pos": [
+      0,
+      0,
+      3.1
+     ],
+     "rot": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "mir": false,
+     "color": "e9d3a6",
+     "params": {}
+    },
+    {
+     "uid": 5,
+     "id": "fus_tailcone",
+     "pos": [
+      0,
+      0,
+      4.9
+     ],
+     "rot": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "mir": false,
+     "color": "e9d3a6",
+     "params": {}
+    },
+    {
+     "uid": 6,
+     "id": "w_hl_m",
+     "pos": [
+      0.5,
+      0,
+      1.6
+     ],
+     "rot": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "mir": false,
+     "color": "fff8ec",
+     "params": {}
+    },
+    {
+     "uid": 7,
+     "id": "w_hl_m",
+     "pos": [
+      -0.5,
+      0,
+      1.6
+     ],
+     "rot": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "mir": true,
+     "color": "fff8ec",
+     "params": {}
+    },
+    {
+     "uid": 8,
+     "id": "t_h_wood",
+     "pos": [
+      0.219,
+      0,
+      5.3
+     ],
+     "rot": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "mir": false,
+     "color": "f08a6c",
+     "params": {}
+    },
+    {
+     "uid": 9,
+     "id": "t_h_wood",
+     "pos": [
+      -0.219,
+      0,
+      5.3
+     ],
+     "rot": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "mir": true,
+     "color": "f08a6c",
+     "params": {}
+    },
+    {
+     "uid": 10,
+     "id": "t_v_wood",
+     "pos": [
+      0,
+      0.219,
+      5.3
+     ],
+     "rot": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "mir": false,
+     "color": "f08a6c",
+     "params": {}
+    },
+    {
+     "uid": 12,
+     "id": "gear_float",
+     "pos": [
+      1.94,
+      -0.08,
+      1.6
+     ],
+     "rot": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "mir": false,
+     "color": "",
+     "params": {}
+    },
+    {
+     "uid": 13,
+     "id": "gear_float",
+     "pos": [
+      -1.94,
+      -0.08,
+      1.6
+     ],
+     "rot": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "mir": true,
+     "color": "",
+     "params": {}
+    }
+   ]
+  }
+ }
 ]

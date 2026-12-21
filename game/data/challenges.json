@@ -1,1 +1,16 @@
-[]
+[
+ {"id": "ch_morning", "name": "Morgenrunde", "desc": "Von Morgenwiese zum Leuchtfelsen – starten, fliegen, auf der kurzen Felsenpiste stehen bleiben.",
+  "from": "ap_home", "to": "ap_lighthouse", "medals": [100, 130, 170]},
+ {"id": "ch_crabs", "name": "Krabben in 40 Sekunden", "desc": "Du kommst mit frischen Krabben im Anflug auf Krabbenbucht. Jede Sekunde zählt – aber die Krabben wollen heil ankommen.",
+  "spawn": [1200, 170, 940], "speed": 45, "to": "ap_fishing", "cargo": "krabben", "units": 2, "medals": [42, 55, 75]},
+ {"id": "ch_ridge", "name": "Kammwiesen-Mutprobe", "desc": "Landung auf der kurzen Bergwiese hoch über dem Tal von Tannenkamm. Aufwinde inklusive.",
+  "spawn": [-3000, 430, -2100], "speed": 40, "to": "ap_forest_ridge", "medals": [50, 70, 95]},
+ {"id": "ch_desert", "name": "Wüstenhüpfer", "desc": "Mit schweren Maschinenteilen von der Hafenpiste zur Kiesel-Mine. Heiße Luft trägt schlecht.",
+  "from": "ap_desert", "to": "ap_mine", "cargo": "werkzeug", "units": 3, "medals": [85, 115, 150]},
+ {"id": "ch_frost", "name": "Frostflug", "desc": "Anflug auf die Basis der Frostzinne bei kräftigem Seitenwind.",
+  "spawn": [-2300, 300, -4300], "speed": 45, "to": "ap_snow", "medals": [55, 75, 100]},
+ {"id": "ch_platform", "name": "Plattform-Platscher", "desc": "Wasserlandung neben der Plattform Seestern. Ohne Schwimmer wird das ein Bad.",
+  "spawn": [2600, 160, 3300], "speed": 40, "to": "ap_platform", "hint": "Schwimmer nötig – z. B. der Wasserflitzer.", "plane": "floater", "medals": [45, 60, 85]},
+ {"id": "ch_volcano", "name": "Glutkrone-Express", "desc": "Die lange Strecke von Morgenwiese bis zur Forschungsstation auf der Glutkrone.",
+  "from": "ap_home", "to": "ap_volcano", "medals": [230, 300, 400]}
+]

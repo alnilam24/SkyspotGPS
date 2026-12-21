@@ -1,1 +1,134 @@
-{"chapters": [], "characters": {}}
+{
+ "characters": {
+  "tilly": {"name": "Tante Tilly", "role": "schreibt Briefe aus der Ferne", "color": "f08a6c", "skin": "f2c9a5", "hair": "d9d4cf", "item": "bun"},
+  "ole": {"name": "Ole Kranich", "role": "Mechaniker in Morgenwiese", "color": "4f9f9c", "skin": "e8b48f", "hair": "8a8580", "item": "cap"},
+  "juna": {"name": "Juna Fennek", "role": "Försterin auf Tannenkamm", "color": "557a3e", "skin": "d9a27a", "hair": "b5602f", "item": "hat"},
+  "brakko": {"name": "Brakko Steinbeiß", "role": "Vorarbeiter der Kiesel-Mine", "color": "c98d2a", "skin": "a8704c", "hair": "2f2a28", "item": "helmet"},
+  "ilvi": {"name": "Dr. Ilvi Sturmvogel", "role": "Wetterforscherin", "color": "3aa0d8", "skin": "f0d0b8", "hair": "2f4550", "item": "glasses"}
+ },
+ "chapters": [
+  {
+   "id": "c1",
+   "title": "Die verwaiste Station",
+   "intro": [
+    {"who": "tilly", "text": "Mein liebes Patenkind! Wenn du diesen Brief liest, bin ich schon unterwegs übers Meer. Die Station Morgenwiese gehört jetzt dir."},
+    {"who": "tilly", "text": "Seit dem großen Sturm fliegt hier kaum noch jemand. Die Inseln warten auf Fracht – und auf jemanden, der sich traut."},
+    {"who": "ole", "text": "Na sieh mal an, Verstärkung! Ich bin Ole, ich halte den Hangar zusammen. Tillys alter Flieger steht draußen, startklar."},
+    {"who": "ole", "text": "Der Leuchtturm auf dem Felsen braucht Werkzeug, seine Lampe ist seit dem Sturm aus. Schau aufs Auftragsbrett, da hängt der Zettel ganz oben."}
+   ],
+   "goals": [
+    {"id": "c1_lamp", "type": "mission", "text": "Bring Werkzeug zum Leuchtfelsen",
+     "mission": {"type": "delivery", "name": "Licht für den Leuchtfelsen", "who": "ole", "cargo": "werkzeug", "units": 2, "from": "ap_home", "to": "ap_lighthouse", "bonus": 120, "fp_bonus": 2},
+     "after": [{"who": "ole", "text": "Ich seh das Licht von hier! Gute Landung, oder? Wenn nicht: Ich hab Kleber."}]},
+    {"id": "c1_eggs", "type": "mission", "text": "Liefere Eier heil nach Krabbenbucht",
+     "mission": {"type": "fragile", "name": "Frühstück für Krabbenbucht", "who": "ole", "cargo": "eier", "units": 3, "from": "ap_home", "to": "ap_fishing", "bonus": 120, "fp_bonus": 2},
+     "after": [{"who": "ole", "text": "Kein einziges Ei zerbrochen? Sanft aufsetzen ist die halbe Fliegerei."}]},
+    {"id": "c1_board", "type": "board", "count": 2, "text": "Erledige 2 Aufträge vom Auftragsbrett"},
+    {"id": "c1_chart", "type": "research", "node": "r_chart_forest", "text": "Erforsche die Seekarte Tannenkamm"}
+   ],
+   "outro": [
+    {"who": "ole", "text": "Mit der Seekarte findest du den Weg durch die Sturmfront im Westen. Drüben auf Tannenkamm wohnt Juna – lange nichts von ihr gehört."},
+    {"who": "tilly", "text": "PS: Wenn du den Hangar betrittst, sei nett zu Ole. Er tut nur so grummelig."}
+   ],
+   "reward": {"money": 400, "fp": 4}
+  },
+  {
+   "id": "c2",
+   "title": "Funkstille auf Tannenkamm",
+   "intro": [
+    {"who": "juna", "text": "Hallo? Hört mich jemand? Hier ist Juna von der Talwiese! Seit dem Sturm sind wir abgeschnitten."},
+    {"who": "juna", "text": "Uns gehen Verbandszeug und Vorräte aus. Die Talwiese ist kurz und windig – komm lieber mit ein bisschen Reserve."}
+   ],
+   "goals": [
+    {"id": "c2_aid", "type": "mission", "text": "Bring ein Hilfspaket nach Tannenkamm",
+     "mission": {"type": "delivery", "name": "Hilfe für die Talwiese", "who": "juna", "cargo": "hilfspaket", "units": 2, "from": "ap_home", "to": "ap_forest", "bonus": 200, "fp_bonus": 3},
+     "after": [{"who": "juna", "text": "Du bist wirklich gekommen! Die halbe Talwiese hat zugeschaut, wie du gelandet bist."}]},
+    {"id": "c2_medic", "type": "mission", "text": "Eilige Medizin zur Kammwiese",
+     "mission": {"type": "urgent", "name": "Medizin für die Kammwiese", "who": "juna", "cargo": "medizin", "units": 1, "from": "ap_forest", "to": "ap_forest_ridge", "bonus": 200, "fp_bonus": 3},
+     "after": [{"who": "juna", "text": "Der alte Holzfäller oben auf dem Kamm ist wieder auf den Beinen. Die Kammwiese ist eine echte Mutprobe, was?"}]},
+    {"id": "c2_wood", "type": "mission", "text": "Holzstämme für Oles Hangar",
+     "mission": {"type": "delivery", "name": "Holz für den Hangar", "who": "ole", "cargo": "holz", "units": 2, "from": "ap_forest", "to": "ap_home", "bonus": 180, "fp_bonus": 2},
+     "after": [{"who": "ole", "text": "Sperriges Zeug, oder? Ein Frachtrumpf zahlt sich aus. Das Holz wird ein neues Hangartor."}]},
+    {"id": "c2_chart", "type": "research", "node": "r_chart_desert", "text": "Erforsche die Seekarte Sandglut"}
+   ],
+   "outro": [
+    {"who": "juna", "text": "Danke dir. Ach, und von der Kiesel-Mine auf Sandglut kam ein Notruf – Brakko klang, als würde er gleich in Sand beißen."}
+   ],
+   "reward": {"money": 600, "fp": 6}
+  },
+  {
+   "id": "c3",
+   "title": "Die Kiesel-Mine",
+   "intro": [
+    {"who": "brakko", "text": "Du bist also die neue Frachtfliege? Hör zu: Unsere Pumpe ist kaputt und die Ersatzteile liegen bei Ole."},
+    {"who": "brakko", "text": "Und merk dir: In der Wüstenhitze ist die Luft dünn. Dein Flieger braucht mehr Anlauf als zuhause."}
+   ],
+   "goals": [
+    {"id": "c3_machine", "type": "mission", "text": "Bring Maschinenteile zur Kiesel-Mine",
+     "mission": {"type": "delivery", "name": "Neue Pumpe für die Mine", "who": "brakko", "cargo": "maschinen", "units": 1, "from": "ap_home", "to": "ap_mine", "bonus": 300, "fp_bonus": 3},
+     "after": [{"who": "brakko", "text": "Schwer, oder? Wenn du das Ding schief einlädst, fliegst du Kreise. Gut gemacht."}]},
+    {"id": "c3_water", "type": "mission", "text": "Trinkwasser für die Minenarbeiter",
+     "mission": {"type": "race", "name": "Wasser für die Mine", "who": "brakko", "cargo": "wasser", "units": 3, "from": "ap_desert", "to": "ap_mine", "bonus": 250, "fp_bonus": 3},
+     "after": [{"who": "brakko", "text": "Ahh. Kaltes Wasser. Ich nehm alles zurück, was ich über Frachtfliegen gesagt habe."}]},
+    {"id": "c3_ore", "type": "mission", "text": "Erzproben nach Morgenwiese",
+     "mission": {"type": "delivery", "name": "Erzproben für die Station", "who": "brakko", "cargo": "erz", "units": 2, "from": "ap_mine", "to": "ap_home", "bonus": 250, "fp_bonus": 3},
+     "after": [{"who": "ole", "text": "Feines Erz! Damit kann ich Alu-Teile für dich auftreiben. Und von der Frostzinne kam eine seltsame Wettermeldung."}]},
+    {"id": "c3_board", "type": "board", "count": 3, "text": "Erledige 3 weitere Aufträge vom Brett"},
+    {"id": "c3_chart", "type": "research", "node": "r_chart_snow", "text": "Erforsche die Seekarte Frostzinne"}
+   ],
+   "outro": [
+    {"who": "ilvi", "text": "Hier spricht Dr. Ilvi Sturmvogel, Wetterstation Nordgrat. Ich glaube, ich weiß, warum der große Sturm nicht aufhört. Ich brauche Ihre Hilfe."}
+   ],
+   "reward": {"money": 900, "fp": 8}
+  },
+  {
+   "id": "c4",
+   "title": "Messungen am Nordgrat",
+   "intro": [
+    {"who": "ilvi", "text": "Willkommen auf der Frostzinne! Hier oben weht es ordentlich, also Nase in den Wind beim Landen."},
+    {"who": "ilvi", "text": "Meine Instrumente sind empfindlich und meine Batterien leer. Und dann brauche ich eine Messung direkt über dem Nordgrat."}
+   ],
+   "goals": [
+    {"id": "c4_instr", "type": "mission", "text": "Bring Instrumente zur Frostzinne",
+     "mission": {"type": "fragile", "name": "Feine Messgeräte", "who": "ilvi", "cargo": "instrumente", "units": 2, "from": "ap_home", "to": "ap_snow", "bonus": 400, "fp_bonus": 4},
+     "after": [{"who": "ilvi", "text": "Alle Zeiger zittern noch – vor Freude, nicht vom Aufprall. Ausgezeichnet!"}]},
+    {"id": "c4_batt", "type": "mission", "text": "Batterien zur Wetterstation Nordgrat",
+     "mission": {"type": "urgent", "name": "Strom für den Nordgrat", "who": "ilvi", "cargo": "batterien", "units": 2, "from": "ap_snow", "to": "ap_snow_station", "bonus": 400, "fp_bonus": 4},
+     "after": [{"who": "ilvi", "text": "Die Station brummt wieder. Mit Kufen landet es sich hier oben viel entspannter, oder?"}]},
+    {"id": "c4_measure", "type": "mission", "text": "Wettermessung über dem Nordgrat",
+     "mission": {"type": "weather", "name": "Messflug Nordgrat", "who": "ilvi", "from": "ap_snow", "target": [-5300, 560, -6850], "bonus": 450, "fp_bonus": 5},
+     "after": [{"who": "ilvi", "text": "Da! Die Druckkurve! Der Sturm wird von der heißen Luft über der Glutkrone angetrieben. Ich muss dorthin."}]},
+    {"id": "c4_chart", "type": "research", "node": "r_chart_volcano", "text": "Erforsche die Seekarte Glutkrone"}
+   ],
+   "outro": [
+    {"who": "ilvi", "text": "Auf der Glutkrone steht eine verlassene Forschungsstation. Wenn wir sie wieder in Gang bringen, können wir den Sturm vorhersagen – vielleicht sogar umfliegen."},
+    {"who": "ole", "text": "Die Glutkrone? Das ist weit. Sehr weit. Du brauchst größere Tanks. Und Mut. Den Mut hast du schon."}
+   ],
+   "reward": {"money": 1300, "fp": 10}
+  },
+  {
+   "id": "c5",
+   "title": "Finale: Licht über der Glutkrone",
+   "intro": [
+    {"who": "ilvi", "text": "Ich bin schon unterwegs zur Glutkrone. Ich brauche Ersatzteile und meine Instrumente – alles auf einmal, wenn es geht."},
+    {"who": "juna", "text": "Wir haben alle zusammengelegt: Kisten mit Vorräten für die Forschungsstation. Flieg vorsichtig!"},
+    {"who": "brakko", "text": "Und die Maschinen aus der Mine! Für den Generator. Wenn du die heil hinbringst, geb ich einen aus."}
+   ],
+   "goals": [
+    {"id": "c5_parts", "type": "mission", "text": "Ersatzteile zur Glutkrone",
+     "mission": {"type": "delivery", "name": "Ersatzteile für die Forschungsstation", "who": "ilvi", "cargo": "ersatzteile", "units": 4, "from": "ap_home", "to": "ap_volcano", "bonus": 700, "fp_bonus": 6}},
+    {"id": "c5_generator", "type": "mission", "text": "Generator von der Mine zur Glutkrone",
+     "mission": {"type": "delivery", "name": "Ein Generator für die Glutkrone", "who": "brakko", "cargo": "maschinen", "units": 2, "from": "ap_mine", "to": "ap_volcano", "bonus": 800, "fp_bonus": 6}},
+    {"id": "c5_instr", "type": "mission", "text": "Die großen Instrumente zur Glutkrone",
+     "mission": {"type": "fragile", "name": "Das große Messgerät", "who": "ilvi", "cargo": "instrumente", "units": 3, "from": "ap_snow", "to": "ap_volcano", "bonus": 900, "fp_bonus": 8}}
+   ],
+   "outro": [
+    {"who": "ilvi", "text": "Die Station läuft! Ab heute bekommt jede Insel jeden Morgen eine Sturmwarnung. Das Archipel ist wieder verbunden – dank dir."},
+    {"who": "ole", "text": "Ich hab's ja immer gesagt. Also, nicht laut. Aber gedacht."},
+    {"who": "tilly", "text": "Liebes Patenkind, die Möwen haben mir alles erzählt. Ich bin so stolz! Die Station gehört dir – und der Himmel auch."},
+    {"who": "", "text": "Ende der Geschichte. Das Archipel bleibt offen: neue Aufträge jeden Tag, Herausforderungen und jede Menge Platz für verrückte Flugzeuge."}
+   ],
+   "reward": {"money": 3000, "fp": 20}
+  }
+ ]
+}

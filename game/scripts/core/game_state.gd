@@ -37,6 +37,10 @@ var challenge := {}             # running challenge definition
 
 
 func _ready() -> void:
+	# story progress follows gameplay events (here, so it also works without the main scene)
+	EventBus.landed.connect(func(ap, _s): Story.on_landed(ap))
+	EventBus.mission_completed.connect(func(m, _st, _r): Story.on_mission_completed(m))
+	EventBus.research_unlocked.connect(func(_id): Story.check())
 	new_game("campaign")
 
 
@@ -74,6 +78,11 @@ func new_game(m: String) -> void:
 		var r: Dictionary = DB.research[id]
 		if r.get("cost_fp", 0) == 0 and r.get("requires", []).is_empty():
 			Research.apply(id)
+	if m == "challenge":
+		for isl in DB.islands:
+			islands_unlocked[isl] = true
+		for id in DB.part_order:
+			unlocked_parts[id] = true
 	if m == "creative":
 		money = 99_999_999
 		for isl in DB.islands:
@@ -86,6 +95,7 @@ func new_game(m: String) -> void:
 	fuel = 0.0
 	battery = 0.0
 	refuel_free()
+	Story.start()
 
 
 func is_creative() -> bool:
@@ -199,7 +209,7 @@ func from_dict(d: Dictionary) -> void:
 		m.uid = int(m.uid)
 	boards = d.get("boards", {})
 	story = d.get("story", {"chapter": 0, "done": {}, "seen": {}})
-	story.chapter = int(story.chapter)
+	Story.ensure_fields()
 	discovered = _to_set(d.get("discovered", []))
 	best_times = d.get("best_times", {})
 	stats = d.get("stats", stats)

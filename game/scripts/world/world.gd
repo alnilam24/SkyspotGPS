@@ -567,6 +567,9 @@ func generate_weather() -> void:
 	rng.seed = GameState.weather_seed * 31 + GameState.day
 	var a := rng.randf() * TAU
 	global_wind = Vector3(cos(a), 0, sin(a)) * rng.randf_range(1.5, 4.0)
+	if GameState.creative_weather == "clear":
+		global_wind *= 0.4
+		return
 	var types := ["rain", "fog", "wind"]
 	var n := rng.randi_range(2, 4)
 	for i in n:

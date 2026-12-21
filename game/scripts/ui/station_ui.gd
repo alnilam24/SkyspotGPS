@@ -106,6 +106,10 @@ func _missions() -> void:
 	left.add_child(UI.label(tr("Auftragsbrett (neu jeden Tag)"), 18))
 	var board_list := UI.vbox(6)
 	left.add_child(UI.scroll(board_list, 300))
+	if Story.active():
+		board_list.add_child(story_box(ap_id))
+	for m in Story.offers_for(ap_id):
+		board_list.add_child(_mission_card(m, false))
 	var board := MissionManager.board(ap_id)
 	if board.is_empty():
 		board_list.add_child(UI.label(tr("Heute keine Aufträge – schau morgen wieder vorbei."), 15, Pal.SLATE, true))
@@ -123,10 +127,42 @@ func _missions() -> void:
 		act.add_child(_mission_card(m, true))
 
 
-func _mission_card(m: Dictionary, active: bool) -> Control:
-	var p := UI.panel(Color(Pal.SAND_LIGHT, 0.9) if not active else Color("e3f2ee"))
+## Current chapter with its goals (also used in the pause menu).
+static func story_box(here := "") -> Control:
+	var p := UI.panel(Color("fde3d6"))
 	var v := UI.vbox(2)
 	p.add_child(v)
+	var c := Story.chapter()
+	v.add_child(UI.label(TranslationServer.translate("Kapitel %d: %s") % [Story.chapter_index() + 1, TranslationServer.translate(c.title)], 16, Pal.CORAL_DARK))
+	for g in Story.goals():
+		var done := Story.is_done(g.id)
+		var t := ("✓ " if done else "○ ") + TranslationServer.translate(g.text)
+		var prog := Story.progress_text(g)
+		if prog != "" and not done:
+			t += "  (%s)" % prog
+		if not done and g.type == "mission":
+			var from: String = g.mission.from
+			if GameState.missions_active.any(func(x): return str(x.get("story", "")) == g.id):
+				t += "  · " + TranslationServer.translate("angenommen")
+			elif from != here:
+				t += "  · " + TranslationServer.translate("Brett in %s") % TranslationServer.translate(DB.airport(from).name)
+		if not done and g.type == "research":
+			t += "  · " + TranslationServer.translate("Forschung")
+		v.add_child(UI.label(t, 14, Pal.SLATE if done else Pal.INK, true))
+	return p
+
+
+func _mission_card(m: Dictionary, active: bool) -> Control:
+	var story := str(m.get("story", "")) != ""
+	var bg := Color(Pal.SAND_LIGHT, 0.9) if not active else Color("e3f2ee")
+	if story:
+		bg = Color("fde3d6")
+	var p := UI.panel(bg)
+	var v := UI.vbox(2)
+	p.add_child(v)
+	if story:
+		var who := Story.character(str(m.get("who", "")))
+		v.add_child(UI.label("★ " + tr("Geschichte") + ("" if who.is_empty() else " · " + tr(who.name)), 13, Pal.CORAL_DARK))
 	var h := UI.hbox(8)
 	v.add_child(h)
 	var title := tr(m.name)

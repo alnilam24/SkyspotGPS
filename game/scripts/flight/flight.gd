@@ -51,8 +51,11 @@ func start(w: World, airport_id: String, opts := {}) -> void:
 	aircraft.touched_down.connect(_on_touchdown)
 	aircraft.part_broken.connect(func(_u, n): EventBus.toast.emit(tr("%s ist abgebrochen!") % tr(n), "bad"))
 	aircraft.gear_damaged.connect(func(why): EventBus.toast.emit(why, "bad"))
+	var air: Dictionary = opts.get("air", {})
 	if challenge.has("spawn"):
 		_spawn_air(challenge)
+	elif not air.is_empty():
+		_spawn_air(air)
 	else:
 		spawn_at(airport_id)
 	cam = CameraRig.new()

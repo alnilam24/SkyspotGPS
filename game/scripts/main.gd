@@ -22,6 +22,8 @@ var overlay_kind := ""
 var _menu_angle := 0.0
 var _autosave_timer := 0.0
 var waypoint := Vector3.INF        # survives station visits and respawns
+var pilot_name := "Pilot"
+var _challenge_plane := {}         # {name, design} of the plane chosen for challenges
 
 
 func _ready() -> void:
@@ -41,6 +43,7 @@ func _ready() -> void:
 	tl.add_child(Toasts.new())
 	EventBus.toast.connect(func(_t, k): if k == "bad": Sfx.play("warn"))
 	EventBus.landed.connect(_on_landed)
+	EventBus.story_event.connect(_on_story_event)
 	EventBus.mission_failed.connect(func(m, why):
 		if why != "abgebrochen":
 			EventBus.toast.emit(tr("Auftrag gescheitert: %s – %s") % [tr(m.name), tr(why)], "bad"))
@@ -50,6 +53,8 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if not MapUI.baked():
 		MapUI.bake_step(world.terrain, 3.0)
+	if overlay == null and state in ["flight", "hangar"] and Story.has_queue():
+		show_dialog(Story.pop_queue())
 	if state == "menu":
 		_menu_angle += delta * 0.04
 		var c := Vector3(0, 0, 120)
@@ -122,6 +127,7 @@ func show_menu() -> void:
 	if SaveSystem.has_save():
 		v.add_child(UI.accent(UI.button(tr("Weiter"), _continue, 20), Pal.MOSS))
 	v.add_child(UI.button(tr("Neues Spiel"), _confirm_new, 20))
+	v.add_child(UI.button(tr("Herausforderungen"), show_challenges, 20))
 	v.add_child(UI.button(tr("Kreativmodus"), func(): start_new("creative"), 20))
 	v.add_child(UI.button(tr("Spielstand importieren"), _import_save, 17))
 
@@ -194,6 +200,15 @@ func show_pause() -> void:
 	overlay_kind = "pause"
 	get_tree().paused = true
 	v.add_child(UI.accent(UI.button(tr("Weiter"), _close_overlay, 18), Pal.MOSS))
+	if GameState.mode == "challenge" and not test:
+		v.add_child(UI.button(tr("Neu starten"), func(): start_challenge(GameState.challenge), 18))
+		v.add_child(UI.button(tr("Andere Herausforderung"), show_challenges, 18))
+		v.add_child(UI.button(tr("Hauptmenü"), show_menu, 18))
+		return
+	if Story.active() and not test:
+		v.add_child(StationUI.story_box(""))
+	if GameState.is_creative() and not test:
+		v.add_child(UI.accent(UI.button(tr("Kreativ-Einstellungen"), show_creative, 18), Pal.TURQUOISE))
 	if test:
 		v.add_child(UI.button(tr("Zurück zum Hangar"), go_hangar, 18))
 		v.add_child(UI.button(tr("Testflug neu starten"), func(): go_flight(GameState.current_airport, {"test_flight": true}), 18))
@@ -232,6 +247,12 @@ func _on_crash(reason: String) -> void:
 	var v := _overlay(480, tr("Bruchlandung"))
 	get_tree().paused = true
 	v.add_child(UI.label(reason, 18, Pal.BAD, true))
+	if GameState.mode == "challenge" and not test:
+		v.add_child(UI.label(tr("Herausforderung gescheitert – aber Übung macht den Meisterflieger."), 15, Pal.SLATE, true))
+		v.add_child(UI.accent(UI.button(tr("Nochmal"), func(): start_challenge(GameState.challenge), 18), Pal.MOSS))
+		v.add_child(UI.button(tr("Andere Herausforderung"), show_challenges, 18))
+		v.add_child(UI.button(tr("Hauptmenü"), show_menu, 18))
+		return
 	if test:
 		v.add_child(UI.label(tr("Beim Testflug kostet das nichts. Schau dir die Hinweise im Statistik-Panel an."), 15, Pal.SLATE, true))
 		v.add_child(UI.accent(UI.button(tr("Zurück zum Hangar"), go_hangar, 18), Pal.MOSS))
@@ -433,3 +454,282 @@ func dev_time(h: String) -> void:
 	GameState.time_of_day = float(h)
 	if flight and flight.aircraft:
 		flight.aircraft.lights_on = flight.aircraft.has_util("light") and (float(h) > 19.0 or float(h) < 6.0)
+
+
+# ============================================================ story dialogue
+func show_dialog(lines: Array) -> void:
+	if lines.is_empty():
+		return
+	_close_overlay()
+	var d := DialogUI.new()
+	d.setup(lines)
+	d.process_mode = Node.PROCESS_MODE_ALWAYS
+	ui_layer.add_child(d)
+	overlay = d
+	overlay_kind = "dialog"
+	get_tree().paused = true
+	d.finished.connect(func():
+		if overlay == d:
+			_close_overlay())
+
+
+func _on_story_event(id: String) -> void:
+	if id.begins_with("challenge_done:"):
+		_challenge_result(float(id.get_slice(":", 1)))
+	elif id.begins_with("chapter:") or id == "finished":
+		SaveSystem.save_game()
+
+
+# ============================================================ challenges
+static func fmt_time(t: float) -> String:
+	return "%d:%05.2f" % [int(t) / 60, fmod(t, 60.0)]
+
+
+func show_challenges() -> void:
+	_end_flight()
+	_end_hangar()
+	state = "menu"
+	menu_cam.make_current()
+	var v := _overlay(680, tr("Herausforderungen"))
+	v.add_child(UI.label(tr("Zeitrennen mit lokaler Bestenliste. Die Uhr läuft bis das Flugzeug am Ziel steht."), 15, Pal.SLATE, true))
+	var list := UI.vbox(8)
+	v.add_child(UI.scroll(list, 400))
+	for ch in DB.challenges:
+		var p := UI.panel(Color(Pal.SAND_LIGHT, 0.9))
+		var cv := UI.vbox(2)
+		p.add_child(cv)
+		var h := UI.hbox(8)
+		cv.add_child(h)
+		var t := UI.label(tr(ch.name), 18)
+		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		h.add_child(t)
+		var best := Leaderboard.best(ch.id)
+		var medal := Leaderboard.medal(ch, best) if best != INF else 0
+		var btxt := (tr("Bestzeit %s") % fmt_time(best) + ("  " + "★".repeat(medal) if medal > 0 else "")) if best != INF else tr("noch keine Zeit")
+		h.add_child(UI.label(btxt, 14, Pal.MOSS_DARK))
+		cv.add_child(UI.label(tr(ch.desc), 14, Pal.INK, true))
+		var md: Array = ch.medals
+		cv.add_child(UI.label(tr("Gold ≤ %s · Silber ≤ %s · Bronze ≤ %s") % [fmt_time(md[0]), fmt_time(md[1]), fmt_time(md[2])], 13, Pal.SLATE))
+		if ch.has("hint"):
+			cv.add_child(UI.label(tr(ch.hint), 13, Pal.CORAL_DARK, true))
+		var row := UI.hbox(6)
+		cv.add_child(row)
+		row.add_child(UI.spacer())
+		row.add_child(UI.button(tr("Bestenliste"), _show_board.bind(ch), 14))
+		row.add_child(UI.accent(UI.button(tr("Fliegen"), _pick_plane.bind(ch), 15), Pal.MOSS))
+		list.add_child(p)
+	v.add_child(UI.button(tr("Zurück"), show_menu, 17))
+
+
+func _show_board(ch: Dictionary, highlight := -1) -> void:
+	var v := _overlay(520, tr("Bestenliste: %s") % tr(ch.name))
+	var e := Leaderboard.entries(ch.id)
+	if e.is_empty():
+		v.add_child(UI.label(tr("Noch keine Zeiten – sei die oder der Erste!"), 15, Pal.SLATE))
+	for i in e.size():
+		var r: Dictionary = e[i]
+		var m := Leaderboard.medal(ch, float(r.time))
+		var line := "%d.  %s   %s   %s  (%s)" % [i + 1, fmt_time(float(r.time)), "★".repeat(m), r.name, tr(r.get("plane", ""))]
+		v.add_child(UI.label(line, 16, Pal.CORAL_DARK if i == highlight else Pal.INK))
+	var h := UI.hbox(8)
+	h.add_child(UI.accent(UI.button(tr("Fliegen"), _pick_plane.bind(ch), 16), Pal.MOSS))
+	h.add_child(UI.button(tr("Zurück"), show_challenges, 16))
+	v.add_child(h)
+
+
+## Planes for challenges: presets plus the blueprints of the campaign save.
+func challenge_planes() -> Array:
+	var out: Array = []
+	for id in DB.presets:
+		out.append({"name": DB.presets[id].name, "design": DB.presets[id].design, "id": id})
+	if FileAccess.file_exists(SaveSystem.PATH):
+		var d = JSON.parse_string(FileAccess.get_file_as_string(SaveSystem.PATH))
+		if typeof(d) == TYPE_DICTIONARY:
+			for bp in d.get("blueprints", []):
+				if typeof(bp) == TYPE_DICTIONARY and bp.has("design"):
+					out.append({"name": str(bp.get("name", "?")), "design": bp.design, "id": ""})
+	return out
+
+
+func _pick_plane(ch: Dictionary) -> void:
+	var v := _overlay(560, tr("Flugzeug für „%s“") % tr(ch.name))
+	if ch.has("hint"):
+		v.add_child(UI.label(tr(ch.hint), 14, Pal.CORAL_DARK, true))
+	var list := UI.vbox(6)
+	v.add_child(UI.scroll(list, 320))
+	for pl in challenge_planes():
+		var d := AircraftDesign.from_dict(pl.design)
+		var st := AircraftStats.compute(d)
+		var p := UI.panel(Color(Pal.SAND_LIGHT, 0.9))
+		var row := UI.hbox(8)
+		p.add_child(row)
+		var info := UI.vbox(0)
+		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(info)
+		info.add_child(UI.label(tr(pl.name) + ("  ★" if pl.id != "" and pl.id == ch.get("plane", "") else ""), 16))
+		var line := tr("%d Teile · max. %d km/h · Reichweite %.1f km") % [int(st.parts), roundi(float(st.v_max) * 3.6), st.range_km]
+		if ch.has("cargo"):
+			var hold: Array = []
+			var got := CargoLogic.auto_load(d, hold, ch.cargo, int(ch.units), -1)
+			line += " · " + tr("Fracht %d/%d") % [got, int(ch.units)]
+		info.add_child(UI.label(line, 13, Pal.SLATE))
+		var go := UI.accent(UI.button(tr("Los"), func():
+			_challenge_plane = pl
+			start_challenge(ch), 15), Pal.MOSS)
+		row.add_child(go)
+		list.add_child(p)
+	v.add_child(UI.button(tr("Zurück"), show_challenges, 16))
+
+
+func start_challenge(ch: Dictionary) -> void:
+	if _challenge_plane.is_empty():
+		_challenge_plane = {"name": DB.presets.starter.name, "design": DB.presets.starter.design, "id": "starter"}
+	GameState.new_game("challenge")
+	GameState.challenge = ch
+	GameState.design = AircraftDesign.from_dict(_challenge_plane.design)
+	GameState.refuel_free()
+	if ch.has("cargo"):
+		CargoLogic.auto_load(GameState.design, GameState.cargo_hold, ch.cargo, int(ch.units), -1)
+	var from: String = ch.get("from", ch.to)
+	GameState.current_airport = from
+	waypoint = Vector3.INF
+	go_flight(from, {"challenge": ch})
+
+
+func _challenge_result(raw: float) -> void:
+	var ch: Dictionary = GameState.challenge
+	if ch.is_empty():
+		return
+	var damaged := 0
+	for it in GameState.cargo_hold:
+		if it.get("damaged", false):
+			damaged += 1
+	var t := raw + damaged * 5.0
+	var medal := Leaderboard.medal(ch, t)
+	Sfx.play("jingle")
+	var v := _overlay(500, tr("Geschafft: %s") % tr(ch.name))
+	get_tree().paused = true
+	var big := UI.label(fmt_time(t), 40, Pal.INK)
+	big.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(big)
+	var ml := UI.label(("★".repeat(medal) + "  " + tr(Leaderboard.medal_name(medal))) if medal > 0 else tr("Keine Medaille – versuch's nochmal!"), 22, Pal.WARN if medal > 0 else Pal.SLATE)
+	ml.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(ml)
+	if damaged > 0:
+		v.add_child(UI.label(tr("+%d s Strafzeit für beschädigte Fracht") % (damaged * 5), 14, Pal.CORAL_DARK))
+	var old_best := Leaderboard.best(ch.id)
+	if t < old_best:
+		v.add_child(UI.label(tr("Neue Bestzeit!"), 18, Pal.MOSS_DARK))
+	var h := UI.hbox(8)
+	v.add_child(h)
+	var name_edit := LineEdit.new()
+	name_edit.text = pilot_name
+	name_edit.max_length = 16
+	name_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h.add_child(name_edit)
+	var plane: String = _challenge_plane.get("name", "")
+	var save_btn := UI.accent(UI.button(tr("In Bestenliste eintragen"), func(): pass, 15), Pal.MOSS)
+	h.add_child(save_btn)
+	save_btn.pressed.connect(func():
+		pilot_name = name_edit.text.strip_edges() if name_edit.text.strip_edges() != "" else "Pilot"
+		var place := Leaderboard.submit(ch.id, pilot_name, t, plane)
+		_show_board(ch, place - 1))
+	var row := UI.hbox(8)
+	v.add_child(row)
+	row.add_child(UI.button(tr("Nochmal"), func(): start_challenge(ch), 16))
+	row.add_child(UI.button(tr("Andere Herausforderung"), show_challenges, 16))
+	row.add_child(UI.button(tr("Hauptmenü"), show_menu, 16))
+
+
+# ============================================================ creative mode
+func show_creative() -> void:
+	var v := _overlay(520, tr("Kreativ-Einstellungen"))
+	overlay_kind = "pause"
+	get_tree().paused = true
+	# time of day
+	v.add_child(UI.label(tr("Uhrzeit"), 17))
+	var th := UI.hbox(8)
+	v.add_child(th)
+	var slider := HSlider.new()
+	slider.min_value = 0.0
+	slider.max_value = 24.0
+	slider.step = 0.25
+	slider.value = GameState.creative_time if GameState.creative_time >= 0.0 else GameState.time_of_day
+	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	slider.custom_minimum_size.y = 32
+	th.add_child(slider)
+	var tl := UI.label("", 16)
+	tl.custom_minimum_size.x = 64
+	th.add_child(tl)
+	var run := CheckBox.new()
+	run.text = tr("Zeit läuft weiter")
+	run.button_pressed = GameState.creative_time < 0.0
+	v.add_child(run)
+	var upd := func():
+		tl.text = "%02d:%02d" % [int(slider.value) % 24, int(fmod(slider.value, 1.0) * 60.0)]
+		if run.button_pressed:
+			GameState.creative_time = -1.0
+			GameState.time_of_day = fmod(slider.value, 24.0)
+		else:
+			GameState.creative_time = slider.value
+		world.update_daylight()
+	slider.value_changed.connect(func(_x): upd.call())
+	run.toggled.connect(func(_x): upd.call())
+	upd.call()
+	# weather
+	v.add_child(UI.label(tr("Wetter"), 17))
+	var wo := OptionButton.new()
+	var kinds := ["auto", "clear", "rain", "fog", "wind"]
+	var names := ["Wie es kommt", "Klar", "Regen", "Nebel", "Gegenwind"]
+	for i in kinds.size():
+		wo.add_item(tr(names[i]), i)
+	wo.selected = maxi(kinds.find(GameState.creative_weather if GameState.creative_weather != "" else "auto"), 0)
+	wo.item_selected.connect(func(i):
+		GameState.creative_weather = kinds[i]
+		world.generate_weather())
+	v.add_child(wo)
+	# free spawn
+	v.add_child(UI.label(tr("Freier Start"), 17))
+	var sh := UI.hbox(8)
+	v.add_child(sh)
+	var ao := OptionButton.new()
+	ao.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var ids := DB.airport_ids()
+	for i in ids.size():
+		ao.add_item(tr(DB.airport(ids[i]).name), i)
+	ao.selected = maxi(ids.find(GameState.current_airport), 0)
+	sh.add_child(ao)
+	sh.add_child(UI.button(tr("Dort starten"), func():
+		GameState.current_airport = ids[ao.selected]
+		go_flight(GameState.current_airport), 15))
+	var air := UI.button(tr("In der Luft am Wegpunkt starten"), func():
+		var wp := waypoint
+		go_flight(GameState.current_airport, {"air": {"spawn": [wp.x, maxf(world.height_at(wp.x, wp.z), 0.0) + 250.0, wp.z], "to": GameState.current_airport, "speed": 45.0}}), 15)
+	air.disabled = waypoint == Vector3.INF
+	air.tooltip_text = tr("Setze zuerst auf der Karte (M) einen Wegpunkt.")
+	v.add_child(air)
+	if waypoint == Vector3.INF:
+		v.add_child(UI.label(tr("Tipp: Auf der Karte (M) einen Wegpunkt setzen, dann dort in der Luft starten."), 13, Pal.SLATE, true))
+	var hh := UI.hbox(8)
+	v.add_child(hh)
+	hh.add_child(UI.button(tr("Hangar öffnen"), go_hangar, 16))
+	hh.add_child(UI.accent(UI.button(tr("Zurück"), show_pause, 16), Pal.MOSS))
+
+
+## Developer helper (screenshot tool): advance the open story dialogue by one line.
+func dev_dialog_next() -> void:
+	if overlay is DialogUI:
+		(overlay as DialogUI)._advance()
+		(overlay as DialogUI)._advance()
+
+
+## Developer helper (screenshot tool): start a challenge by id, or fake its finish time.
+func dev_challenge(id: String) -> void:
+	for ch in DB.challenges:
+		if ch.id == id:
+			_challenge_plane = {}
+			start_challenge(ch)
+
+
+func dev_challenge_done(t: String) -> void:
+	EventBus.story_event.emit("challenge_done:" + t)
