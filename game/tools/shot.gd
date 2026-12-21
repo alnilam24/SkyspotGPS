@@ -29,7 +29,7 @@ func _ready() -> void:
 			"do":
 				for c in kv[1].split(","):
 					var bits := c.split("@")
-					var m := bits[0].split(":")
+					var m := bits[0].split(":", true, 1)
 					calls.append([float(bits[1]) if bits.size() > 1 else 0.5, m[0], m[1] if m.size() > 1 else ""])
 			"move":
 				var xy := kv[1].split(",")

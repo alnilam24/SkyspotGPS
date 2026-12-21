@@ -148,3 +148,47 @@ func test_wheels_on_water_crash() -> void:
 	check(a.is_crashed, "ohne Schwimmer: Bruchlandung im Wasser")
 	holder.queue_free()
 	await tree.physics_frame
+
+
+## Wings far forward, main gear behind the centre of mass: the elevator rotates the plane
+## onto its tail where the wing stalls. The runway limiter must keep it flyable.
+func test_forward_wing_still_lifts_off() -> void:
+	fresh_game()
+	var dd: Dictionary = DB.presets.starter.design.duplicate(true)
+	for p in dd.parts:
+		if p.id == "w_hl_m":
+			p.id = "w_hl_s"
+			p.pos[2] = 0.6
+		if p.id == "gear_fixed":
+			p.pos = [signf(p.pos[0]) * 1.2, -0.4, 1.6]
+	var des := AircraftDesign.from_dict(dd)
+	var s := AircraftStats.compute(des)
+	check(s.warnings.size() == 1 and s.warnings[0].begins_with("Nase zeigt nach unten"), "nur die Bugrad-Warnung: %s" % [s.warnings])
+	var holder := Node3D.new()
+	root.add_child(holder)
+	holder.add_child(_strip())
+	var a := Aircraft.new()
+	holder.add_child(a)
+	a.test_flight = true
+	a.setup(des, [])
+	a.global_position = Vector3(0, GROUND - a.lowest_point() + 0.05, 1500)
+	var broken := []
+	a.part_broken.connect(func(_u, n): broken.append(n))
+	for i in 60:
+		await tree.physics_frame
+	a.throttle = 1.0
+	var lift_speed := -1.0
+	for i in 60 * 40:
+		if a.airspeed > s.v_takeoff * 0.9:
+			a.pitch_in = 1.0     # full back stick, like a finger on the iPad
+		await tree.physics_frame
+		if lift_speed < 0.0 and a.global_position.y > GROUND + 3.0:
+			lift_speed = a.airspeed
+		if a.is_crashed or a.global_position.y > GROUND + 40.0:
+			break
+	check(not a.is_crashed, "kein Absturz")
+	check(broken.is_empty(), "nichts bricht: %s" % [broken])
+	check(lift_speed > 0.0 and lift_speed < s.v_takeoff * 1.3, "hebt nahe der angezeigten Geschwindigkeit ab (%.0f / %.0f km/h)" % [lift_speed * 3.6, s.v_takeoff * 3.6])
+	check(a.global_position.y > GROUND + 30.0, "steigt")
+	holder.queue_free()
+	await tree.physics_frame

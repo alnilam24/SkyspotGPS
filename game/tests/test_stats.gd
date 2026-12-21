@@ -97,3 +97,30 @@ func test_blueprint_code_roundtrip() -> void:
 		check_eq(e.name, "Testflieger", "Name")
 		check_near(AircraftStats.compute(e).mass_empty, AircraftStats.compute(d).mass_empty, "Masse gleich", 0.01)
 	check(AircraftDesign.from_code("Quatsch") == null, "ungültiger Code")
+
+
+func _edit(f: Callable) -> AircraftDesign:
+	var dd: Dictionary = DB.presets.starter.design.duplicate(true)
+	for p in dd.parts:
+		f.call(p)
+	return AircraftDesign.from_dict(dd)
+
+
+func test_ground_checks() -> void:
+	fresh_game()
+	# main gear in front of the centre of mass, nothing behind: sits on its tail
+	var d := _edit(func(p): if p.id == "gear_fixed": p.pos[2] = 0.2)
+	check(AircraftStats.compute(d).warnings.any(func(w): return w.begins_with("Kippt")), "Kipp-Warnung")
+	# engine turned round
+	d = _edit(func(p): if p.id == "eng_piston": p.rot = [0, 1, 0, 0])
+	check("Ein Motor zeigt nicht nach vorn" in AircraftStats.compute(d).warnings, "Motor-Richtung")
+	# main gear upside down
+	d = _edit(func(p): if p.id == "gear_fixed": p.rot = [0, 0, 1, 0])
+	check("Ein Fahrwerk zeigt nicht nach unten" in AircraftStats.compute(d).warnings, "Fahrwerk-Richtung")
+	# elevator at the wing: no lever arm
+	d = _edit(func(p): if p.id == "t_h_wood": p.pos[2] = 1.0)
+	check("Höhenleitwerk zu nah am Schwerpunkt – weiter nach hinten" in AircraftStats.compute(d).warnings, "Hebelarm Höhenleitwerk")
+	# the starter itself stands fine
+	var g := GroundCheck.analyze(_starter(), AircraftStats.compute(_starter()))
+	check(g.issues.is_empty(), "Spatz steht sauber: %s" % [g.issues])
+	check(absf(g.stance) < 3.0, "Spatz steht waagerecht (%.1f°)" % g.stance)

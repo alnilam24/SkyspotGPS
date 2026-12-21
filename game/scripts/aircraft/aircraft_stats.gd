@@ -31,7 +31,7 @@ static func compute(design: AircraftDesign, opts := {}) -> Dictionary:
 	var has_gear := false
 	var has_vtail := false
 	var has_htail := false
-	var gear_main_z := []
+	var htail_z := []
 	var thrust_pos := Vector3.ZERO
 	for p in design.parts:
 		var d := DB.part(p.id)
@@ -60,14 +60,17 @@ static func compute(design: AircraftDesign, opts := {}) -> Dictionary:
 			s.weakest = d.name
 		for surf in PartGeo.surfaces(p):
 			var horiz := absf((surf.normal as Vector3).y)
+			# a tail surface only counts when it is mounted the right way round
 			if surf.role == "vtail":
-				has_vtail = true
+				if absf((surf.normal as Vector3).x) > 0.5:
+					has_vtail = true
 				continue
 			if surf.role == "vee":
 				has_vtail = true
 				has_htail = true
-			if surf.role == "htail" or surf.role == "canard":
+			if (surf.role == "htail" or surf.role == "canard") and horiz > 0.5:
 				has_htail = true
+				htail_z.append((surf.pos as Vector3).z)
 			var la: float = surf.area * horiz
 			s.lift_area += la
 			s.ka += la * surf.k
@@ -148,6 +151,12 @@ static func compute(design: AircraftDesign, opts := {}) -> Dictionary:
 		s.range_km = s.endurance * s.v_cruise / 1000.0
 	s.has_brakes = has_gear and GameState.has_flag("brakes")
 	_warnings(design, s, has_gear, has_vtail, has_htail, fuel_ok, non_booster)
+	if has_htail and not htail_z.is_empty():
+		var lever := 0.0
+		for z in htail_z:
+			lever += absf(float(z) - (s.com as Vector3).z)
+		if lever / htail_z.size() < 1.5:
+			s.warnings.append("Höhenleitwerk zu nah am Schwerpunkt – weiter nach hinten")  # i18n
 	return s
 
 
@@ -177,5 +186,8 @@ static func _warnings(design: AircraftDesign, s: Dictionary, has_gear: bool, has
 			w.append("Abhebegeschwindigkeit nahe der Strukturgrenze")  # i18n
 	if has_gear and s.gear_load < s.mass * Aero.G * 1.2:
 		w.append("Fahrwerk zu schwach für dieses Gewicht")  # i18n
+	if has_gear:
+		for issue in GroundCheck.analyze(design, s).issues:
+			w.append(issue)
 	if design.count() > AircraftDesign.MAX_PARTS:
 		w.append("Zu viele Teile")  # i18n

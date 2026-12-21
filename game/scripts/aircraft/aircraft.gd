@@ -80,6 +80,11 @@ var _chute_node: MeshInstance3D
 var _booster_nodes: Array = []
 var _shape_owners: Array = []
 var _was_airborne := false
+var _v_rotate := 0.0               # stats take-off speed: from here on the stick lifts the nose
+var _rot_limit := 0.17             # highest nose-up attitude on the runway (wing stays below stall)
+var _alpha_ratio := 0.0            # wing angle of attack / stall angle, last physics step
+var _air_peak := 0.0               # highest point above the runway during the current hop
+var _agl_ground := 0.0
 var _airborne_timer := 0.0
 var _gear_anim := 1.0
 var _mass_timer := 0.0
@@ -283,6 +288,12 @@ func _compute_control_sensitivity() -> void:
 		if s.role == "wing" and s.sr != 0.0:
 			s.sr = signf(s.sr)
 	trim = _static_trim(com, float(mp.mass))
+	var stall := INF
+	for s in _surfaces:
+		if s.role == "wing":
+			stall = minf(stall, float(s.stall))
+	_rot_limit = clampf(stall - Aero.WING_INCIDENCE - deg_to_rad(3.0), deg_to_rad(5.0), deg_to_rad(11.0)) if stall != INF else deg_to_rad(10.0)
+	_v_rotate = float(AircraftStats.compute(design, {"cargo": CargoLogic.mass_points(design, hold)}).v_takeoff)
 
 
 ## Elevator setting that balances the wing's pitching moment in cruise, so a plane whose
@@ -363,6 +374,12 @@ func _integrate_forces(st: PhysicsDirectBodyState3D) -> void:
 	var any_stall := false
 	var body_up := gb.y
 	var fwd_axis := -gb.z
+	# --- stall protection: pulling stops just short of the stall (a finger on the iPad
+	# simply holds the stick back); slowing down too much can still stall the wing
+	var pitch_cmd := pitch_in
+	if pitch_cmd > 0.0 and _alpha_ratio > 0.75:
+		pitch_cmd *= clampf((0.95 - _alpha_ratio) / 0.2, 0.0, 1.0)
+	var alpha_ratio := 0.0
 	# --- lifting surfaces
 	for s in _surfaces:
 		var r: Vector3 = gb * (s.pos as Vector3)
@@ -376,9 +393,11 @@ func _integrate_forces(st: PhysicsDirectBodyState3D) -> void:
 			continue
 		var vlen := sqrt(v2)
 		var alpha := atan2(-vn, vf)
-		var defl := ((pitch_in + trim) * float(s.sp) + roll_in * float(s.sr) + yaw_in * float(s.sy)) * MAX_DEFLECTION
+		var defl := ((pitch_cmd + trim) * float(s.sp) + roll_in * float(s.sr) + yaw_in * float(s.sy)) * MAX_DEFLECTION
 		if s.role == "wing":
 			alpha += Aero.WING_INCIDENCE
+			if vf > 4.0:
+				alpha_ratio = maxf(alpha_ratio, alpha / float(s.stall))
 		var cl := Aero.lift_coeff(alpha + clampf(defl, -MAX_DEFLECTION, MAX_DEFLECTION), s.cla, s.stall)
 		if flaps and s.role == "wing" and _flags.has("flaps") and absf(alpha) < s.stall:
 			cl += Aero.FLAP_CL
@@ -393,6 +412,7 @@ func _integrate_forces(st: PhysicsDirectBodyState3D) -> void:
 		total_force += fi
 		lift_up += fi.dot(body_up)
 	stalled = any_stall
+	_alpha_ratio = alpha_ratio
 	# --- parasitic drag
 	var cda := _cda
 	if not gear_down:
@@ -458,6 +478,21 @@ func _integrate_forces(st: PhysicsDirectBodyState3D) -> void:
 	# --- arcade help: gentle roll damping so the plane does not wobble endlessly
 	var local_w := gb.inverse() * w
 	st.apply_torque(gb * Vector3(0, 0, -local_w.z * inertia.z * 0.6))
+	# ... pulling on the runway at take-off speed lifts the nose, even with the main gear far
+	# behind the centre of mass (otherwise the plane races on until something breaks)
+	if on_ground and wheels_touching > 0 and pitch_in > 0.1 and _v_rotate > 0.0 and airspeed > _v_rotate * 0.95:
+		if -gb.z.y < sin(deg_to_rad(5.0)):
+			var lw := gb.inverse() * w
+			st.apply_torque(gb.x * (pitch_in * (mass * Aero.G * 0.6 + inertia.x * 1.5) - lw.x * inertia.x * 2.0))
+	# ... and never over-rotates on the runway: a stalled wing with the tail dragging on the
+	# ground would never lift off
+	if on_ground and wheels_touching > 0 and airspeed > _v_rotate * 0.6:
+		var att := asin(clampf(-gb.z.y, -1.0, 1.0))
+		var lw2 := gb.inverse() * w
+		if lw2.x > 0.25:
+			st.apply_torque(gb.x * -(lw2.x - 0.25) * inertia.x * 8.0)    # rotate smoothly, no snap onto the tail
+		if att > _rot_limit:
+			st.apply_torque(gb.x * (-(att - _rot_limit) * 12.0 * inertia.x - maxf(lw2.x, 0.0) * inertia.x * 3.0 - mass * Aero.G * 0.3))
 	# ... and on the runway the nose wheel resists crosswind weathervaning unless you steer
 	if on_ground and wheels_touching > 0 and absf(yaw_in) < 0.1:
 		st.apply_torque(gb * Vector3(0, -local_w.y * inertia.y * 4.0, 0))
@@ -596,10 +631,12 @@ func _ground(st: PhysicsDirectBodyState3D, gb: Basis, v: Vector3, w: Vector3, co
 			_was_airborne = false
 			last_sink = maxf(0.0, comp_v)
 			touched_down.emit.call_deferred(last_sink, surface)
-			if last_sink > float(wh.max_sink) * 1.7:
+			# a hop on a bumpy runway is no landing: only judge after a real flight
+			var real_flight := _air_peak > 1.5
+			if real_flight and last_sink > float(wh.max_sink) * 1.7:
 				crash(tr("Viel zu harte Landung"))
 				return touching
-			elif last_sink > float(wh.max_sink):
+			elif real_flight and last_sink > float(wh.max_sink):
 				_break_wheel(wh, tr("Fahrwerk bei harter Landung eingeknickt"))
 				continue
 		# static overload
@@ -628,6 +665,11 @@ func _ground(st: PhysicsDirectBodyState3D, gb: Basis, v: Vector3, w: Vector3, co
 		st.apply_force(f_total, r)
 		ground_surface = surface
 	on_ground = touching > 0
+	if on_ground:
+		_agl_ground = agl
+		_air_peak = 0.0
+	else:
+		_air_peak = maxf(_air_peak, agl - _agl_ground)
 	if not on_ground and not _was_airborne:
 		_airborne_timer += dt
 		if _airborne_timer > 0.6:

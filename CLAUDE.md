@@ -86,3 +86,8 @@ Godot 4.7.2 liegt als `godot` im PATH; Web-Templates unter
   flach (Low-Poly). Keine Umriss-Linien mehr.
 - Dev-Helfer `dev_tap:x;y` simuliert einen Fingertipp.
 - Touch erzeugt zusätzlich emulierte Mausereignisse (`DEVICE_ID_EMULATION`); 3D-Eingaben ignorieren diese.
+- Boden-Prüfung im Statistik-Panel: `GroundCheck.analyze` (Standlage, Kippen, Schleifen, Heckaufsetzer beim
+  Hochziehen, Radlast, Motor-/Fahrwerksrichtung). Hilfen auf der Piste in `Aircraft._integrate_forces`:
+  Hochzieh-Hilfe ab Abhebegeschwindigkeit, Lage-Begrenzung (`_rot_limit`), sanfte Drehrate; in der Luft
+  begrenzt der Abriss-Schutz das Ziehen (`_alpha_ratio`). Harte Landung zählt nur nach echtem Flug (`_air_peak`).
+- Dev-Helfer `dev_code:<Bauplan-Code>` lädt einen Bauplan (z. B. von Spielern gemeldete Flugzeuge nachfliegen).

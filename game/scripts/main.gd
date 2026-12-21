@@ -471,6 +471,13 @@ func dev_build(id: String) -> void:
 		hangar.set_build(EditorModel.single_group(id, "fff8ec"))
 
 
+## Developer helper (screenshot tool / bug reports): load a blueprint code as the current plane.
+func dev_code(code: String) -> void:
+	var d := AircraftDesign.from_code(code)
+	if d:
+		GameState.design = d
+
+
 ## Developer helper (screenshot tool): accept the first board mission and open loading.
 func dev_accept_first() -> void:
 	var b := MissionManager.board(GameState.current_airport)

@@ -493,6 +493,7 @@ Fahrwerk unter Überlast eingeknickt,Gear collapsed under overload
 Cockpit abgerissen,Cockpit torn off
 Fracht ist mit dem Teil abgestürzt,Cargo fell off with the part
 Noch keine Teile,No parts yet
+Höhenleitwerk zu nah am Schwerpunkt – weiter nach hinten,Tailplane too close to the centre of mass – move it further back
 Kein Cockpit,No cockpit
 Kein Fahrwerk,No landing gear
 Keine Flügel,No wings
@@ -505,6 +506,16 @@ Schwerpunkt weit vorn – Höhenruder wird schwer,Centre of mass far forward –
 Abhebegeschwindigkeit nahe der Strukturgrenze,Take-off speed close to the structural limit
 Fahrwerk zu schwach für dieses Gewicht,Gear too weak for this weight
 Zu viele Teile,Too many parts
+Ein Motor zeigt nicht nach vorn,An engine is not facing forwards
+Ein Fahrwerk zeigt nicht nach unten,A landing gear is not pointing down
+Kippt auf die Nase: Fahrwerk weiter nach vorn,Tips onto its nose: move the gear further forward
+Kippt nach hinten: Fahrwerk weiter nach hinten oder ein Spornrad anbauen,Tips backwards: move the gear further back or add a tail wheel
+Steht zu schräg auf dem Fahrwerk – Räder anders anbauen,Stands at too steep an angle – place the wheels differently
+Nase zeigt nach unten: der Flügel drückt aufs Bugrad – Bugrad länger oder Hauptfahrwerk kürzer,Nose points down: the wing presses onto the nose wheel – use a longer nose gear or shorter main gear
+Kippt zur Seite: Fahrwerk links und rechts anbauen,Tips sideways: add gear on the left and right
+%s schleift am Boden – Fahrwerk höher oder länger,%s scrapes the ground – use higher or longer gear
+Beim Hochziehen setzt %s auf – Hauptfahrwerk weiter nach hinten oder länger,%s hits the ground when pulling up – move the main gear back or make it longer
+%s ist überlastet – stärkeres Fahrwerk oder anders verteilen,%s is overloaded – use stronger gear or spread the load
 Kisten,Crates
 Allerlei Vorräte. Unkompliziert.,Assorted supplies. Uncomplicated.
 Werkzeug,Tools
